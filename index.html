@@ -29,6 +29,8 @@
   </div>
   <main class="atlas">
     <section class="map-pane" id="map-pane" aria-label="Interactive 3D landscape of Al Dhafra">
+      <div id="loader" class="loader" role="status"><img src="./assets/atlas.svg" width="56" height="56" alt=""><strong>Al Dhafra</strong><span>Shaping the dunes…</span><i></i></div>
+      <div id="cinema" class="cinema" aria-live="polite"><p id="caption"></p></div>
       <div id="terrain" role="region" aria-label="3D landscape. Drag to pan, scroll or pinch to zoom, or use the rotate controls to look around a landmark." tabindex="0"></div>
       <div id="geo-labels" aria-hidden="true"></div><div id="pin-layer" aria-label="Map places"></div>
       <div id="view-control" class="view-control">
@@ -46,6 +48,7 @@
       <div class="map-tools" role="group" aria-label="Map navigation">
         <div class="zoom-group"><button id="zoom-in" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button><button id="zoom-out" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button></div>
         <div class="rotate-group"><button id="rotate-left" title="Rotate left" aria-label="Rotate left"><i data-icon="rotateLeft"></i></button><button id="rotate-right" title="Rotate right" aria-label="Rotate right"><i data-icon="rotateRight"></i></button></div>
+        <button id="golden" class="golden" title="Golden hour" aria-label="Golden hour lighting" aria-pressed="false"><i data-icon="sun"></i></button>
 
       </div>
       <div class="map-footer">

@@ -293,7 +293,27 @@ $('guide-toggle').onclick=$('mobile-guide').onclick=()=>setGuide(document.body.c
 $('zoom-in').onclick=()=>map.zoomBy(1.4);$('zoom-out').onclick=()=>map.zoomBy(1/1.4);
 $('rotate-left').onclick=()=>map.rotateBy(-25);$('rotate-right').onclick=()=>map.rotateBy(25);
 $('compass').onclick=$('reset').onclick=()=>{closeDetails();selectedId=null;renderPins();map.reset();syncTilt();};
-$('flyover').onclick=()=>{closeDetails();selectedId=null;hidePreview();map.flyover();syncTilt();};
+const story=[
+  ['The Arabian Gulf coast','Islands, wildlife reserves and turquoise shallows'],
+  ['Al Dhafra','The largest region of Abu Dhabi'],
+  ['Rub’ al Khali','The great dunes of the Empty Quarter'],
+  ['Liwa Oasis','Date palms on the edge of the sands']
+];
+let storyTimers=[];
+function endCinematic(){storyTimers.forEach(clearTimeout);storyTimers=[];document.body.classList.remove('cinematic');$('caption').classList.remove('show');}
+function playFlyover(){
+  closeDetails();selectedId=null;hidePreview();endCinematic();map.flyover();syncTilt();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.body.classList.add('cinematic');
+  story.forEach(([title,line],i)=>storyTimers.push(setTimeout(()=>{
+    $('caption').classList.remove('show');
+    storyTimers.push(setTimeout(()=>{$('caption').innerHTML='<strong>'+title+'</strong><span>'+line+'</span>';$('caption').classList.add('show');},180));
+  },i*2350)));
+  storyTimers.push(setTimeout(endCinematic,9800));
+}
+$('flyover').onclick=playFlyover;
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#flyover'))endCinematic();});
+$('golden').onclick=()=>{const on=$('golden').getAttribute('aria-pressed')!=='true';$('golden').setAttribute('aria-pressed',String(on));document.body.classList.toggle('golden-hour',on);map.setGoldenHour(on);};
 $('view-toggle').onclick=()=>{const opening=$('view-options').hidden;$('view-options').hidden=!opening;$('view-toggle').setAttribute('aria-expanded',String(opening));};
 $('tilt').onclick=()=>setTilt(true);$('flat').onclick=()=>setTilt(false);
 $('credits-button').onclick=()=>{hidePreview();$('credits-dialog').showModal();};
@@ -307,14 +327,15 @@ $('details').addEventListener('close',()=>{
   scheduleLayout();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){
-  hidePreview();
+  hidePreview();endCinematic();
   if(!$('credits-dialog').open) closeDetails();
   if(!$('view-options').hidden){closeViewOptions();$('view-toggle').focus();}
 }});
 $('credit-copy').innerHTML='<p>The dunes, palms and buildings are illustrated in 3D. Landmarks are enlarged to make them visible at the scale of the region. Place details include photographs and directions to the actual locations.</p><p><a href="./MAP-CREDITS.md" target="_blank" rel="noopener">Geographic sources and licenses</a></p><h3>Place photography</h3><p><a href="./CREDITS.md" target="_blank" rel="noopener">Photographers, original images and licenses</a></p>';
 updateSaved();renderResults();setGuide(true);
 map=createMap($('terrain'),{
-  onChange:scheduleLayout,onInteract:hidePreview,
+  onChange:scheduleLayout,onInteract:()=>{hidePreview();endCinematic();},
+  onReady:intro=>{$('loader').classList.add('done');setTimeout(()=>$('loader')?.remove(),700);if(intro)playFlyover();},
   onHover:id=>{if(id) showPreview(byId.get(id));else scheduleHidePreview();},
   onPick:openPlace
 });

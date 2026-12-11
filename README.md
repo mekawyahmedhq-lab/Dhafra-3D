@@ -9,7 +9,7 @@ A browser-based miniature of western Abu Dhabi with sculpted sand dunes and nine
 - Drag to pan. Scroll or pinch to zoom. Use the curved arrows to rotate around the scene.
 - Hover over a building, landmark or place label for a photo preview and a model animation. Tap or click to inspect the place and open directions.
 - Search by name or area, filter the five categories, swipe through the place guide or save a bookmark on this device.
-- Use the flyover button to replay the coast and desert flight. Reduced motion is respected. An illustrated map remains available when WebGL cannot run.
+- Use the flyover button to replay the captioned coast-to-desert flight. The sun button switches to golden-hour lighting. The sea shimmers, cloud shadows drift and palms sway. Reduced motion is respected. An illustrated map remains available when WebGL cannot run.
 
 ## Run locally
 
