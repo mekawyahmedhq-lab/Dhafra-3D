@@ -3,5 +3,5 @@
   "name": "dhafra-3d",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "." },
-  "routes": [{ "pattern": "dhafra.ahmx.cc", "custom_domain": true }]
+  "routes": [{ "pattern": "dhafra.ahmx.cc", "custom_domain": true }, { "pattern": "dhafra3d.ahmx.cc", "custom_domain": true }]
 }
