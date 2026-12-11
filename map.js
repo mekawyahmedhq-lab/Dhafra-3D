@@ -1,5 +1,6 @@
 // Local mosaic coordinates in Web Mercator at zoom 10.
 import { places } from './places.js';
+import { sceneryItems } from './scenery.js';
 import { WORLD_WIDTH as W, WORLD_HEIGHT as H, COLS, ROWS, makeRenderer } from './world-render.js';
 const asset = name => new URL(`./assets/${name}`, import.meta.url).href;
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
@@ -25,12 +26,13 @@ const locations=places.map(place=>{
   return {id:place.id,...point,size:close?.9:1.10};
 });
 
-export function createMap(container, { onChange = () => {}, onInteract = () => {}, onHover = () => {}, onPick = () => {} } = {}) {
+export function createMap(container, { onChange = () => {}, onInteract = () => {}, onHover = () => {}, onPick = () => {}, onReady = () => {} } = {}) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const state = { ...(motion.matches ? home : dunes) };
   let width = 1, height = 1, scale = 1, base = 1, distance = 1, frame = 0;
   let renderer, grid, animation, destroyed = false, visited = false, tilted = true;
   let highlight=null, hovered=null, lastHit=null, press=null;
+  let dusk=0, duskTarget=0, night=0, nightTarget=0, spin=0, lastFrame=0, lastView='';
   let visibleIds=new Set(places.map(p=>p.id));
   const pointers = new Map();
   const abort = new AbortController();
@@ -145,22 +147,40 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
   }
   const center = () => geographic(state.x, state.y);
   const metersPerPixel = () => 40075016.686 * Math.cos(center().lat * radians) / (262144 * scale);
+  // Eases lighting toward its target over about two seconds, so shadows visibly swing at sunset.
+  const settle=(value,target,dt)=>{
+    const next=motion.matches?target:value+(target-value)*(1-Math.exp(-dt/650));
+    return Math.abs(next-target)<.004?target:next;
+  };
   function draw(now) {
     frame = 0;
     if (destroyed) return;
+    const dt=Math.min(120,now-(draw.t||now));
     if (animation) {
       const t = clamp((now - animation.start) / animation.ms, 0, 1);
       const points = animation.path, leg = (points.length - 1) * t, index = Math.min(Math.floor(leg), points.length - 2);
       const fraction = smooth(leg - index), a = points[index], b = points[index + 1];
       for (const key of ['x', 'y', 'zoom', 'pitch','bearing']) state[key] = mix(a[key], b[key], fraction);
+      // Long hops rise and dive back in, like a drone, instead of sliding flat across the map.
+      if (animation.dip) state.zoom *= 1 - animation.dip * Math.sin(Math.PI * fraction);
       if (t === 1) animation = null;
+    } else if (spin && !pointers.size) {
+      // Slow orbit: cap at ~60fps, it gains nothing from a 144Hz display.
+      if (dt < 15) { requestDraw(); return; }
+      state.bearing += spin * dt;
     }
     constrain();
+    const view=[state.x,state.y,state.zoom,state.pitch,state.bearing,width,height].join();
+    // Ambient-only frames (waves, clouds, sway) run at ~30fps to save battery.
+    if(!animation&&renderer&&view===lastView&&hovered===null&&dusk===duskTarget&&night===nightTarget&&now-lastFrame<32){requestDraw();return;}
+    lastFrame=now;draw.t=now;
+    dusk=settle(dusk,duskTarget,dt);night=settle(night,nightTarget,dt);
     let movingModel=false;
-    if(renderer)movingModel=renderer.draw(state,width,height,scale,distance,now,highlight,motion.matches);
+    if(renderer)movingModel=renderer.draw(state,width,height,scale,distance,now,highlight,motion.matches,dusk,night);
     else image.style.transform=`translate(${width/2}px,${height/2}px) perspective(${distance}px) rotateX(${state.pitch}rad) rotateZ(${-state.bearing}rad) scale(${scale}) translate(${-state.x}px,${-state.y}px)`;
-    onChange({...center(),zoom:state.zoom,tilted,metersPerPixel:metersPerPixel(),bearing:state.bearing/radians});
-    if(animation||movingModel)requestDraw();
+    // Labels only need re-layout when the camera or a hovered model moves.
+    if(view!==lastView||renderer?.objects.some(o=>o.movement>0&&o.movement<1)||!renderer){lastView=view;onChange({...center(),zoom:state.zoom,tilted,metersPerPixel:metersPerPixel(),bearing:state.bearing/radians});}
+    if(animation||movingModel||dusk!==duskTarget||night!==nightTarget||spin)requestDraw();
   }
   function requestDraw() { if (!frame && !destroyed) frame = requestAnimationFrame(draw); }
   function resize() {
@@ -170,17 +190,17 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
     base = Math.min(width / 1980, height / 1210);
     constrain(); requestDraw();
   }
-  function stop() { visited = true; animation = null; }
-  function move(path, ms) {
+  function stop() { visited = true; animation = null; spin = 0; }
+  function move(path, ms, dip = 0) {
     if (motion.matches) Object.assign(state, path.at(-1));
-    else animation = { path, ms, start: performance.now() };
+    else animation = { path, ms, dip, start: performance.now() };
     constrain(); requestDraw();
   }
   function flyover() {
     stop(); tilted = true;
     const arrival={...liwa,zoom:clamp(1.28/base,2.15,5.4)};
     Object.assign(state, motion.matches ? arrival : coast);
-    move([coast, {...home,zoom:1.16}, {...dunes,zoom:arrival.zoom*.86}, arrival], 4100);
+    move([coast, {...home,zoom:1.16}, {...dunes,zoom:arrival.zoom*.86}, arrival], 7600);
   }
   function reset() {
     stop();tilted=true;
@@ -188,14 +208,24 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
     move([{ ...state }, overview],450);
   }
   function focus(lon, lat) {
-    stop();move([{...state},{...state,...mercator(lon,lat),zoom:clamp(1.9/base,2.9,8.6)}],640);
+    stop();
+    const target={...state,...mercator(lon,lat),zoom:clamp(1.9/base,2.9,8.6),pitch:tilted?Math.max(state.pitch,.95):0};
+    const hop=Math.min(1,Math.hypot(target.x-state.x,target.y-state.y)*scale/Math.max(width,height));
+    move([{...state},target],640+900*hop,.55*hop);
   }
+  // Slow orbit around the screen centre in radians per millisecond; any interaction stops it.
+  function setSpin(rate){ spin=motion.matches?0:rate; requestDraw(); }
   function setTilted(value) {
     stop(); tilted = Boolean(value);
     move([{ ...state }, { ...state, pitch: tilted ? home.pitch : 0 }], 400);
   }
   function rotateBy(degrees){
     stop();move([{...state},{...state,bearing:state.bearing+degrees*radians}],320);
+  }
+  function setTimeOfDay(time){
+    duskTarget=Number(time==='golden');nightTarget=Number(time==='night');
+    image.style.filter={golden:'sepia(.35) saturate(1.25) hue-rotate(-12deg) brightness(.95)',night:'brightness(.45) saturate(.6) contrast(1.1)'}[time]||'';
+    requestDraw();
   }
   function setHighlight(id){if(id!==highlight){highlight=id;requestDraw();}}
   function setVisiblePlaces(ids){
@@ -275,17 +305,19 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
     if(destroyed)return;
     if(bytes?.length===COLS*ROWS){
       grid=Float32Array.from(bytes,n=>n/1.8);
-      try{renderer=makeRenderer(canvas,grid,image,locations,elevation);}catch{renderer=null;}
+      let props=[];
+      try{props=sceneryItems(image,W,H,elevation,(lon,lat)=>mercator(lon,lat),locations);}catch{}
+      try{renderer=makeRenderer(canvas,grid,image,locations,elevation,props);}catch{renderer=null;}
     }
     container.dataset.renderMode=renderer?'models':'image';
     canvas.hidden=!renderer;image.hidden=Boolean(renderer);
     setVisiblePlaces(visibleIds);
-    if(!visited)flyover();else requestDraw();
+    onReady(!visited);requestDraw();
   }
   load().catch(() => { if (!destroyed) requestDraw(); });
   return { project,projectLandmark,zoomBy,reset,focus,flyover,resize,setHighlight,setVisiblePlaces,rotateBy,
     getBearing:()=>state.bearing/radians,getCenter: center, getZoom: () => state.zoom, getMetersPerPixel: metersPerPixel,
-    setTilted, isTilted: () => tilted,
+    setTilted, isTilted: () => tilted, setTimeOfDay, setSpin,
     destroy() { destroyed = true; abort.abort(); observer.disconnect(); cancelAnimationFrame(frame); renderer?.dispose(); surface.remove(); },
   };
 }

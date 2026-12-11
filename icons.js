@@ -2,6 +2,7 @@ const paths = {
   cube:'<path d="m12 2 9 5-9 5-9-5zM3 7v10l9 5 9-5V7m-9 5v10"/>',
   rotateLeft:'<path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/>',
   rotateRight:'<path d="M20 11a8 8 0 1 0-2 7m2-13v6h-6"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   map:'<path d="m3 5 6-2 6 2 6-2v15l-6 3-6-3-6 2zM9 3v15m6-13v16"/>',
   bookmark:'<path d="M6 20V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v15l-6-4z"/>',
   play:'<path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none"/>',
@@ -13,9 +14,7 @@ const paths = {
   stays:'<path d="M3 20V7m18 13V9M3 16h18M3 10h18v6M6 10V7h5v3m2 0V7h5v3"/>',
   businesses:'<path d="M4 10v10h16V10M3 7l2-4h14l2 4v3c-1 2-3 2-4.5 0-1 2-3.5 2-4.5 0-1 2-3.5 2-4.5 0-1.5 2-3.5 2-4.5 0zM8 20v-6h5v6"/>',
   pin:'<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/>',
-  layers:'<path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',
   chevronDown:'<path d="m7 10 5 5 5-5"/>',chevronLeft:'<path d="m14 6-6 6 6 6"/>',chevronRight:'<path d="m9 6 6 6-6 6"/>',
-  mountain:'<path d="m2 19 8-15 5 9 3-5 4 11zM7.8 8.5l2.2 2 2.2-2"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
   fit:'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="2"/>',
   hand:'<path d="M7 11V7a1.5 1.5 0 0 1 3 0v3-5a1.5 1.5 0 0 1 3 0v5-4a1.5 1.5 0 0 1 3 0v5-2a1.5 1.5 0 0 1 3 0v6c0 4-2 6-6 6h-1c-2 0-4-1-5-3l-3-5c-.8-2 1-3 2-2l2 2"/>',
@@ -24,7 +23,12 @@ const paths = {
   direction:'<path d="m12 2 10 10-10 10L2 12z"/><path d="M8 15v-3a1 1 0 0 1 1-1h6m-2-3 3 3-3 3"/>',
   external:'<path d="M13 4h7v7m0-7L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/>',
   list:'<path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/>',
-  location:'<path d="m4 10 16-6-6 16-2-8z"/>'
+  location:'<path d="m4 10 16-6-6 16-2-8z"/>',
+  sunset:'<path d="M3 18h18M6 14a6 6 0 0 1 12 0M12 3v3M4.2 7.2l1.6 1.6M19.8 7.2l-1.6 1.6M7 21h10"/>',
+  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
+  sound:'<path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.5m-7.6 6.9 7.6 4.5"/>',
+  pause:'<path d="M8 5v14m8-14v14" stroke-width="3"/>'
 };
 export function icon(name) {
   return '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">' + (paths[name] || '') + '</svg>';

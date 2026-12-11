@@ -4,7 +4,9 @@ const C = {
   copper: '#ad684d', dark: '#523f36', timber: '#8d6046', reed: '#c09a68',
   sage: '#719763', green: '#4a7759', leaf: '#91aa6a', deep: '#365f4c',
   aqua: '#61b9ae', blue: '#4a999f', sand: '#eac083', stone: '#af9576',
-  white: '#f6ead0', rust: '#c56946', teal: '#42867d', date: '#774332'
+  white: '#f6ead0', rust: '#c56946', teal: '#42867d', date: '#774332',
+  // Windows and doorways: the shader lights this exact color after dusk.
+  lamp: '#4f3b33'
 };
 const palette = new Map();
 function rgb(hex) {
@@ -18,7 +20,7 @@ const mul = (a, s) => a.map(v => v * s);
 const unit = a => mul(a, 1 / Math.hypot(...a));
 const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
 
-export function buildLandmark(id) {
+export function buildLandmark(id, items = []) {
   const positions = [], colors = [], motion = [];
   let bend = () => still;
   function tri(a, b, c, color) {
@@ -66,7 +68,7 @@ export function buildLandmark(id) {
     }
   }
   // A projecting arched surround and a recessed, shadow-colored doorway.
-  function arch(x,y,z,w,h,trim=C.limestone,inside=C.dark) {
+  function arch(x,y,z,w,h,trim=C.limestone,inside=C.lamp) {
     const r=w/2, spring=z+h-r, band=Math.max(1.2,w*.115);
     box(x,y,z,w,.6,h-r,inside);
     for(let i=0;i<8;i++) {
@@ -143,7 +145,7 @@ export function buildLandmark(id) {
       round(cx,cy,h,3.8,2.5,.7,C.ochre,5);
       const midRadius=r*.825;
       const p=[x+Math.cos(a)*midRadius,y+Math.sin(a)*midRadius,h*.82];
-      round(p[0],p[1],p[2],2.6,1.15,1,C.dark,5);
+      round(p[0],p[1],p[2],2.6,1.15,1,C.lamp,5);
     }
   }
   function fort() {
@@ -155,7 +157,7 @@ export function buildLandmark(id) {
     }
     box(0,21,0,71,7.5,22,C.ochre);crenels(0,21,22,62);
     box(0,23,0,23,8,26,C.plaster);
-    arch(0,27.3,0,11,18,C.limestone,C.dark);
+    arch(0,27.3,0,11,18);
     for(const x of [-23,23]) arch(x,25.1,7,4.4,6.3,C.plaster);
     flag(-3,20,26,15,11);
   }
@@ -318,9 +320,61 @@ export function buildLandmark(id) {
     const i=15, crest=surface(i,0,true);
     flag(crest[0],crest[1],crest[2]-.5,10,8);
   }
+  // Small props scattered across the region; items carry world positions.
+  function ghaf(x,y,z,s) {
+    tube([x,y,z],[x,y,z+5*s],.7*s,.45*s,C.timber,5);
+    moving(p=>[.08*(p[2]-z),0,0],()=>{
+      oval(x,y,z+7*s,5.5*s,5*s,3*s,C.sage,7);oval(x+1.5*s,y-1*s,z+9*s,3.5*s,3.3*s,2.4*s,C.green,6);
+    });
+  }
+  function camel(x,y,z,a,s) {
+    const f=[Math.cos(a),Math.sin(a)],side=[-f[1],f[0]];
+    const p=(u,v,h)=>[x+f[0]*u*s+side[0]*v*s,y+f[1]*u*s+side[1]*v*s,z+h*s];
+    const hide='#b98552';
+    for(const u of [-3,3]) for(const v of [-1.1,1.1]) tube(p(u,v,0),p(u,v,6),.55*s,.6*s,'#8f6238',5);
+    oval(...p(0,0,7.5),5*s,2.6*s,2.4*s,hide,8);oval(...p(-.3,0,9.6),2.5*s,1.8*s,2*s,'#c99460',7);
+    oval(...p(-.3,0,7.2),4.6*s,2.75*s,.9*s,C.rust,7);
+    moving(q=>[0,0,.35*Math.max(0,q[2]-z-8*s)],()=>{
+      tube(p(4,0,8.5),p(6.5,0,13),1.1*s,.8*s,hide,6);oval(...p(7.6,0,13.2),1.8*s,1*s,1.1*s,hide,6);
+    });
+  }
+  function dhow(x,y,z,a,s) {
+    const f=[Math.cos(a),Math.sin(a)],side=[-f[1],f[0]];
+    const p=(u,v,h)=>[x+f[0]*u*s+side[0]*v*s,y+f[1]*u*s+side[1]*v*s,z+h*s];
+    moving(q=>[0,0,1.6+.04*(q[2]-z)],()=>{
+      const deck=[p(-7,-2.3,2),p(6,-2.6,2),p(10,0,3),p(6,2.6,2),p(-7,2.3,2)];
+      const keel=[p(-6,0,-.6),p(6,0,-.8)];
+      for(let i=0;i<5;i++) tri(deck[i],deck[(i+1)%5],i<2||i>3?keel[0]:keel[1],C.timber);
+      tri(deck[0],deck[2],deck[1],C.reed);tri(deck[0],deck[3],deck[2],C.reed);tri(deck[0],deck[4],deck[3],C.reed);
+      tube(p(1,0,2),p(1,0,15),.35*s,.25*s,C.dark,4);
+      tri(p(1,.2,15.5),p(-6,.2,3.5),p(7,.2,4),C.white);tri(p(7,.2,4),p(-6,.2,3.5),p(1,.2,15.5),C.white);
+    });
+  }
+  function house(x,y,z,s,tint) {
+    const w=(6+3*Math.abs(Math.sin(x)))*s,d=(5+3*Math.abs(Math.cos(y)))*s,h=(5+4*Math.abs(Math.sin(x*y)))*s;
+    box(x,y,z-2,w,d,h+2,tint);box(x,y,z+h,w+.8*s,d+.8*s,.9*s,C.limestone);
+    box(x,y+d/2,z+h*.35,w*.3,.5,h*.35,C.lamp);
+  }
+  // A saker falcon, nose along +x. Wing tips carry the motion, so one flap value beats both wings.
+  function falcon() {
+    const up=(a,b,c,col)=>(b[0]-a[0])*(c[1]-a[1])>(b[1]-a[1])*(c[0]-a[0])?tri(a,b,c,col):tri(a,c,b,col);
+    oval(0,0,0,6.5,2.2,2,'#6b5442',7);oval(6,0,.9,2.3,1.9,1.9,'#4f3d31',6);
+    up([7.8,-.5,.8],[10,0,.3],[7.8,.5,.8],C.ochre);
+    up([-5,0,.2],[-11.5,-3.2,0],[-11.5,3.2,0],'#5a4637');
+    moving(p=>[0,0,Math.abs(p[1])*.55],()=>{
+      for(const s of [-1,1]){
+        const front=[2.6,s*1.6,.9],back=[-2.6,s*1.6,.9],midFront=[2.4,s*9,1.6],midBack=[-4.4,s*9,1.4],tip=[-2.5,s*17,1.9];
+        up(front,midFront,back,'#7d6550');up(back,midFront,midBack,'#7d6550');up(midFront,tip,midBack,'#3f3128');
+      }
+    });
+  }
+  const props={palm:(it)=>palm(it.x,it.y,16*it.s,it.a,it.z-1),ghaf:it=>ghaf(it.x,it.y,it.z,it.s),
+    camel:it=>camel(it.x,it.y,it.z,it.a,it.s),dhow:it=>dhow(it.x,it.y,it.z,it.a,it.s),
+    house:it=>house(it.x,it.y,it.z,it.s,[C.white,C.limestone,C.plaster,'#e9dcc4'][Math.abs(Math.round(it.x*7))%4])};
   const models={
+    scenery:()=>{for(const it of items)props[it.kind](it);},
     'liwa-oasis':oasis,'moreeb-dune':dune,'sir-bani-yas':island,'qasr-al-sarab':resort,
-    'delma-museum':museum,'mamsha-al-mugheirah':boardwalk,'liwa-dates':souq,'al-meel-fort':fort,'jamr':cafe
+    'delma-museum':museum,falcon,'mamsha-al-mugheirah':boardwalk,'liwa-dates':souq,'al-meel-fort':fort,'jamr':cafe
   };
   if(!Object.hasOwn(models,id)) throw new Error('Unknown 3D landmark: '+id);
   models[id]();
