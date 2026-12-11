@@ -26,7 +26,8 @@ let map, frame=0, previewTimer, pins=[], lastPositions=new Map(), restoreGuide=f
 const geo = [
   ['Arabian Gulf',52.98,24.55,'sea'],['AL DHAFRA',53.185,23.776,'region'],
   ['Rub’ al Khali',53.36,22.81,'desert'],['Ghayathi',52.809,23.84,'town'],
-  ['Madinat Zayed',53.704,23.652,'town'],['Al Ruwais',52.728,24.09,'town']
+  ['Madinat Zayed',53.704,23.652,'town'],['Al Ruwais',52.728,24.09,'town'],
+  ['Mirfa',53.44,24.10,'town'],['Jebel Dhanna',52.61,24.18,'town'],['Sila',51.76,24.05,'town'],['Mezaira’a',53.78,23.14,'town']
 ];
 const geos=geo.map(([name,lon,lat,type])=>{
   const el=document.createElement('span');
@@ -48,7 +49,7 @@ function renderResults() {
   $('results').innerHTML=visible.map(p=>{
     const cat=categories[p.category];
     const area='<span class="area">'+icon('pin')+escape(p.area)+'</span>';
-    return '<article class="listing" data-card="'+p.id+'" '+colorStyle(p)+'><button class="open-list" data-place="'+p.id+'" aria-label="Explore '+escape(p.name)+'">'+placeImage(p,true)+'<span class="row-info"><span class="row-category">'+cat.singular+'</span><strong>'+escape(p.name)+'</strong>'+area+'</span></button>'+saveButton(p)+'</article>';
+    return '<article class="listing" data-card="'+p.id+'" '+colorStyle(p)+'><button class="open-list" data-place="'+p.id+'" aria-label="Explore '+escape(p.name)+'">'+placeImage(p,true)+'<span class="row-info"><span class="row-category">'+cat.singular+'</span><strong>'+escape(p.name)+'</strong>'+area+'<span class="row-summary">'+escape(p.summary)+'</span></span></button>'+saveButton(p)+'</article>';
   }).join('');
   if (!visible.length) {
     const empty=savedView && !saved.size;
@@ -90,6 +91,13 @@ function layoutMap() {
     {x:w-62,y:0,w:62,h:Math.min(h,small?262:285)},
     {x:0,y:h-31,w,h:31}
   ];
+  // Keep labels out from under the floating guide and details panels.
+  const paneBox=pane.getBoundingClientRect();
+  for(const el of [$('guide'),$('details')]){
+    const r=el.getBoundingClientRect();
+    if(!r.width || getComputedStyle(el).position!=='absolute' || getComputedStyle(el).visibility==='hidden') continue;
+    reserved.push({x:r.left-paneBox.left-6,y:r.top-paneBox.top-6,w:r.width+12,h:r.height+12});
+  }
   lastPositions=new Map();
   const views=[];
   for(const {p,node} of pins) {
@@ -202,6 +210,12 @@ function toggleSave(id) {
     inDetail.querySelector('span').textContent=saved.has(id)?'Saved':'Save place';
   }
 }
+function nextStop(p){
+  const list=visible.some(v=>v.id===p.id)?visible:places, i=list.findIndex(v=>v.id===p.id);
+  if(list.length<2) return '';
+  const next=list[(i+1)%list.length];
+  return '<button class="next-stop" data-place="'+next.id+'"><span>Stop '+(i+1)+' of '+list.length+'</span><b>Next: '+escape(next.name)+'</b>'+icon('chevronRight')+'</button>';
+}
 function openPlace(id){
   const p=byId.get(id);if(!p)return;
   selectedId=id;hidePreview();closeViewOptions();
@@ -218,12 +232,14 @@ function openPlace(id){
       <span class="detail-category">${categories[p.category].singular}</span>
       <h2 id="detail-title">${escape(p.name)}</h2>
       <p class="area">${icon('pin')}${escape(p.area)}</p>
+      <p class="lead">${escape(p.summary)}</p>
       <p>${escape(p.detail)}</p>
       <div class="detail-actions">
         <a class="directions" target="_blank" rel="noopener noreferrer" href="${escape(route)}">${icon('direction')}Get directions</a>
         <button class="detail-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}">${icon('bookmark')}<span>${saved.has(p.id)?'Saved':'Save place'}</span></button>
       </div>
       <a class="source-link" target="_blank" rel="noopener noreferrer" href="${escape(p.source)}">${escape(p.sourceName)}${icon('external')}</a>
+      ${nextStop(p)}
     </div>`;
   $('close-detail').onclick=()=>$('details').close();
   if(!$('details').open){
@@ -231,6 +247,7 @@ function openPlace(id){
     if(restoreGuide) setGuide(false);
     $('details').show();
   }
+  document.body.classList.add('detail-open');
   setHighlight(id);
   map.focus(p.lon,p.lat);
 }
@@ -312,6 +329,9 @@ function playFlyover(){
   storyTimers.push(setTimeout(endCinematic,9800));
 }
 $('flyover').onclick=playFlyover;
+function closeWelcome(){const el=$('loader');if(!el)return;el.classList.add('done');setTimeout(()=>el.remove(),700);}
+$('start-tour').onclick=()=>{closeWelcome();playFlyover();};
+$('skip-tour').onclick=closeWelcome;
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#flyover'))endCinematic();});
 $('golden').onclick=()=>{const on=$('golden').getAttribute('aria-pressed')!=='true';$('golden').setAttribute('aria-pressed',String(on));document.body.classList.toggle('golden-hour',on);map.setGoldenHour(on);};
 $('view-toggle').onclick=()=>{const opening=$('view-options').hidden;$('view-options').hidden=!opening;$('view-toggle').setAttribute('aria-expanded',String(opening));};
@@ -322,12 +342,13 @@ for(const dialog of [$('credits-dialog')]) {
   dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
 }
 $('details').addEventListener('close',()=>{
+  document.body.classList.remove('detail-open');
   selectedId=null;setHighlight(null);
   if(restoreGuide){restoreGuide=false;setGuide(true);}
   scheduleLayout();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){
-  hidePreview();endCinematic();
+  hidePreview();endCinematic();if($('loader')?.classList.contains('ready'))closeWelcome();
   if(!$('credits-dialog').open) closeDetails();
   if(!$('view-options').hidden){closeViewOptions();$('view-toggle').focus();}
 }});
@@ -335,7 +356,7 @@ $('credit-copy').innerHTML='<p>The dunes, palms and buildings are illustrated in
 updateSaved();renderResults();setGuide(true);
 map=createMap($('terrain'),{
   onChange:scheduleLayout,onInteract:()=>{hidePreview();endCinematic();},
-  onReady:intro=>{$('loader').classList.add('done');setTimeout(()=>$('loader')?.remove(),700);if(intro)playFlyover();},
+  onReady:intro=>{if(!intro){closeWelcome();return;}$('loader').classList.add('ready');$('start-tour').focus({preventScroll:true});},
   onHover:id=>{if(id) showPreview(byId.get(id));else scheduleHidePreview();},
   onPick:openPlace
 });
