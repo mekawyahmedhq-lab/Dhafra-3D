@@ -23,13 +23,21 @@
     </nav>
     <button class="flyover" id="flyover"><i data-icon="play"></i><span>Play flyover</span></button>
   </header>
-  <div class="find-places" role="search" aria-label="Explore the place guide">
-    <label class="search"><i data-icon="search"></i><input id="search" type="search" autocomplete="off" placeholder="Find a place" aria-label="Find a place"></label>
-    <div id="filters" class="filters" role="group" aria-label="Filter by category"></div>
-  </div>
   <main class="atlas">
     <section class="map-pane" id="map-pane" aria-label="Interactive 3D landscape of Al Dhafra">
-      <div id="loader" class="loader" role="status"><img src="./assets/atlas.svg" width="56" height="56" alt=""><strong>Al Dhafra</strong><span>Shaping the dunes…</span><i></i></div>
+      <div id="loader" class="loader" role="dialog" aria-labelledby="welcome-title">
+        <div class="welcome">
+          <img src="./assets/atlas.svg" width="52" height="52" alt="">
+          <p class="eyebrow">Abu Dhabi · United Arab Emirates</p>
+          <h2 id="welcome-title">Discover Al Dhafra</h2>
+          <p class="tagline">Fly over golden dunes, island wildlife reserves and historic forts in the largest region of Abu Dhabi.</p>
+          <p class="loading" role="status">Shaping the dunes…<i></i></p>
+          <div class="welcome-actions">
+            <button id="start-tour" class="primary"><i data-icon="play"></i>Start the flyover</button>
+            <button id="skip-tour" class="secondary">Explore on my own</button>
+          </div>
+        </div>
+      </div>
       <div id="cinema" class="cinema" aria-live="polite"><p id="caption"></p></div>
       <div id="terrain" role="region" aria-label="3D landscape. Drag to pan, scroll or pinch to zoom, or use the rotate controls to look around a landmark." tabindex="0"></div>
       <div id="geo-labels" aria-hidden="true"></div><div id="pin-layer" aria-label="Map places"></div>
@@ -64,6 +72,10 @@
       <div class="guide-heading">
         <div><h1 id="guide-heading">Explore Al Dhafra</h1><span id="result-count" aria-live="polite"></span></div>
         <div class="browse-controls"><button id="previous-cards" aria-label="Previous places"><i data-icon="chevronLeft"></i></button><button id="next-cards" aria-label="Next places"><i data-icon="chevronRight"></i></button></div>
+      </div>
+      <div class="find-places" role="search" aria-label="Explore the place guide">
+        <label class="search"><i data-icon="search"></i><input id="search" type="search" autocomplete="off" placeholder="Find a place" aria-label="Find a place"></label>
+        <div id="filters" class="filters" role="group" aria-label="Filter by category"></div>
       </div>
       <div id="results" tabindex="0" aria-label="Places to explore"></div>
     </aside>

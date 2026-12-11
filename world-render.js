@@ -20,7 +20,7 @@ const vertex=`
         float turn=-0.065*movement;
         vec2 cs=vec2(cos(turn),sin(turn));
         // Idle sway keeps palms and flags alive; hover adds the full breathing motion.
-        p+=motion*(breathe*movement+.3*sin(time*.0017+base.x*.05)*(1.0-movement));
+        p+=motion*(breathe*movement+.3*sin(time*.0017+(base.x+point.x+point.y)*.05)*(1.0-movement));
         p.xy=mat2(cs.x,cs.y,-cs.y,cs.x)*p.xy;
         p=base + p*modelScale*(1.0+0.095*movement);
         p.z+=5.0*movement;
@@ -98,7 +98,7 @@ function makeProgram(gl) {
   return program;
 }
 
-export function makeRenderer(canvas, heights, textureImage, locations, elevation) {
+export function makeRenderer(canvas, heights, textureImage, locations, elevation, scenery = []) {
   const gl=canvas.getContext('webgl',{alpha:false,antialias:true,stencil:true,powerPreference:'low-power'});
   if(!gl) return null;
   const program=makeProgram(gl);
@@ -128,11 +128,9 @@ export function makeRenderer(canvas, heights, textureImage, locations, elevation
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,textureImage);
-  const objects=[];
-  for(const loc of locations){
-    const {positions,colors,motion}=buildLandmark(loc.id);
+  const mesh=(loc,{positions,colors,motion})=>{
     const data=new Float32Array(positions.length/3*stride);
-    const base=[loc.x,loc.y,elevation(loc.x,loc.y)];
+    const base=[loc.x,loc.y,loc.id==='scenery'?0:elevation(loc.x,loc.y)];
     const bounds=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
     for(let f=0;f<positions.length;f+=9){
       const ax=positions[f+3]-positions[f],ay=positions[f+4]-positions[f+1],az=positions[f+5]-positions[f+2];
@@ -150,8 +148,10 @@ export function makeRenderer(canvas, heights, textureImage, locations, elevation
         data.set([sx,sy,elevation(sx,sy)+.45],index+12);
       }
     }
-    objects.push({...loc,base,bounds,positions,motion,count:positions.length/3,buffer:buffer(gl.ARRAY_BUFFER,data),active:0,movement:0,breathe:0,visible:true});
-  }
+    return {...loc,base,bounds,positions,motion,count:positions.length/3,buffer:buffer(gl.ARRAY_BUFFER,data),active:0,movement:0,breathe:0,visible:true};
+  };
+  const objects=locations.map(loc=>mesh(loc,buildLandmark(loc.id)));
+  const props=scenery.length?mesh({id:'scenery',x:0,y:0,size:1},buildLandmark('scenery',scenery)):null;
   const bindObject=obj=>{
     gl.bindBuffer(gl.ARRAY_BUFFER,obj.buffer);
     for(const [i,name] of ['point','normal','color','motion','floorShadow'].entries()){
@@ -183,7 +183,7 @@ export function makeRenderer(canvas, heights, textureImage, locations, elevation
       gl.uniform1f(u.mode,2);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
       gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,0xff);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);
       gl.depthMask(false);
-      for(const obj of objects){
+      for(const obj of props?[...objects,props]:objects){
         if(!obj.visible)continue;
         bindObject(obj);gl.drawArrays(gl.TRIANGLES,0,obj.count);
       }
@@ -199,6 +199,11 @@ export function makeRenderer(canvas, heights, textureImage, locations, elevation
         gl.uniform3fv(u.base,obj.base);gl.uniform1f(u.modelScale,obj.size);
         gl.uniform1f(u.dune,obj.id==='moreeb-dune'?1:0);
         bindObject(obj);gl.drawArrays(gl.TRIANGLES,0,obj.count);
+      }
+      if(props){
+        gl.uniform1f(u.active,0);gl.uniform1f(u.movement,0);gl.uniform1f(u.breathe,0);
+        gl.uniform3f(u.base,0,0,0);gl.uniform1f(u.modelScale,1);gl.uniform1f(u.dune,0);
+        bindObject(props);gl.drawArrays(gl.TRIANGLES,0,props.count);
       }
       return animating||!reduced;
     },

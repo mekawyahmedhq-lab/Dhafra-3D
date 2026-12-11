@@ -14,3 +14,11 @@ test('every listed place has finite, animated 3D geometry and a color per vertex
     assert.ok(motion.every(Number.isFinite) && motion.some(n=>n!==0),id);
   }
 });
+
+test('scenery props build finite geometry for every kind',()=>{
+  const items=['palm','ghaf','camel','dhow','house'].map((kind,i)=>({kind,x:100+i*40,y:200,z:3,s:1,a:i}));
+  const {positions,colors,motion}=buildLandmark('scenery',items);
+  assert.ok(positions.length>0 && positions.length%9===0);
+  assert.equal(colors.length,positions.length);assert.equal(motion.length,positions.length);
+  assert.ok(positions.every(Number.isFinite) && motion.every(Number.isFinite));
+});

@@ -1,5 +1,6 @@
 // Local mosaic coordinates in Web Mercator at zoom 10.
 import { places } from './places.js';
+import { sceneryItems } from './scenery.js';
 import { WORLD_WIDTH as W, WORLD_HEIGHT as H, COLS, ROWS, makeRenderer } from './world-render.js';
 const asset = name => new URL(`./assets/${name}`, import.meta.url).href;
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
@@ -289,7 +290,9 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
     if(destroyed)return;
     if(bytes?.length===COLS*ROWS){
       grid=Float32Array.from(bytes,n=>n/1.8);
-      try{renderer=makeRenderer(canvas,grid,image,locations,elevation);}catch{renderer=null;}
+      let props=[];
+      try{props=sceneryItems(image,W,H,elevation,(lon,lat)=>mercator(lon,lat),locations);}catch{}
+      try{renderer=makeRenderer(canvas,grid,image,locations,elevation,props);}catch{renderer=null;}
     }
     container.dataset.renderMode=renderer?'models':'image';
     canvas.hidden=!renderer;image.hidden=Boolean(renderer);
