@@ -1,39 +1,47 @@
 import { buildLandmark } from './landmarks.js';
 
 export const WORLD_WIDTH=4096, WORLD_HEIGHT=3584, COLS=321, ROWS=281;
-const stride=15;
+// Unit vectors toward the light. DAY matches the hillshade baked into desert-world.webp.
+const DAY=[-.63,-.58,.52], GOLDEN=[-.846,.394,.358], MOON=[-.45,-.35,.82];
+const stride=18;
 const vertex=`
-  attribute vec3 point, normal, color, motion, floorShadow;
+  attribute vec3 point, normal, color, motion, floorShadow, duskShadow;
   uniform vec2 center, viewport, orbit;
   uniform vec4 camera;
-  uniform vec3 base;
-  uniform float mode, active, movement, breathe, modelScale, dune, time;
+  uniform vec3 base, sun;
+  uniform float mode, active, movement, breathe, modelScale, dune, time, dusk, night, spin, ambient, flap;
   varying vec2 uv;
-  varying float far;
-  varying vec3 pigment;
+  varying float far, glow;
+  varying vec3 pigment, landNormal;
   void main(){
     vec3 p=point;
+    landNormal=normal;
+    glow=0.0;
     if(mode>0.5){
       if(mode>1.5){
-        p=floorShadow;
+        // Shadows swing and stretch as the sun sets.
+        p=mix(floorShadow,duskShadow,dusk);
       }else{
-        float turn=-0.065*movement;
-        vec2 cs=vec2(cos(turn),sin(turn));
-        // Idle sway keeps palms and flags alive; hover adds the full breathing motion.
-        p+=motion*(breathe*movement+.3*sin(time*.0017+(base.x+point.x+point.y)*.05)*(1.0-movement));
-        p.xy=mat2(cs.x,cs.y,-cs.y,cs.x)*p.xy;
+        float turn=spin-0.065*movement;
+        mat2 r=mat2(cos(turn),sin(turn),-sin(turn),cos(turn));
+        // Idle sway keeps palms and flags alive; hover adds the full breathing motion; birds flap.
+        p+=motion*(breathe*movement+ambient*sin(time*.0017+(base.x+point.x+point.y)*.05)*(1.0-movement)+flap);
+        p.xy=r*p.xy;
         p=base + p*modelScale*(1.0+0.095*movement);
         p.z+=5.0*movement;
-        float light=dot(normal,normalize(vec3(-0.63,-0.58,0.52)));
-        float shade=0.75+0.31*max(light,0.0)+0.07*normal.z;
+        vec3 n=vec3(r*normal.xy,normal.z);
+        float light=max(dot(n,sun),0.0);
+        float shade=0.75+0.31*light+0.07*n.z;
         float contact=smoothstep(0.0,17.0,point.z);
-        pigment=color*shade*mix(0.91,1.0,contact)+active*vec3(.065,.045,.014);
+        pigment=color*shade*mix(0.91,1.0,contact)+light*dusk*vec3(.09,.025,-.03)+active*vec3(.065,.045,.014);
         if(dune>.5 && color.r>.87 && color.g>.60 && color.b<.53){
-          float sun=dot(normal,normalize(vec3(-.65,-.49,.58)));
           float ridge=smoothstep(5.,52.,point.z);
-          pigment=mix(vec3(.745,.466,.282),vec3(1.,.847,.608),clamp(.47+.48*sun+.14*ridge,0.,1.));
+          pigment=mix(vec3(.66,.38,.21),vec3(.98,.8,.56),clamp(.2+.85*dot(n,sun)+.12*ridge,0.,1.));
           pigment+=vec3(.04,.024,.012)*active;
         }
+        // Windows and doorways share one color; light them from dusk into the night.
+        float lamp=1.0-step(.006,distance(color,vec3(.3098,.2314,.2)));
+        glow=lamp*clamp(night+.25*dusk,0.,1.);
       }
     }
     vec2 delta=(p.xy-center)*camera.x;
@@ -52,37 +60,46 @@ const fragment=`
     precision mediump float;
   #endif
   varying vec2 uv;
-  varying vec3 pigment;
+  varying vec3 pigment, landNormal;
+  varying float far, glow;
   uniform sampler2D ground;
-  uniform float mode, sceneScale, time, dusk;
-  varying float far;
+  uniform vec3 sun;
+  uniform float mode, sceneScale, time, dusk, night;
   float hash(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
   float noise(vec2 q){
     vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);
     return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
   }
-  // Warm golden-hour grade plus distance haze, shared by land and models.
+  // Golden-hour and moonlight grades plus distance haze, shared by land and models.
   vec3 atmosphere(vec3 c){
     c=mix(c,c*vec3(1.07,.86,.72)+vec3(.035,.01,.025),dusk);
-    vec3 haze=mix(vec3(.96,.89,.76),vec3(.99,.78,.60),dusk);
+    c=mix(c,c*vec3(.30,.37,.58)+vec3(.012,.018,.045),night);
+    vec3 haze=mix(mix(vec3(.96,.89,.76),vec3(.99,.78,.60),dusk),vec3(.13,.17,.28),night);
     return mix(c,haze,smoothstep(1.02,1.5,far)*.42);
   }
   void main(){
-    if(mode>1.5){gl_FragColor=vec4(.24,.17,.115,.29+.1*dusk);return;}
-    if(mode>0.5){gl_FragColor=vec4(atmosphere(pigment),1.0);return;}
+    if(mode>1.5){gl_FragColor=vec4(mix(vec3(.24,.17,.115),vec3(.22,.12,.17),dusk),(.29+.07*dusk)*(1.-.65*night));return;}
+    if(mode>0.5){gl_FragColor=vec4(mix(atmosphere(pigment),vec3(1.,.74,.4),glow),1.0);return;}
     vec3 c=texture2D(ground,uv).rgb;
     float t=time*.001;
     vec2 p=uv*vec2(4096.,3584.);
+    float sand=smoothstep(.02,.18,c.r-c.b);
+    // Relight the baked hillshade for the current sun (same shade curve the terrain was baked with).
+    vec3 n=normalize(landNormal);
+    float baked=clamp((dot(n,vec3(-.63,-.58,.52))+.1)/1.06,0.,1.), lit=clamp((dot(n,sun)+.1)/1.06,0.,1.);
+    c+=sand*vec3(.251,.353,.333)*(lit-baked);
     float grain=fract(sin(dot(floor(p*1.6),vec2(27.17,73.51)))*1763.13)-.5;
     float ripples=sin(1.79*p.y+.66*p.x+1.9*sin(.109*p.x+.056*p.y)+.85*sin(.055*p.x-.043*p.y));
-    float sand=smoothstep(.02,.18,c.r-c.b);
     c+=(.015*grain+.011*ripples)*sand*smoothstep(.60,2.6,sceneScale);
     float water=smoothstep(.02,.12,c.b-c.r);
     float wave=noise(p*.22+vec2(t*.5,t*.22))+noise(p*.55-vec2(t*.35,-t*.45))-1.;
-    c+=water*smoothstep(.5,1.6,sceneScale)*(.045*wave+.3*pow(max(wave-.3,0.),2.)*(1.+dusk));
+    float sea=water*smoothstep(.5,1.6,sceneScale);
+    c+=sea*(.045*wave+.3*pow(max(wave-.3,0.),2.)*(1.+dusk));
     float cloud=noise(uv*vec2(7.,6.)+vec2(t*.018,t*.008))*.65+noise(uv*16.+vec2(t*.03,-t*.01))*.35;
     c*=1.-.14*smoothstep(.56,.8,cloud);
-    gl_FragColor=vec4(atmosphere(c),1.0);
+    vec3 col=atmosphere(c);
+    col+=sea*night*.6*pow(max(wave-.2,0.),2.)*vec3(.75,.85,1.);
+    gl_FragColor=vec4(col,1.0);
   }`;
 
 function makeProgram(gl) {
@@ -97,37 +114,58 @@ function makeProgram(gl) {
   if(!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
   return program;
 }
+const mixed=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+export function sunDirection(dusk,night){
+  const v=mixed(mixed(DAY,GOLDEN,dusk),MOON,night), length=Math.hypot(...v);
+  return v.map(n=>n/length);
+}
 
 export function makeRenderer(canvas, heights, textureImage, locations, elevation, scenery = []) {
-  const gl=canvas.getContext('webgl',{alpha:false,antialias:true,stencil:true,powerPreference:'low-power'});
+  const options={alpha:false,antialias:true,stencil:true,powerPreference:'low-power'};
+  const gl=canvas.getContext('webgl2',options)||canvas.getContext('webgl',options);
   if(!gl) return null;
   const program=makeProgram(gl);
-  const attribute=Object.fromEntries(['point','normal','color','motion','floorShadow'].map(name=>[name,gl.getAttribLocation(program,name)]));
-  const u=Object.fromEntries(['center','viewport','orbit','camera','base','mode','active','movement','breathe','modelScale','ground','sceneScale','dune','time','dusk'].map(name=>[name,gl.getUniformLocation(program,name)]));
+  const names=['point','normal','color','motion','floorShadow','duskShadow'];
+  const attribute=Object.fromEntries(names.map(name=>[name,gl.getAttribLocation(program,name)]));
+  const u=Object.fromEntries(['center','viewport','orbit','camera','base','sun','mode','active','movement','breathe','modelScale','ground','sceneScale','dune','time','dusk','night','spin','ambient','flap'].map(name=>[name,gl.getUniformLocation(program,name)]));
   gl.useProgram(program);
   const buffers=[];
   const buffer=(target,data)=>{
     const b=gl.createBuffer();buffers.push(b);gl.bindBuffer(target,b);gl.bufferData(target,data,gl.STATIC_DRAW);return b;
   };
-  const land=[];
+  const land=[], cellX=WORLD_WIDTH/(COLS-1), cellY=WORLD_HEIGHT/(ROWS-1);
+  const height=(i,j)=>heights[Math.min(ROWS-1,Math.max(0,j))*COLS+Math.min(COLS-1,Math.max(0,i))];
   for(let first=0;first<ROWS-1;first+=140){
-    const count=Math.min(141,ROWS-first), vertices=new Float32Array(COLS*count*3);
+    const count=Math.min(141,ROWS-first), vertices=new Float32Array(COLS*count*3), normals=new Float32Array(COLS*count*3);
     const indices=new Uint16Array((COLS-1)*(count-1)*6);
     let n=0;
     for(let j=0;j<count;j++)for(let i=0;i<COLS;i++){
-      const k=j*COLS+i;
-      vertices.set([i/(COLS-1)*WORLD_WIDTH,(first+j)/(ROWS-1)*WORLD_HEIGHT,heights[(first+j)*COLS+i]],k*3);
+      const k=j*COLS+i, row=first+j;
+      vertices.set([i*cellX,row*cellY,heights[row*COLS+i]],k*3);
+      const hx=(height(i+1,row)-height(i-1,row))/(2*cellX), hy=(height(i,row+1)-height(i,row-1))/(2*cellY), len=Math.hypot(hx,hy,1);
+      normals.set([-hx/len,-hy/len,1/len],k*3);
       if(j+1<count && i+1<COLS){indices.set([k,k+COLS,k+1,k+1,k+COLS,k+COLS+1],n);n+=6;}
     }
-    land.push({points:buffer(gl.ARRAY_BUFFER,vertices),indices:buffer(gl.ELEMENT_ARRAY_BUFFER,indices),count:indices.length});
+    land.push({points:buffer(gl.ARRAY_BUFFER,vertices),normals:buffer(gl.ARRAY_BUFFER,normals),indices:buffer(gl.ELEMENT_ARRAY_BUFFER,indices),count:indices.length});
   }
   const texture=gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D,texture);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,textureImage);
+  // WebGL2 can mipmap the non-power-of-two texture, which keeps far dunes crisp instead of shimmering.
+  const mipmapped=typeof WebGL2RenderingContext!=='undefined' && gl instanceof WebGL2RenderingContext;
+  if(mipmapped) gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mipmapped?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,textureImage);
+  const anisotropic=gl.getExtension('EXT_texture_filter_anisotropic');
+  if(anisotropic) gl.texParameterf(gl.TEXTURE_2D,anisotropic.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(anisotropic.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  // Follow the ray from a vertex away from the light until it meets the dunes.
+  const shadow=(x,y,z,[lx,ly,lz])=>{
+    let h=Math.max(0,z-elevation(x,y)),sx,sy;
+    for(let t=0;t<2;t++){sx=x-h*lx/lz;sy=y-h*ly/lz;h=Math.max(0,z-elevation(sx,sy));}
+    return [sx,sy,elevation(sx,sy)+.45];
+  };
   const mesh=(loc,{positions,colors,motion})=>{
     const data=new Float32Array(positions.length/3*stride);
     const base=[loc.x,loc.y,loc.id==='scenery'?0:elevation(loc.x,loc.y)];
@@ -142,39 +180,50 @@ export function makeRenderer(canvas, heights, textureImage, locations, elevation
         data.set(positions.subarray(i,i+3),index);
         data.set(normal.map(n=>n/len),index+3);data.set(colors.subarray(i,i+3),index+6);
         if(motion)data.set(motion.subarray(i,i+3),index+9);
-        const worldX=base[0]+positions[i]*loc.size,worldY=base[1]+positions[i+1]*loc.size,worldZ=base[2]+positions[i+2]*loc.size;
-        let h=Math.max(0,worldZ-elevation(worldX,worldY)),sx,sy;
-        for(let t=0;t<2;t++){sx=worldX+h*.63/.52;sy=worldY+h*.58/.52;h=Math.max(0,worldZ-elevation(sx,sy));}
-        data.set([sx,sy,elevation(sx,sy)+.45],index+12);
+        const x=base[0]+positions[i]*loc.size,y=base[1]+positions[i+1]*loc.size,z=base[2]+positions[i+2]*loc.size;
+        data.set(shadow(x,y,z,DAY),index+12);data.set(shadow(x,y,z,GOLDEN),index+15);
       }
     }
     return {...loc,base,bounds,positions,motion,count:positions.length/3,buffer:buffer(gl.ARRAY_BUFFER,data),active:0,movement:0,breathe:0,visible:true};
   };
   const objects=locations.map(loc=>mesh(loc,buildLandmark(loc.id)));
   const props=scenery.length?mesh({id:'scenery',x:0,y:0,size:1},buildLandmark('scenery',scenery)):null;
+  const falcon=mesh({id:'falcon',x:0,y:0,size:1},buildLandmark('falcon'));
+  // Falcons circle above a few landmarks: [landmark, radius, height above ground, turn rate].
+  const flights=[['liwa-oasis',170,115,1],['liwa-oasis',115,85,-1.3],['sir-bani-yas',140,80,1.1],['al-meel-fort',230,135,-.8],['qasr-al-sarab',150,105,.9]]
+    .map(([id,r,lift,speed],i)=>{const c=locations.find(l=>l.id===id);return c&&{x:c.x,y:c.y,z:elevation(c.x,c.y)+lift,r,speed,phase:i*1.7};})
+    .filter(Boolean);
   const bindObject=obj=>{
     gl.bindBuffer(gl.ARRAY_BUFFER,obj.buffer);
-    for(const [i,name] of ['point','normal','color','motion','floorShadow'].entries()){
+    for(const [i,name] of names.entries()){
       gl.enableVertexAttribArray(attribute[name]);gl.vertexAttribPointer(attribute[name],3,gl.FLOAT,false,stride*4,i*12);
     }
   };
-  gl.clearColor(.45,.68,.65,1);gl.enable(gl.DEPTH_TEST);
+  const model=(obj,active,movement,breathe,base,scale,spin=0,ambient=.3,flap=0,dune=0)=>{
+    gl.uniform1f(u.active,active);gl.uniform1f(u.movement,movement);gl.uniform1f(u.breathe,breathe);
+    gl.uniform3fv(u.base,base);gl.uniform1f(u.modelScale,scale);gl.uniform1f(u.spin,spin);
+    gl.uniform1f(u.ambient,ambient);gl.uniform1f(u.flap,flap);gl.uniform1f(u.dune,dune);
+    bindObject(obj);gl.drawArrays(gl.TRIANGLES,0,obj.count);
+  };
+  gl.enable(gl.DEPTH_TEST);
   let last=0;
   return {
     objects,
-    draw(s,width,height,scale,distance,time,highlight,reduced,dusk){
+    draw(s,width,height,scale,distance,time,highlight,reduced,dusk,night){
       gl.viewport(0,0,canvas.width,canvas.height);
+      gl.clearColor(...mixed(mixed([.45,.68,.65],[.85,.63,.5],dusk),[.06,.09,.15],night),1);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
       gl.uniform2f(u.center,s.x,s.y);gl.uniform2f(u.viewport,width,height);
       gl.uniform2f(u.orbit,Math.cos(s.bearing),Math.sin(s.bearing));
       gl.uniform4f(u.camera,scale,Math.sin(s.pitch),Math.cos(s.pitch),distance);
       gl.uniform1f(u.sceneScale,scale);gl.uniform1f(u.mode,0);
-      gl.uniform1f(u.time,reduced?0:time);gl.uniform1f(u.dusk,dusk);
-      gl.clearColor(.45+.4*dusk,.68-.05*dusk,.65-.15*dusk,1);
-      for(const name of ['normal','color','motion','floorShadow'])gl.disableVertexAttribArray(attribute[name]);
-      gl.enableVertexAttribArray(attribute.point);
+      gl.uniform1f(u.time,reduced?0:time);gl.uniform1f(u.dusk,dusk);gl.uniform1f(u.night,night);
+      gl.uniform3fv(u.sun,sunDirection(dusk,night));
+      for(const name of ['color','motion','floorShadow','duskShadow'])gl.disableVertexAttribArray(attribute[name]);
+      gl.enableVertexAttribArray(attribute.point);gl.enableVertexAttribArray(attribute.normal);
       for(const part of land){
         gl.bindBuffer(gl.ARRAY_BUFFER,part.points);gl.vertexAttribPointer(attribute.point,3,gl.FLOAT,false,0,0);
+        gl.bindBuffer(gl.ARRAY_BUFFER,part.normals);gl.vertexAttribPointer(attribute.normal,3,gl.FLOAT,false,0,0);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,part.indices);
         gl.drawElements(gl.TRIANGLES,part.count,gl.UNSIGNED_SHORT,0);
       }
@@ -195,15 +244,13 @@ export function makeRenderer(canvas, heights, textureImage, locations, elevation
         if(Math.abs(obj.active-target)<.003)obj.active=target;
         obj.movement=reduced?0:obj.active;obj.breathe=.58+.42*Math.sin(time*.0035);
         animating ||= !reduced&&(obj.active!==target || target===1);
-        gl.uniform1f(u.active,obj.active);gl.uniform1f(u.movement,obj.movement);gl.uniform1f(u.breathe,obj.breathe);
-        gl.uniform3fv(u.base,obj.base);gl.uniform1f(u.modelScale,obj.size);
-        gl.uniform1f(u.dune,obj.id==='moreeb-dune'?1:0);
-        bindObject(obj);gl.drawArrays(gl.TRIANGLES,0,obj.count);
+        model(obj,obj.active,obj.movement,obj.breathe,obj.base,obj.size,0,.3,0,obj.id==='moreeb-dune'?1:0);
       }
-      if(props){
-        gl.uniform1f(u.active,0);gl.uniform1f(u.movement,0);gl.uniform1f(u.breathe,0);
-        gl.uniform3f(u.base,0,0,0);gl.uniform1f(u.modelScale,1);gl.uniform1f(u.dune,0);
-        bindObject(props);gl.drawArrays(gl.TRIANGLES,0,props.count);
+      if(props) model(props,0,0,0,[0,0,0],1);
+      if(!reduced) for(const b of flights){
+        const a=b.phase+time*.00022*b.speed, burst=Math.max(0,Math.sin(time*.0006+b.phase))**2;
+        model(falcon,0,0,0,[b.x+Math.cos(a)*b.r,b.y+Math.sin(a)*b.r,b.z+6*Math.sin(a*3)],.8,
+          a+Math.sign(b.speed)*Math.PI/2,0,.18+.82*burst*Math.sin(time*.012+b.phase));
       }
       return animating||!reduced;
     },
