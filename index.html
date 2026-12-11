@@ -8,10 +8,29 @@
   <title>Al Dhafra 3D — The western region of Abu Dhabi</title>
   <link rel="icon" href="./assets/atlas.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/desert-world.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="./assets/dunes.bin" as="fetch" crossorigin>
+  <link rel="modulepreload" href="./map.js"><link rel="modulepreload" href="./world-render.js"><link rel="modulepreload" href="./landmarks.js">
+  <link rel="modulepreload" href="./scenery.js"><link rel="modulepreload" href="./places.js"><link rel="modulepreload" href="./icons.js">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 </head>
-<body>
+<body class="intro">
+  <div id="loader" class="loader" role="dialog" aria-labelledby="welcome-title">
+    <div class="welcome">
+      <img src="./assets/atlas.svg" width="52" height="52" alt="">
+      <p class="eyebrow">Abu Dhabi · United Arab Emirates</p>
+      <p class="arabic" lang="ar" dir="rtl">الظفرة</p>
+      <h2 id="welcome-title">Discover Al Dhafra</h2>
+      <p class="tagline">Fly over golden dunes, island wildlife reserves and historic forts in the largest region of Abu Dhabi.</p>
+      <p class="loading" role="status">Shaping the dunes…<i></i></p>
+      <div class="welcome-actions">
+        <button id="start-tour" class="primary"><i data-icon="play"></i>Start the guided tour</button>
+        <button id="skip-tour" class="secondary">Explore on my own</button>
+      </div>
+      <p class="welcome-hint">Watch the sun set over the dunes, fly from stop to stop and save the places you want to visit.</p>
+    </div>
+  </div>
   <header class="masthead">
     <a class="brand" href="./" aria-label="Al Dhafra 3D home">
       <img src="./assets/atlas.svg" width="38" height="38" alt=""><span>Al Dhafra</span><b>3D</b>
@@ -25,25 +44,17 @@
   </header>
   <main class="atlas">
     <section class="map-pane" id="map-pane" aria-label="Interactive 3D landscape of Al Dhafra">
-      <div id="loader" class="loader" role="dialog" aria-labelledby="welcome-title">
-        <div class="welcome">
-          <img src="./assets/atlas.svg" width="52" height="52" alt="">
-          <p class="eyebrow">Abu Dhabi · United Arab Emirates</p>
-          <h2 id="welcome-title">Discover Al Dhafra</h2>
-          <p class="tagline">Fly over golden dunes, island wildlife reserves and historic forts in the largest region of Abu Dhabi.</p>
-          <p class="loading" role="status">Shaping the dunes…<i></i></p>
-          <div class="welcome-actions">
-            <button id="start-tour" class="primary"><i data-icon="play"></i>Start the flyover</button>
-            <button id="skip-tour" class="secondary">Explore on my own</button>
-          </div>
-        </div>
-      </div>
       <div id="cinema" class="cinema" aria-live="polite"><p id="caption"></p></div>
       <div id="terrain" role="region" aria-label="3D landscape. Drag to pan, scroll or pinch to zoom, or use the rotate controls to look around a landmark." tabindex="0"></div>
       <div id="geo-labels" aria-hidden="true"></div><div id="pin-layer" aria-label="Map places"></div>
       <div id="view-control" class="view-control">
         <button id="view-toggle" class="view-toggle" aria-expanded="false" aria-controls="view-options"><i data-icon="cube"></i><span>3D landscape</span><i data-icon="chevronDown"></i></button>
         <button id="reset" class="overview-button" title="Fit region" aria-label="Fit region"><i data-icon="fit"></i><span>Whole region</span></button>
+        <div class="time-of-day" role="group" aria-label="Time of day">
+          <button data-time="day" aria-pressed="true" title="Daylight"><i data-icon="sun"></i><span>Day</span></button>
+          <button data-time="golden" aria-pressed="false" title="Golden hour"><i data-icon="sunset"></i><span>Sunset</span></button>
+          <button data-time="night" aria-pressed="false" title="Desert night"><i data-icon="moon"></i><span>Night</span></button>
+        </div>
         <div id="view-options" class="view-options" hidden>
           <button id="tilt" aria-pressed="true"><i data-icon="cube"></i>3D landscape<i class="tick" data-icon="check"></i></button>
           <button id="flat" aria-pressed="false"><i data-icon="map"></i>Overhead view<i class="tick" data-icon="check"></i></button>
@@ -53,11 +64,11 @@
         <span>N</span><svg id="compass-needle" viewBox="0 0 36 36" aria-hidden="true"><path d="m18 3 6 18-6-4-6 4z" fill="#c5683f"/><path d="m18 33-6-12 6-4 6 4z" fill="#30483c"/></svg>
       </button>
       <div id="preview" class="preview" hidden></div>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
       <div class="map-tools" role="group" aria-label="Map navigation">
         <div class="zoom-group"><button id="zoom-in" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button><button id="zoom-out" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button></div>
         <div class="rotate-group"><button id="rotate-left" title="Rotate left" aria-label="Rotate left"><i data-icon="rotateLeft"></i></button><button id="rotate-right" title="Rotate right" aria-label="Rotate right"><i data-icon="rotateRight"></i></button></div>
-        <button id="golden" class="golden" title="Golden hour" aria-label="Golden hour lighting" aria-pressed="false"><i data-icon="sun"></i></button>
-
+        <button id="sound" title="Desert wind sound" aria-label="Desert wind sound" aria-pressed="false"><i data-icon="sound"></i></button>
       </div>
       <div class="map-footer">
         <div class="scale-block"><span id="scale-number">20 km</span><span class="scale-line" id="scale-line"></span></div>

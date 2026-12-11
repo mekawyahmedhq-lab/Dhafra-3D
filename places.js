@@ -1,3 +1,12 @@
+// Great-circle distance and 8-point direction from central Abu Dhabi city, for trip planning.
+export function fromAbuDhabi(lat, lon) {
+  const r = Math.PI / 180, lat0 = 24.4539 * r, lat1 = lat * r, dLon = (lon - 54.3773) * r;
+  const a = Math.sin((lat1 - lat0) / 2) ** 2 + Math.cos(lat0) * Math.cos(lat1) * Math.sin(dLon / 2) ** 2;
+  const bearing = Math.atan2(Math.sin(dLon) * Math.cos(lat1), Math.cos(lat0) * Math.sin(lat1) - Math.sin(lat0) * Math.cos(lat1) * Math.cos(dLon)) / r;
+  const directions = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
+  return { km: Math.round(12742 * Math.asin(Math.sqrt(a)) / 5) * 5, direction: directions[Math.round((bearing + 360) / 45) % 8] };
+}
+
 // Checked against the linked tourism authorities and operators on 10 December 2026.
 export const places = [
   {

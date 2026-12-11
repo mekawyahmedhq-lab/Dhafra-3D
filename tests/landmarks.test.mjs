@@ -22,3 +22,10 @@ test('scenery props build finite geometry for every kind',()=>{
   assert.equal(colors.length,positions.length);assert.equal(motion.length,positions.length);
   assert.ok(positions.every(Number.isFinite) && motion.every(Number.isFinite));
 });
+
+test('the falcon flaps: its wing tips move and its body stays put', () => {
+  const {positions,motion}=buildLandmark('falcon');
+  assert.ok(positions.length>0 && positions.every(Number.isFinite));
+  assert.ok(motion.some((n,i)=>i%3===2 && n===0),'body vertices stay still');
+  assert.ok(Math.max(...motion)>8);
+});

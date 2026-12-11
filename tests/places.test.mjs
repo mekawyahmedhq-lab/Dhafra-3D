@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { places } from '../places.js';
+import { places, fromAbuDhabi } from '../places.js';
 
 test('all map listings have distinct IDs, a regional position, a source and a bundled photo', async () => {
   const categories = new Set(places.map(p => p.category));
@@ -19,4 +19,10 @@ test('all map listings have distinct IDs, a regional position, a source and a bu
     const photo = await readFile(new URL('../' + p.photo, import.meta.url));
     assert.equal(photo.toString('ascii', 8, 12), 'WEBP', p.photo);
   }
+});
+
+test('distances from Abu Dhabi city point the right way', () => {
+  assert.deepEqual(fromAbuDhabi(23.13231, 53.79662), { km: 160, direction: 'south' }); // Liwa Oasis, bearing about 202°
+  assert.equal(fromAbuDhabi(24.4539, 54.3773).km, 0);
+  assert.equal(fromAbuDhabi(24.333, 52.600).direction, 'west'); // Sir Bani Yas
 });
