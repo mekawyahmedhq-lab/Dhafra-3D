@@ -25,12 +25,13 @@ const locations=places.map(place=>{
   return {id:place.id,...point,size:close?.9:1.10};
 });
 
-export function createMap(container, { onChange = () => {}, onInteract = () => {}, onHover = () => {}, onPick = () => {} } = {}) {
+export function createMap(container, { onChange = () => {}, onInteract = () => {}, onHover = () => {}, onPick = () => {}, onReady = () => {} } = {}) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const state = { ...(motion.matches ? home : dunes) };
   let width = 1, height = 1, scale = 1, base = 1, distance = 1, frame = 0;
   let renderer, grid, animation, destroyed = false, visited = false, tilted = true;
   let highlight=null, hovered=null, lastHit=null, press=null;
+  let dusk=0, duskTarget=0, lastFrame=0, lastView='';
   let visibleIds=new Set(places.map(p=>p.id));
   const pointers = new Map();
   const abort = new AbortController();
@@ -156,11 +157,19 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
       if (t === 1) animation = null;
     }
     constrain();
+    const view=[state.x,state.y,state.zoom,state.pitch,state.bearing,width,height].join();
+    // Ambient-only frames (waves, clouds, sway) run at ~30fps to save battery.
+    if(!animation&&renderer&&view===lastView&&hovered===null&&dusk===duskTarget&&now-lastFrame<32){requestDraw();return;}
+    lastFrame=now;
+    const dt=Math.min(120,now-(draw.t||now));draw.t=now;
+    dusk=motion.matches?duskTarget:dusk+(duskTarget-dusk)*(1-Math.exp(-dt/350));
+    if(Math.abs(dusk-duskTarget)<.004)dusk=duskTarget;
     let movingModel=false;
-    if(renderer)movingModel=renderer.draw(state,width,height,scale,distance,now,highlight,motion.matches);
+    if(renderer)movingModel=renderer.draw(state,width,height,scale,distance,now,highlight,motion.matches,dusk);
     else image.style.transform=`translate(${width/2}px,${height/2}px) perspective(${distance}px) rotateX(${state.pitch}rad) rotateZ(${-state.bearing}rad) scale(${scale}) translate(${-state.x}px,${-state.y}px)`;
-    onChange({...center(),zoom:state.zoom,tilted,metersPerPixel:metersPerPixel(),bearing:state.bearing/radians});
-    if(animation||movingModel)requestDraw();
+    // Labels only need re-layout when the camera or a hovered model moves.
+    if(view!==lastView||renderer?.objects.some(o=>o.movement>0&&o.movement<1)||!renderer){lastView=view;onChange({...center(),zoom:state.zoom,tilted,metersPerPixel:metersPerPixel(),bearing:state.bearing/radians});}
+    if(animation||movingModel||dusk!==duskTarget)requestDraw();
   }
   function requestDraw() { if (!frame && !destroyed) frame = requestAnimationFrame(draw); }
   function resize() {
@@ -180,7 +189,7 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
     stop(); tilted = true;
     const arrival={...liwa,zoom:clamp(1.28/base,2.15,5.4)};
     Object.assign(state, motion.matches ? arrival : coast);
-    move([coast, {...home,zoom:1.16}, {...dunes,zoom:arrival.zoom*.86}, arrival], 4100);
+    move([coast, {...home,zoom:1.16}, {...dunes,zoom:arrival.zoom*.86}, arrival], 7600);
   }
   function reset() {
     stop();tilted=true;
@@ -196,6 +205,11 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
   }
   function rotateBy(degrees){
     stop();move([{...state},{...state,bearing:state.bearing+degrees*radians}],320);
+  }
+  function setGoldenHour(on){
+    duskTarget=on?1:0;
+    image.style.filter=on?'sepia(.35) saturate(1.25) hue-rotate(-12deg) brightness(.95)':'';
+    requestDraw();
   }
   function setHighlight(id){if(id!==highlight){highlight=id;requestDraw();}}
   function setVisiblePlaces(ids){
@@ -280,12 +294,12 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
     container.dataset.renderMode=renderer?'models':'image';
     canvas.hidden=!renderer;image.hidden=Boolean(renderer);
     setVisiblePlaces(visibleIds);
-    if(!visited)flyover();else requestDraw();
+    onReady(!visited);requestDraw();
   }
   load().catch(() => { if (!destroyed) requestDraw(); });
   return { project,projectLandmark,zoomBy,reset,focus,flyover,resize,setHighlight,setVisiblePlaces,rotateBy,
     getBearing:()=>state.bearing/radians,getCenter: center, getZoom: () => state.zoom, getMetersPerPixel: metersPerPixel,
-    setTilted, isTilted: () => tilted,
+    setTilted, isTilted: () => tilted, setGoldenHour,
     destroy() { destroyed = true; abort.abort(); observer.disconnect(); cancelAnimationFrame(frame); renderer?.dispose(); surface.remove(); },
   };
 }

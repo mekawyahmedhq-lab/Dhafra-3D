@@ -7,8 +7,9 @@ const vertex=`
   uniform vec2 center, viewport, orbit;
   uniform vec4 camera;
   uniform vec3 base;
-  uniform float mode, active, movement, breathe, modelScale, dune;
+  uniform float mode, active, movement, breathe, modelScale, dune, time;
   varying vec2 uv;
+  varying float far;
   varying vec3 pigment;
   void main(){
     vec3 p=point;
@@ -18,7 +19,8 @@ const vertex=`
       }else{
         float turn=-0.065*movement;
         vec2 cs=vec2(cos(turn),sin(turn));
-        p+=motion*breathe*movement;
+        // Idle sway keeps palms and flags alive; hover adds the full breathing motion.
+        p+=motion*(breathe*movement+.3*sin(time*.0017+base.x*.05)*(1.0-movement));
         p.xy=mat2(cs.x,cs.y,-cs.y,cs.x)*p.xy;
         p=base + p*modelScale*(1.0+0.095*movement);
         p.z+=5.0*movement;
@@ -40,6 +42,7 @@ const vertex=`
     float w=1.0-(rotated.y*camera.y+up*camera.z)/camera.w;
     vec2 screen=vec2(rotated.x, -rotated.y*camera.z+up*camera.y);
     gl_Position=vec4(2.0*screen/viewport,w-1.0,w);
+    far=w;
     uv=p.xy/vec2(4096.0,3584.0);
   }`;
 const fragment=`
@@ -51,17 +54,35 @@ const fragment=`
   varying vec2 uv;
   varying vec3 pigment;
   uniform sampler2D ground;
-  uniform float mode, sceneScale;
+  uniform float mode, sceneScale, time, dusk;
+  varying float far;
+  float hash(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+  float noise(vec2 q){
+    vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);
+    return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
+  }
+  // Warm golden-hour grade plus distance haze, shared by land and models.
+  vec3 atmosphere(vec3 c){
+    c=mix(c,c*vec3(1.07,.86,.72)+vec3(.035,.01,.025),dusk);
+    vec3 haze=mix(vec3(.96,.89,.76),vec3(.99,.78,.60),dusk);
+    return mix(c,haze,smoothstep(1.02,1.5,far)*.42);
+  }
   void main(){
-    if(mode>1.5){gl_FragColor=vec4(.24,.17,.115,.29);return;}
-    if(mode>0.5){gl_FragColor=vec4(pigment,1.0);return;}
+    if(mode>1.5){gl_FragColor=vec4(.24,.17,.115,.29+.1*dusk);return;}
+    if(mode>0.5){gl_FragColor=vec4(atmosphere(pigment),1.0);return;}
     vec3 c=texture2D(ground,uv).rgb;
+    float t=time*.001;
     vec2 p=uv*vec2(4096.,3584.);
     float grain=fract(sin(dot(floor(p*1.6),vec2(27.17,73.51)))*1763.13)-.5;
     float ripples=sin(1.79*p.y+.66*p.x+1.9*sin(.109*p.x+.056*p.y)+.85*sin(.055*p.x-.043*p.y));
     float sand=smoothstep(.02,.18,c.r-c.b);
     c+=(.015*grain+.011*ripples)*sand*smoothstep(.60,2.6,sceneScale);
-    gl_FragColor=vec4(c,1.0);
+    float water=smoothstep(.02,.12,c.b-c.r);
+    float wave=noise(p*.22+vec2(t*.5,t*.22))+noise(p*.55-vec2(t*.35,-t*.45))-1.;
+    c+=water*smoothstep(.5,1.6,sceneScale)*(.045*wave+.3*pow(max(wave-.3,0.),2.)*(1.+dusk));
+    float cloud=noise(uv*vec2(7.,6.)+vec2(t*.018,t*.008))*.65+noise(uv*16.+vec2(t*.03,-t*.01))*.35;
+    c*=1.-.14*smoothstep(.56,.8,cloud);
+    gl_FragColor=vec4(atmosphere(c),1.0);
   }`;
 
 function makeProgram(gl) {
@@ -82,7 +103,7 @@ export function makeRenderer(canvas, heights, textureImage, locations, elevation
   if(!gl) return null;
   const program=makeProgram(gl);
   const attribute=Object.fromEntries(['point','normal','color','motion','floorShadow'].map(name=>[name,gl.getAttribLocation(program,name)]));
-  const u=Object.fromEntries(['center','viewport','orbit','camera','base','mode','active','movement','breathe','modelScale','ground','sceneScale','dune'].map(name=>[name,gl.getUniformLocation(program,name)]));
+  const u=Object.fromEntries(['center','viewport','orbit','camera','base','mode','active','movement','breathe','modelScale','ground','sceneScale','dune','time','dusk'].map(name=>[name,gl.getUniformLocation(program,name)]));
   gl.useProgram(program);
   const buffers=[];
   const buffer=(target,data)=>{
@@ -141,13 +162,15 @@ export function makeRenderer(canvas, heights, textureImage, locations, elevation
   let last=0;
   return {
     objects,
-    draw(s,width,height,scale,distance,time,highlight,reduced){
+    draw(s,width,height,scale,distance,time,highlight,reduced,dusk){
       gl.viewport(0,0,canvas.width,canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
       gl.uniform2f(u.center,s.x,s.y);gl.uniform2f(u.viewport,width,height);
       gl.uniform2f(u.orbit,Math.cos(s.bearing),Math.sin(s.bearing));
       gl.uniform4f(u.camera,scale,Math.sin(s.pitch),Math.cos(s.pitch),distance);
       gl.uniform1f(u.sceneScale,scale);gl.uniform1f(u.mode,0);
+      gl.uniform1f(u.time,reduced?0:time);gl.uniform1f(u.dusk,dusk);
+      gl.clearColor(.45+.4*dusk,.68-.05*dusk,.65-.15*dusk,1);
       for(const name of ['normal','color','motion','floorShadow'])gl.disableVertexAttribArray(attribute[name]);
       gl.enableVertexAttribArray(attribute.point);
       for(const part of land){
@@ -177,7 +200,7 @@ export function makeRenderer(canvas, heights, textureImage, locations, elevation
         gl.uniform1f(u.dune,obj.id==='moreeb-dune'?1:0);
         bindObject(obj);gl.drawArrays(gl.TRIANGLES,0,obj.count);
       }
-      return animating;
+      return animating||!reduced;
     },
     dispose(){for(const b of buffers)gl.deleteBuffer(b);gl.deleteTexture(texture);gl.deleteProgram(program);}
   };
