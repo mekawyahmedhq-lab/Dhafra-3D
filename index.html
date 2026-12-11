@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#faf8f1">
+  <meta name="description" content="Explore Al Dhafra, Abu Dhabi, with an interactive 3D terrain map and a field guide to its oases, islands, dunes and local places.">
+  <title>Al Dhafra 3D — Explore the western region</title>
+  <link rel="icon" href="./assets/atlas.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="./" aria-label="Al Dhafra 3D home">
+      <img src="./assets/atlas.svg" width="39" height="39" alt=""><span>Al Dhafra</span><b>3D</b>
+    </a>
+    <nav class="main-nav" aria-label="Atlas views">
+      <button id="explore-tab" aria-label="Explore map" aria-pressed="true"><i data-icon="map"></i><span>Explore map</span></button>
+      <button id="saved-tab" aria-pressed="false"><i data-icon="bookmark"></i><span>Saved<span class="wide-word"> places</span></span><small id="saved-count" hidden></small></button>
+    </nav>
+    <button class="flyover" id="flyover"><i data-icon="play"></i><span>Play flyover</span></button>
+  </header>
+  <main class="atlas">
+    <aside class="guide" id="guide" aria-label="Place guide">
+      <div class="guide-scroll" id="guide-scroll">
+        <div class="guide-intro">
+          <p class="eyebrow"><span class="dash"></span><span id="eyebrow-text">Abu Dhabi, UAE</span></p>
+          <h1 id="guide-heading">Explore <em>Al Dhafra</em></h1>
+          <p class="intro-copy" id="intro-copy">A field guide to the dunes, islands and oases of Abu Dhabi’s western region.</p>
+        </div>
+        <div class="find-places">
+          <label class="search"><i data-icon="search"></i><input id="search" type="search" autocomplete="off" placeholder="Find a place…" aria-label="Find a place"></label>
+          <div id="filters" class="filters" role="group" aria-label="Filter by category"></div>
+        </div>
+        <section class="places-section" aria-labelledby="list-heading">
+          <div class="list-heading"><h2 id="list-heading">Places to explore</h2><span id="result-count" aria-live="polite"></span></div>
+          <div id="results"></div>
+        </section>
+      </div>
+    </aside>
+    <section class="map-pane" id="map-pane" aria-label="Interactive map of Al Dhafra">
+      <div id="terrain" role="region" aria-label="Terrain map. Drag to pan, scroll or pinch to zoom. Use arrow keys to pan and plus or minus to zoom." tabindex="0"></div>
+      <div id="geo-labels" aria-hidden="true"></div><div id="pin-layer" aria-label="Map places"></div>
+      <button id="guide-toggle" class="edge-toggle" aria-label="Hide place guide" aria-expanded="true" title="Hide place guide"><i data-icon="chevronLeft"></i></button>
+      <div id="view-control" class="view-control">
+        <button id="view-toggle" class="view-toggle" aria-expanded="false" aria-controls="view-options"><i data-icon="layers"></i><span>3D terrain</span><i data-icon="chevronDown"></i></button>
+        <div id="view-options" class="view-options" hidden>
+          <button id="tilt" aria-pressed="true"><i data-icon="mountain"></i>3D terrain<i class="tick" data-icon="check"></i></button>
+          <button id="flat" aria-pressed="false"><i data-icon="map"></i>Top-down<i class="tick" data-icon="check"></i></button>
+        </div>
+      </div>
+      <button class="compass" id="compass" aria-label="Reset map to regional overview" title="Reset map view">
+        <svg viewBox="0 0 60 72" aria-hidden="true"><text x="30" y="13" text-anchor="middle">N</text><circle cx="30" cy="43" r="22" class="compass-ring"/><path class="compass-tick" d="M30 23v3m20 17h-3M30 63v-3m-20-17h3"/><path d="m30 27 6 18-6-3z" fill="#9e4e30"/><path d="m30 27-6 18 6-3z" fill="#ba6e49"/><path d="m30 58-6-14 6-3z" fill="#706a57"/><path d="m30 58 6-14-6-3z" fill="#383b30"/></svg>
+      </button>
+      <div id="preview" class="preview" hidden></div>
+      <div class="map-tools" role="group" aria-label="Map navigation">
+        <div class="zoom-group"><button id="zoom-in" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button><button id="zoom-out" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button></div>
+        <button id="reset" title="Fit region" aria-label="Fit region"><i data-icon="fit"></i></button>
+      </div>
+      <div class="map-footer"><div class="scale-block"><span id="scale-number">20 km</span><span class="scale-line" id="scale-line"></span></div><span class="map-hint"><i data-icon="hand"></i>Drag to explore<span>·</span>Scroll to zoom</span><button class="credits" id="credits-button"><i data-icon="info"></i>Credits</button></div>
+      <button class="mobile-guide-button" id="mobile-guide"><i data-icon="list"></i><span>Places</span></button>
+    </section>
+  </main>
+  <dialog id="details" aria-labelledby="detail-title"><div id="detail-content"></div></dialog>
+  <dialog id="credits-dialog" class="credits-dialog" aria-labelledby="credit-title"><div class="credits-body"><button class="round-icon close-credit" aria-label="Close credits"><i data-icon="close"></i></button><p class="eyebrow">Field atlas</p><h2 id="credit-title">Map &amp; imagery</h2><div id="credit-copy"></div></div></dialog>
+  <noscript>This interactive atlas requires JavaScript. Enable it to explore the region.</noscript>
+</body>
+</html>
