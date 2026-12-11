@@ -1,4 +1,7 @@
 const paths = {
+  cube:'<path d="m12 2 9 5-9 5-9-5zM3 7v10l9 5 9-5V7m-9 5v10"/>',
+  rotateLeft:'<path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/>',
+  rotateRight:'<path d="M20 11a8 8 0 1 0-2 7m2-13v6h-6"/>',
   map:'<path d="m3 5 6-2 6 2 6-2v15l-6 3-6-3-6 2zM9 3v15m6-13v16"/>',
   bookmark:'<path d="M6 20V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v15l-6-4z"/>',
   play:'<path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none"/>',

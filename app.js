@@ -22,7 +22,7 @@ try {
   if (Array.isArray(ids)) saved = new Set(ids.filter(id => byId.has(id)));
 } catch { /* Bookmarks still work for this visit when storage is unavailable. */ }
 let category='all', savedView=false, visible=[], selectedId=null, previewId=null;
-let map, frame=0, previewTimer, pins=[], lastPositions=new Map();
+let map, frame=0, previewTimer, pins=[], lastPositions=new Map(), restoreGuide=false;
 const geo = [
   ['Arabian Gulf',52.98,24.55,'sea'],['AL DHAFRA',53.185,23.776,'region'],
   ['Rub’ al Khali',53.36,22.81,'desert'],['Ghayathi',52.809,23.84,'town'],
@@ -45,16 +45,17 @@ function renderResults() {
     && folded([p.name,p.area,categories[p.category].label,p.summary].join(' ')).includes(query));
   $('result-count').textContent=visible.length+' '+(visible.length===1?'place':'places');
   $('filters').querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.category===category)));
-  $('results').innerHTML=visible.map((p,i)=>{
+  $('results').innerHTML=visible.map(p=>{
     const cat=categories[p.category];
     const area='<span class="area">'+icon('pin')+escape(p.area)+'</span>';
-    if (i===0) return '<article class="featured" '+colorStyle(p)+'><button class="open-feature" data-place="'+p.id+'" aria-label="Explore '+escape(p.name)+'">'+placeImage(p)+'<span class="feature-tag">'+icon(p.category)+cat.singular+'</span><span class="feature-info"><strong>'+escape(p.name)+'</strong>'+area+'</span></button>'+saveButton(p)+'</article>';
-    return '<article class="listing" '+colorStyle(p)+'><button class="open-list" data-place="'+p.id+'" aria-label="Explore '+escape(p.name)+'">'+placeImage(p,true)+'<span class="row-info"><span class="row-category">'+cat.singular+'</span><strong>'+escape(p.name)+'</strong>'+area+'</span></button>'+saveButton(p)+'</article>';
+    return '<article class="listing" data-card="'+p.id+'" '+colorStyle(p)+'><button class="open-list" data-place="'+p.id+'" aria-label="Explore '+escape(p.name)+'">'+placeImage(p,true)+'<span class="row-info"><span class="row-category">'+cat.singular+'</span><strong>'+escape(p.name)+'</strong>'+area+'</span></button>'+saveButton(p)+'</article>';
   }).join('');
   if (!visible.length) {
     const empty=savedView && !saved.size;
     $('results').innerHTML='<p class="no-results">'+(empty?'Save a place using its bookmark to find it here.':'No places match your search or filter.')+'<button data-empty>'+ (empty?'Explore the map':'Clear filters')+'</button></p>';
   }
+  $('results').scrollLeft=0;
+  requestAnimationFrame(updateBrowseControls);
   renderPins();
 }
 function renderPins() {
@@ -65,15 +66,16 @@ function renderPins() {
     node.className='marker'; node.dataset.place=p.id;
     node.setAttribute('aria-label',p.name+', '+categories[p.category].singular);
     node.style.setProperty('--category',categories[p.category].color);
-    node.innerHTML='<span class="pin-stem"></span><span class="marker-body">'+icon(p.category)+'</span><span class="marker-label">'+escape(p.mapName||p.name)+'</span>';
+    node.innerHTML='<span class="marker-body">'+icon(p.category)+'</span><span class="marker-label">'+escape(p.mapName||p.name)+'</span>';
     node.classList.toggle('active',p.id===selectedId);
     node.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch') showPreview(p);});
     node.addEventListener('pointerleave',scheduleHidePreview);
     node.addEventListener('focus',()=>{if(node.matches(':focus-visible')) showPreview(p);});
     node.addEventListener('blur',scheduleHidePreview);
     $('pin-layer').append(node);
-    return {p,node,label:node.lastElementChild,stem:node.firstElementChild};
+    return {p,node};
   });
+  map?.setVisiblePlaces?.(visible.map(p=>p.id));
   scheduleLayout();
 }
 function scheduleLayout() {
@@ -81,68 +83,91 @@ function scheduleLayout() {
 }
 function overlap(a,b,pad=0) { return a.x < b.x+b.w+pad && a.x+a.w+pad > b.x && a.y < b.y+b.h+pad && a.y+a.h+pad > b.y; }
 function layoutMap() {
-  const w=$('map-pane').clientWidth,h=$('map-pane').clientHeight, mobileSize=mobile.matches;
-  const d=mobileSize?27:34, used=[], labels=[];
+  const pane=$('map-pane'), w=pane.clientWidth, h=pane.clientHeight;
+  const small=mobile.matches;
+  const reserved=[
+    {x:0,y:0,w:$('view-control').offsetWidth+20,h:55},
+    {x:w-62,y:0,w:62,h:Math.min(h,small?262:285)},
+    {x:0,y:h-31,w,h:31}
+  ];
   lastPositions=new Map();
-  const byPriority=[...pins].sort((a,b)=>Number(b.p.id===selectedId)-Number(a.p.id===selectedId));
-  for(const {p,node,label,stem} of byPriority) {
-    const loc=map.project(p.lon,p.lat);
-    if (!loc || !Number.isFinite(loc.x) || !Number.isFinite(loc.y)) {node.hidden=true; continue;}
-    const {x,y}=loc;
-    node.hidden=x< -40||x>w+40||y< -40||y>h+40;
-    if (node.hidden) continue;
-    const offsets=[[0,0],[d+4,0],[-d-4,0],[0,-d-5],[0,d+5],[d+4,-d],[-d-4,-d],[2*d+8,0]];
-    let pos;
-    for(const [dx,dy] of offsets) {
-      pos={x:x-d/2+dx,y:y-d+dy,w:d,h:d};
-      if(!used.some(box=>overlap(box,pos,2))) break;
+  const views=[];
+  for(const {p,node} of pins) {
+    const projected=map.projectLandmark?.(p.id) || map.project(p.lon,p.lat);
+    if(!projected || !Number.isFinite(projected.x) || !Number.isFinite(projected.y)) {
+      node.hidden=true;continue;
     }
-    used.push(pos);
-    const cx=pos.x+d/2, cy=pos.y+d, dx=x-cx,dy=y-cy;
-    stem.hidden=Math.abs(dx)+Math.abs(dy)<2;
-    if(!stem.hidden){stem.style.width=Math.hypot(dx,dy)+'px';stem.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';}
-    node.style.transform='translate('+Math.round(pos.x)+'px,'+Math.round(pos.y)+'px)';
-    lastPositions.set(p.id,{x:cx,y:pos.y});
-    labels.push({label,pos,selected:p.id===selectedId});
+    const {x,y}=projected;
+    node.hidden=x<-15 || x>w+15 || y<0 || y>h+15;
+    if(node.hidden) continue;
+    const top=projected.top ?? y-14;
+    const width=Math.max(8,projected.width || 16);
+    reserved.push({x:x-width*.42,y:top,w:width*.84,h:Math.max(3,y-top)});
+    views.push({p,node,x,y,top,width});
+    lastPositions.set(p.id,{x,y:top,width});
   }
-  const boxes=[...used,{x:mo(13,20),y:mo(12,20),w:mo(107,117),h:34},{x:w-62,y:0,w:62,h:81},{x:w-60,y:mo(75,h-184),w:60,h:mo(116,184)}];
-  function mo(small,large){return mobileSize?small:large;}
-  for(const {label,pos,selected} of labels) {
-    if(!label.dataset.width) label.dataset.width=String(Math.max(32,label.offsetWidth));
-    const lw=Number(label.dataset.width),lh=mobileSize?18:22;
+  for(const {p,node,x,y,top,width} of views) {
+    node.classList.remove('compact');
+    const lw=node.offsetWidth, lh=node.offsetHeight;
     const candidates=[
-      [(d-lw)/2, d+(mobileSize?4:7)],
-      [-lw-6,(d-lh)/2],
-      [d+6,(d-lh)/2],
-      [(d-lw)/2,-lh-6]
+      [x-lw/2,y+4], [x-lw/2,top-lh-4],
+      [x+width/2+3,y-lh], [x-width/2-lw-3,y-lh],
+      [x-lw*.22,y+5], [x-lw*.8,top-lh-3]
     ];
-    let show=false;
-    for(const [left,top] of candidates) {
-      const b={x:pos.x+left,y:pos.y+top,w:lw,h:lh};
-      if(b.x<3 || b.x+lw>w-3 || b.y<5 || b.y+lh>h-20 || boxes.some(box=>overlap(b,box,2))) continue;
-      label.style.left=Math.round(left)+'px';label.style.top=Math.round(top)+'px';
-      boxes.push(b);show=true;break;
+    let box=candidates.map(([cx,cy])=>({x:cx,y:cy,w:lw,h:lh})).find(b=>
+      b.x>=3 && b.x+b.w<w-3 && b.y>=3 && b.y+b.h<h-3 &&
+      !reserved.some(other=>overlap(b,other,2)));
+    if(!box){
+      node.classList.add('compact');
+      const size=node.offsetWidth,half=size/2;
+      const smallCandidates=[[x-half,y+3],[x-half,top-size-3],[x+width/2+3,y-size],[x-width/2-size-3,y-size],[x+7,y+8],[x-size-7,y+8]];
+      box=smallCandidates.map(([cx,cy])=>({x:cx,y:cy,w:size,h:size})).find(b=>b.x>2 && b.y>2 && b.x+size<w-2 && b.y+size<h-3 && !reserved.some(other=>overlap(b,other,1)));
+      if(!box){node.hidden=true;continue;}
     }
-    label.style.visibility=(show||selected)?'visible':'hidden';
+    reserved.push(box);
+    node.style.transform='translate('+Math.round(box.x)+'px,'+Math.round(box.y)+'px)';
+    node.classList.toggle('active',p.id===selectedId);
   }
   for(const {el,lon,lat,type} of geos) {
-    const point=mobileSize&&type==='region'?[52.65,23.47]:mobileSize&&type==='sea'?[53.22,24.74]:[lon,lat];
-    const pt=map.project(...point); if(!pt){el.hidden=true;continue;}
+    const point=small&&type==='region'?[52.65,23.47]:small&&type==='sea'?[53.22,24.74]:[lon,lat];
+    const pt=map.project(...point);
+    if(!pt){el.hidden=true;continue;}
     el.hidden=false;
-    const bw=el.offsetWidth,bh=el.offsetHeight, b={x:pt.x-bw/2,y:pt.y-bh/2,w:bw,h:bh};
-    el.style.visibility=b.x<0||b.x+bw>w||b.y<4||b.y+bh>h-15||boxes.some(box=>overlap(b,box,6))?'hidden':'visible';
+    const bw=el.offsetWidth,bh=el.offsetHeight,b={x:pt.x-bw/2,y:pt.y-bh/2,w:bw,h:bh};
+    const show=b.x>=0 && b.x+bw<w && b.y>4 && b.y+bh<h-15 && !reserved.some(box=>overlap(b,box,6));
+    el.style.visibility=show?'visible':'hidden';
     el.style.transform='translate('+Math.round(b.x)+'px,'+Math.round(b.y)+'px)';
-    if(type!=='town' && el.style.visibility==='visible') boxes.push(b);
+    if(show) reserved.push(b);
   }
   const pxPerKm=1000/map.getMetersPerPixel();
-  const km=[1,2,5,10,20,50,100].filter(n=>n*pxPerKm<70).pop() || 1;
-  $('scale-number').textContent=km+' km'; $('scale-line').style.width=Math.max(6,km*pxPerKm)+'px';
+  const km=[.2,.5,1,2,5,10,20,50,100].filter(n=>n*pxPerKm<70).pop() || .2;
+  $('scale-number').textContent=km<1? Math.round(km*1000)+' m':km+' km';
+  $('scale-line').style.width=Math.max(6,km*pxPerKm)+'px';
+  $('compass-needle').style.transform='rotate('+(-(map.getBearing?.()||0))+'deg)';
   if(($('tilt').getAttribute('aria-pressed')==='true')!==map.isTilted()) syncTilt();
   positionPreview();
+}
+function setHighlight(id){
+  map?.setHighlight?.(id);
+  for(const {p,node} of pins) node.classList.toggle('highlighted',p.id===id);
+  $('results').querySelectorAll('[data-card]').forEach(card=>card.classList.toggle('highlighted',card.dataset.card===id));
+}
+function updateBrowseControls(){
+  const row=$('results');
+  $('previous-cards').disabled=row.scrollLeft<2;
+  $('next-cards').disabled=row.scrollLeft+row.clientWidth>=row.scrollWidth-2;
+}
+function browseBy(direction){
+  const row=$('results');
+  row.scrollBy({left:direction*(row.querySelector('.listing')?.offsetWidth+10 || row.clientWidth),
+    behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }
 function showPreview(p) {
   clearTimeout(previewTimer);
   if ($('details').open || $('credits-dialog').open) return;
+  if(!p || !visible.some(item=>item.id===p.id)) return;
+  setHighlight(p.id);
+  if(previewId===p.id && !$('preview').hidden) return;
   previewId=p.id;
   $('preview').innerHTML=placeImage(p)+'<div class="preview-copy"><strong>'+escape(p.name)+'</strong><p>'+escape(p.summary)+'</p></div>';
   $('preview').hidden=false;positionPreview();
@@ -152,11 +177,13 @@ function positionPreview(){
   const pos=lastPositions.get(previewId);
   if(!pos){hidePreview();return;}
   const panel=$('preview'), pane=$('map-pane'), gap=8;
-  panel.style.left=Math.max(gap,Math.min(pane.clientWidth-panel.offsetWidth-gap,pos.x-panel.offsetWidth/2))+'px';
-  panel.style.top=Math.max(gap,Math.min(pane.clientHeight-panel.offsetHeight-gap,pos.y-panel.offsetHeight-gap>gap?pos.y-panel.offsetHeight-gap:pos.y+40))+'px';
+  const right=pos.x+pos.width/2+12,left=pos.x-pos.width/2-panel.offsetWidth-12;
+  const x=right+panel.offsetWidth+gap<pane.clientWidth?right:left;
+  panel.style.left=Math.max(gap,Math.min(pane.clientWidth-panel.offsetWidth-gap,x))+'px';
+  panel.style.top=Math.max(gap,Math.min(pane.clientHeight-panel.offsetHeight-gap,pos.y-12))+'px';
 }
 function scheduleHidePreview(){clearTimeout(previewTimer);previewTimer=setTimeout(hidePreview,150);}
-function hidePreview(){clearTimeout(previewTimer);previewId=null;$('preview').hidden=true;}
+function hidePreview(){clearTimeout(previewTimer);previewId=null;$('preview').hidden=true;setHighlight(selectedId);}
 function updateSaved(){
   const n=saved.size;$('saved-count').textContent=n;$('saved-count').hidden=!n;
   $('saved-tab').setAttribute('aria-label','Saved places, '+n+' saved');
@@ -199,7 +226,12 @@ function openPlace(id){
       <a class="source-link" target="_blank" rel="noopener noreferrer" href="${escape(p.source)}">${escape(p.sourceName)}${icon('external')}</a>
     </div>`;
   $('close-detail').onclick=()=>$('details').close();
-  $('details').showModal();
+  if(!$('details').open){
+    restoreGuide=mobile.matches && !document.body.classList.contains('guide-closed');
+    if(restoreGuide) setGuide(false);
+    $('details').show();
+  }
+  setHighlight(id);
   map.focus(p.lon,p.lat);
 }
 function setGuide(open){
@@ -207,19 +239,22 @@ function setGuide(open){
   $('guide-toggle').setAttribute('aria-expanded',String(open));
   $('guide-toggle').setAttribute('aria-label',open?'Hide place guide':'Show place guide');
   $('guide-toggle').title=open?'Hide place guide':'Show place guide';
+  $('guide-toggle').querySelector('span').textContent=open?'Full map':'Show places';
+  $('guide-toggle').querySelector('i').innerHTML=icon(open?'fit':'list');
   $('mobile-guide').setAttribute('aria-expanded',String(open));
+  $('mobile-guide').setAttribute('aria-label',open?'Full map':'Show places');
   $('mobile-guide').querySelector('span').textContent=open?'Full map':'Show places';
   $('mobile-guide').querySelector('i').innerHTML=icon(open?'fit':'list');
   if(map) map.resize();
 }
 function switchView(isSaved) {
+  closeDetails();
   savedView=isSaved;category='all';$('search').value='';selectedId=null;
   $('explore-tab').setAttribute('aria-pressed',String(!isSaved));$('saved-tab').setAttribute('aria-pressed',String(isSaved));
-  $('guide-heading').innerHTML=isSaved?'Saved <em>places</em>':'Explore <em>Al Dhafra</em>';
-  $('intro-copy').textContent=isSaved?'Your bookmarked places in Al Dhafra.':'A field guide to the dunes, islands and oases of Abu Dhabi’s western region.';
-  $('list-heading').textContent=isSaved?'Your places':'Places to explore';
-  $('guide-scroll').scrollTop=0;setGuide(true);renderResults();map.reset();
+  $('guide-heading').textContent=isSaved?'Saved places':'Explore Al Dhafra';
+  setGuide(true);renderResults();map.reset();
 }
+function closeDetails(){if($('details').open) $('details').close();}
 function closeViewOptions(){ $('view-options').hidden=true;$('view-toggle').setAttribute('aria-expanded','false'); }
 function setTilt(tilted){
   map.setTilted(tilted);syncTilt();closeViewOptions();$('view-toggle').focus();
@@ -227,13 +262,23 @@ function setTilt(tilted){
 function syncTilt(){
   const tilted=map.isTilted();
   $('tilt').setAttribute('aria-pressed',String(tilted));$('flat').setAttribute('aria-pressed',String(!tilted));
-  $('view-toggle').querySelector('span').textContent=tilted?'3D terrain':'Top-down';
+  $('view-toggle').querySelector('span').textContent=tilted?'3D landscape':'Overhead view';
 }
 
 fillIcons();
 $('filters').innerHTML=Object.entries(categories).map(([key,c])=>'<button class="filter" data-category="'+key+'" style="--category:'+c.color+'" aria-pressed="'+(key==='all')+'">'+icon(key)+c.label+'</button>').join('');
-$('filters').onclick=e=>{const btn=e.target.closest('[data-category]');if(btn){category=btn.dataset.category;selectedId=null;renderResults();map.reset();}};
-$('search').oninput=()=>{selectedId=null;renderResults();};
+$('filters').onclick=e=>{const btn=e.target.closest('[data-category]');if(btn){closeDetails();category=btn.dataset.category;selectedId=null;renderResults();map.reset();}};
+$('search').oninput=()=>{closeDetails();selectedId=null;renderResults();};
+$('results').addEventListener('scroll',updateBrowseControls,{passive:true});
+new ResizeObserver(updateBrowseControls).observe($('results'));
+$('previous-cards').onclick=()=>browseBy(-1);
+$('next-cards').onclick=()=>browseBy(1);
+for(const event of ['pointerover','focusin']) $('results').addEventListener(event,e=>{
+  if($('details').open || e.pointerType==='touch') return;
+  const card=e.target.closest('[data-card]');
+  if(card) showPreview(byId.get(card.dataset.card));
+});
+for(const event of ['pointerleave','focusout']) $('results').addEventListener(event,scheduleHidePreview);
 $('explore-tab').onclick=()=>switchView(false);$('saved-tab').onclick=()=>switchView(true);
 document.addEventListener('click',e=>{
   if(!e.target.closest('#view-control')) closeViewOptions();
@@ -244,23 +289,36 @@ document.addEventListener('click',e=>{
     if(savedView&&!saved.size) switchView(false);else {category='all';$('search').value='';renderResults();}
   }
 });
-$('preview').onpointerenter=()=>clearTimeout(previewTimer);$('preview').onpointerleave=scheduleHidePreview;
-$('preview').onclick=()=>{if(previewId)openPlace(previewId);};
 $('guide-toggle').onclick=$('mobile-guide').onclick=()=>setGuide(document.body.classList.contains('guide-closed'));
 $('zoom-in').onclick=()=>map.zoomBy(1.4);$('zoom-out').onclick=()=>map.zoomBy(1/1.4);
-$('compass').onclick=$('reset').onclick=()=>{selectedId=null;renderPins();map.reset();syncTilt();};
-$('flyover').onclick=()=>{hidePreview();map.flyover();syncTilt();};
+$('rotate-left').onclick=()=>map.rotateBy(-25);$('rotate-right').onclick=()=>map.rotateBy(25);
+$('compass').onclick=$('reset').onclick=()=>{closeDetails();selectedId=null;renderPins();map.reset();syncTilt();};
+$('flyover').onclick=()=>{closeDetails();selectedId=null;hidePreview();map.flyover();syncTilt();};
 $('view-toggle').onclick=()=>{const opening=$('view-options').hidden;$('view-options').hidden=!opening;$('view-toggle').setAttribute('aria-expanded',String(opening));};
 $('tilt').onclick=()=>setTilt(true);$('flat').onclick=()=>setTilt(false);
 $('credits-button').onclick=()=>{hidePreview();$('credits-dialog').showModal();};
 document.querySelector('.close-credit').onclick=()=>$('credits-dialog').close();
-for(const dialog of document.querySelectorAll('dialog')) {
+for(const dialog of [$('credits-dialog')]) {
   dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){hidePreview();if(!$('view-options').hidden){closeViewOptions();$('view-toggle').focus();}}});
-$('credit-copy').innerHTML='<p>Satellite imagery by <a href="https://s2maps.eu/" target="_blank" rel="noopener">EOX</a>, derived from Copernicus Sentinel-2 imagery. Elevation from Mapzen terrain tiles.</p><p><a href="./MAP-CREDITS.md" target="_blank" rel="noopener">Map sources and licenses</a></p><h3>Place photography</h3><p><a href="./CREDITS.md" target="_blank" rel="noopener">Photographers, original images and licenses</a></p>';
+$('details').addEventListener('close',()=>{
+  selectedId=null;setHighlight(null);
+  if(restoreGuide){restoreGuide=false;setGuide(true);}
+  scheduleLayout();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){
+  hidePreview();
+  if(!$('credits-dialog').open) closeDetails();
+  if(!$('view-options').hidden){closeViewOptions();$('view-toggle').focus();}
+}});
+$('credit-copy').innerHTML='<p>The dunes, palms and buildings are illustrated in 3D. Landmarks are enlarged to make them visible at the scale of the region. Place details include photographs and directions to the actual locations.</p><p><a href="./MAP-CREDITS.md" target="_blank" rel="noopener">Geographic sources and licenses</a></p><h3>Place photography</h3><p><a href="./CREDITS.md" target="_blank" rel="noopener">Photographers, original images and licenses</a></p>';
 updateSaved();renderResults();setGuide(true);
-map=createMap($('terrain'),{onChange:scheduleLayout,onInteract:hidePreview});
+map=createMap($('terrain'),{
+  onChange:scheduleLayout,onInteract:hidePreview,
+  onHover:id=>{if(id) showPreview(byId.get(id));else scheduleHidePreview();},
+  onPick:openPlace
+});
+map.setVisiblePlaces?.(visible.map(p=>p.id));
 scheduleLayout();
-document.fonts.ready.then(()=>{pins.forEach(p=>delete p.label.dataset.width);scheduleLayout();});
-mobile.addEventListener('change',()=>{pins.forEach(p=>delete p.label.dataset.width);setGuide(true);scheduleLayout();});
+document.fonts.ready.then(scheduleLayout);
+mobile.addEventListener('change',()=>{setGuide(true);scheduleLayout();});

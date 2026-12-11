@@ -1,25 +1,20 @@
 # Al Dhafra 3D
 
-An interactive field guide to the western region of Abu Dhabi. Follow the opening flyover, explore the coastline and dunes, and find directions to nine places across five categories.
+[Explore the public 3D atlas](https://mekawyahmedhq-lab.github.io/Dhafra-3D/)
 
-## Run locally
-
-Serve the repository root with any static HTTP server. For example, run `python -m http.server 8000` and open [the local atlas](http://localhost:8000). There is no build step or API key. Serve the same directory to host the atlas under a domain or a subpath.
+A browser-based miniature of western Abu Dhabi with sculpted sand dunes and nine animated destinations. The forts, date shop, restaurant, resort, boardwalk, palms and wildlife are original illustrations. Their proportions are enlarged for the regional view. Each listing links to photographs, a tourism or operator source, and directions to the real place.
 
 ## Explore
 
-- Drag to pan. Scroll, pinch or use the zoom controls to change scale.
-- Focus the map and use the arrow keys, plus, minus or Home to navigate with a keyboard.
-- Hover or keyboard-focus a pin for its photo preview. Select a pin or listing to see details, sources and directions.
-- Filter the guide, search by place or area, or bookmark a place on this device.
-- Choose top-down or 3D terrain. The flyover respects the system’s reduced-motion setting.
+- Drag to pan. Scroll or pinch to zoom. Use the curved arrows to rotate around the scene.
+- Hover over a building, landmark or place label for a photo preview and a model animation. Tap or click to inspect the place and open directions.
+- Search by name or area, filter the five categories, swipe through the place guide or save a bookmark on this device.
+- Use the flyover button to replay the coast and desert flight. Reduced motion is respected. An illustrated map remains available when WebGL cannot run.
 
-## Sources and checks
+## Run locally
 
-The map renders a local satellite mosaic over a WebGL elevation mesh. A perspective image fallback supports browsers without WebGL. The terrain uses exaggerated elevation for regional orientation. Directions open in Google Maps.
+Serve this directory with a static HTTP server. For example, run `python -m http.server 8000` and open [the local atlas](http://localhost:8000). Assets resolve relative to the page. No API key or build step is required.
 
-Listings and their tourism or operator references live in [places.js](./places.js). Island listings include crossing information where applicable. Check the linked operator for current access, opening times and reservations.
+GitHub Pages publishes the root directory of the `main` branch. Verify the data and model geometry with `node --test tests/*.test.mjs` on Node.js 22 or newer.
 
-See [map credits](./MAP-CREDITS.md) and [photo credits](./CREDITS.md) for sources and licenses. Font licenses are included in `assets/fonts/`.
-
-Run `node --test tests/places.test.mjs` with Node.js 22 or later to check the listing data and bundled imagery.
+See [map sources](./MAP-CREDITS.md), [photography credits](./CREDITS.md) and the font licenses in `assets/fonts/`.
