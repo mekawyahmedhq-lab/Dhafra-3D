@@ -1,32 +1,208 @@
 import { places, fromAbuDhabi } from './places.js';
 import { createMap } from './map.js';
 import { icon, fillIcons } from './icons.js';
+import { arabicPlaces, arabicLabels } from './arabic.js';
+import { routes, validIds, parseTrip, matches, distance } from './trip.js';
+import { challenges } from './passport.js';
 
 const categories = {
   all:        { label: 'All',              singular: 'All',            color: '#525846' },
-  landmarks:  { label: 'Landmarks',        singular: 'Landmark',       color: '#ab6040' },
-  nature:     { label: 'Nature',           singular: 'Nature',         color: '#5e7653' },
-  food:       { label: 'Food',             singular: 'Food',           color: '#ad752e' },
-  stays:      { label: 'Stays',            singular: 'Stay',           color: '#66688a' },
-  businesses: { label: 'Local businesses', singular: 'Local business', color: '#467e7c' }
+  landmarks:  { label: 'Landmarks',        singular: 'Landmark',       color: '#bb552e' },
+  nature:     { label: 'Nature',           singular: 'Nature',         color: '#39805a' },
+  food:       { label: 'Food',             singular: 'Food',           color: '#b5741f' },
+  stays:      { label: 'Stays',            singular: 'Stay',           color: '#7461a4' },
+  businesses: { label: 'Local businesses', singular: 'Local business', color: '#177b85' }
 };
 const $ = id => document.getElementById(id);
+
+const labels = {
+  ...arabicLabels, 'My trip':'رحلتي', Passport:'جواز السفر', 'Guided tour':'جولة إرشادية',
+  'Search places or areas':'ابحث عن وجهة أو منطقة', Filters:'تصفية', 'Sort places':'ترتيب الوجهات',
+  Featured:'مختارات', Name:'الاسم', 'From Abu Dhabi':'من أبوظبي', 'Skip intro':'تخطّي المقدمة',
+  Close:'إغلاق', 'Copy link':'نسخ الرابط', 'All places':'كل الوجهات', 'Featured route':'مسار مختار',
+  'Previous route':'المسار السابق','Next route':'المسار التالي', 'View route':'عرض المسار',
+  'Shared trip':'رحلة مشتركة','Add to trip':'أضف إلى رحلتي', 'Remove from trip':'إزالة من رحلتي',
+  'Added to trip':'أُضيفت إلى رحلتك', 'Removed from trip':'أُزيلت من رحلتك',
+  'Add new stops':'أضف المحطات الجديدة', 'View my trip':'عرض رحلتي','Add a stop':'أضف محطة',
+  'Choose places to build your trip, or start with a featured route.':'اختر وجهاتك لتخطيط رحلة أو ابدأ بأحد المسارات المختارة.',
+  'Play route':'جولة جوية', 'Share trip':'شارك الرحلة', 'Move up':'نقل للأعلى', 'Move down':'نقل للأسفل',
+  'Straight-line distance between stops.':'المسافة بخط مستقيم بين المحطات.',
+  'Island stops need a separate boat or ferry crossing. Check the operator’s page before you travel.':'يتطلّب الوصول إلى الجزر عبوراً بالقارب أو العبّارة. تحقّق من التفاصيل مع المشغّل قبل السفر.',
+  'Back':'رجوع', 'Previous':'السابق', 'Pause tour':'إيقاف الجولة مؤقتاً', 'Resume tour':'متابعة الجولة',
+  'Earn a stamp':'احصل على ختم', 'Stamp earned':'حصلت على الختم', 'Try again':'حاول مرة أخرى',
+  'Answer a question at each place to collect all nine digital stamps.':'أجب عن سؤال في كل وجهة لتجمع الأختام الرقمية التسعة.',
+  'You collected all nine stamps!':'جمعت الأختام التسعة كلها!', 'View passport':'عرض جواز السفر',
+  'Trip link is invalid':'رابط الرحلة غير صالح', 'Changes saved for this session only':'ستبقى تغييراتك خلال هذه الجلسة فقط',
+  'Atlas available offline. External links need internet.':'الخريطة متاحة دون اتصال. تحتاج الروابط الخارجية إلى الإنترنت.',
+  'Explore more':'استكشف المزيد', 'Search results':'نتائج البحث', 'Tour complete':'اكتملت الجولة',
+  'Straight line':'بخط مستقيم', 'Trip copied':'نُسخت الرحلة', 'Place copied':'نُسخت الوجهة',
+  'Copy details':'نسخ التفاصيل', 'Directions to jetty':'الاتجاهات إلى المرسى',
+};
 const byId = new Map(places.map(p => [p.id,p]));
-const escape = value => String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const folded = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const mobile = matchMedia('(max-width:760px)');
-const storageKey = 'al-dhafra-atlas:saved-v1';
-let saved = new Set();
-try {
-  const ids = JSON.parse(localStorage.getItem(storageKey) || '[]');
-  if (Array.isArray(ids)) saved = new Set(ids.filter(id => byId.has(id)));
-} catch { /* Bookmarks still work for this visit when storage is unavailable. */ }
-let category='all', savedView=false, visible=[], selectedId=null, previewId=null;
-let map, frame=0, previewTimer, pins=[], lastPositions=new Map(), restoreGuide=false;
-let touring=false, tourTimer=0, toastTimer=0, timeOfDay='day', wind=null;
-const TOUR_MS=8000, ORBIT=.00006;
+const storage = 'al-dhafra-atlas:';
+function read(key) {
+  try { return JSON.parse(localStorage.getItem(storage+key)); } catch { return null; }
+}
+function save(key,value) {
+  try { localStorage.setItem(storage+key,JSON.stringify(value)); }
+  catch { toast(t('Changes saved for this session only')); }
+}
+const saved = new Set(validIds(read('saved-v1')));
+const stamps = new Set(validIds(read('stamps-v1')));
+let trip = validIds(read('trip-v1'));
+let lang = read('language')==='ar' ? 'ar' : 'en';
+const t = text => lang==='ar' ? labels[text] || text : text;
+const place = id => lang==='ar' ? {...byId.get(id),...arabicPlaces[id]} : byId.get(id);
+const catName = p => lang==='ar' && p.category==='food' ? 'مطعم' : t(categories[p.category].singular);
+const mobile = matchMedia('(max-width:760px) and (orientation:portrait)');
+const portable = location.protocol==='file:';
+const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+let view='explore', category='all', routeIndex=0, shared=[], visible=[], selectedId=null, previewId=null;
+let map, frame=0, previewTimer, pins=[], lastPositions=new Map(), toastTimer, wind, offline=false;
+let touring=false, tourTimer, storyTimers=[], timeOfDay='day';
+const routeView = () => view==='route' || view==='trip';
+const stopCount = n => lang==='ar' ? (n===1?'محطة واحدة':n===2?'محطتان':`${n} محطات`) : `${n} ${n===1?'stop':'stops'}`;
+const km = n => `${n} ${t('km')}`;
+const ids = () => visible.map(p=>p.id);
+const image = p => `<img decoding="async" src="${p.photo}" alt="${p.photoAlt}">`;
+const external = 'target="_blank" rel="noopener noreferrer"';
+const categoryStyle = p => `style="--category:${categories[p.category].color}"`;
+const area = p => `<span class="area">${icon('pin')}${p.area}</span>`;
+const directions = p => p.directions || 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.lat+','+p.lon);
+const round = (name,label,attrs) => `<button class="round" aria-label="${label}" title="${label}" ${attrs}>${icon(name)}</button>`;
+const bookmark = p => round('bookmark',`${t('Save')} ${p.name}`,`data-save="${p.id}" aria-pressed="${saved.has(p.id)}"`);
+const newTripStops = () => shared.filter(id=>!trip.includes(id));
+
+function translate() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang==='ar'?'rtl':'ltr';
+  document.title=t('Al Dhafra 3D — The western region of Abu Dhabi');
+  const toggle=$('language').querySelector('span');
+  toggle.lang=lang==='ar'?'en':'ar';
+  toggle.textContent=lang==='ar'?'English':'العربية';
+  for (const el of document.querySelectorAll('[data-text]')) el.textContent=t(el.dataset.text);
+  for (const el of document.querySelectorAll('[aria-label]:not([data-place]):not([data-save])')) {
+    if(!labels[el.ariaLabel] && !el.dataset.label) continue;
+    el.dataset.label ||= el.ariaLabel;
+    el.ariaLabel=t(el.dataset.label);
+    if(el.closest('#map-pane') && el.matches('button')) el.title=el.ariaLabel;
+  }
+  $('search').placeholder=t('Search places or areas');
+  $('filters').innerHTML=Object.entries(categories).map(([key,c])=>
+    `<button data-category="${key}" style="--category:${c.color}">${icon(key)}${t(c.label)}${icon('check')}</button>`).join('');
+  for (const {el,name} of geos) el.textContent=t(name);
+  $('offline').textContent=offline?t('Atlas available offline. External links need internet.'):'';
+}
+
+function featured() {
+  const r=routes[routeIndex];
+  return `<div class="poster">
+    <button id="route-preview" data-route="${routeIndex}">
+      <img src="assets/${r.art}.svg" alt="">
+      <span class="kicker">${icon('route')} ${t('Featured route')}</span>
+      <strong>${r[lang]}</strong><span>${stopCount(r.stops.length)}</span>
+      <b>${t('View route')} ${icon('arrow')}</b>
+    </button>
+    <div class="poster-controls">
+      ${round('chevronLeft',t('Previous route'),'data-step="-1"')}
+      ${round('chevronRight',t('Next route'),'data-step="1"')}
+    </div>
+  </div>`;
+}
+
+function listing(p) {
+  const far=fromAbuDhabi(p.lat,p.lon);
+  return `<article class="listing" data-card="${p.id}" ${categoryStyle(p)}>
+    <button class="open-list" data-place="${p.id}" aria-label="${t('Explore')} ${p.name}">
+      ${image(p)}
+      <span class="info"><span class="kicker">${icon(p.category)}${catName(p)}</span>
+        <strong>${p.name}</strong>${area(p)}
+        ${$('sort').value==='near'?`<small>≈ ${km(far.km)} ${t(far.direction)} ${t('of Abu Dhabi city')}</small>`:''}
+      </span>
+    </button>${bookmark(p)}
+  </article>`;
+}
+
+function passport() {
+  const done=stamps.size===places.length;
+  return `<div class="progress"><b>${stamps.size} / ${places.length}</b>
+    <progress value="${stamps.size}" max="${places.length}" aria-label="${t('Passport')}"></progress>
+    <p>${t(done?'You collected all nine stamps!':'Answer a question at each place to collect all nine digital stamps.')}</p></div>
+    <div class="stamps">${visible.map(p=>`<button class="stamp ${stamps.has(p.id)?'earned':''}" data-place="${p.id}" data-card="${p.id}" ${categoryStyle(p)}>
+      <span>${icon(p.category)}${stamps.has(p.id)?icon('check'):''}</span>${p.name}
+      <small>${t(stamps.has(p.id)?'Stamp earned':'Earn a stamp')}</small>
+    </button>`).join('')}</div>`;
+}
+
+function itinerary() {
+  const preview=view==='route';
+  if(!visible.length) return `<div class="empty">${icon('route')}<p>${t('Choose places to build your trip, or start with a featured route.')}</p>
+    <button class="primary" data-view="explore">${t('Explore the map')}</button></div>${featured()}`;
+  const island=visible.some(p=>p.id==='sir-bani-yas'||p.id==='delma-museum');
+  return `<div class="itinerary">
+    <h2>${stopCount(visible.length)}${visible.length>1?' · '+km(distance(visible)):''}</h2>
+    ${visible.length>1?`<p>${t('Straight-line distance between stops.')}</p>`:''}
+    <div class="buttons">
+      <button class="primary" id="play-route">${icon('play')}${t('Play route')}</button>
+      <button id="share-trip" class="secondary">${icon('share')}${t('Share trip')}</button>
+    </div>
+    ${island?`<p class="note">${t('Island stops need a separate boat or ferry crossing. Check the operator’s page before you travel.')}</p>`:''}
+    <ol>${visible.map((p,i)=>`<li data-card="${p.id}">
+      <button data-place="${p.id}"><b>${i+1}</b>${image(p)}<span>${p.name}${area(p)}</span></button>
+      ${preview?'':`<div class="reorder">
+        ${round('up',`${t('Move up')} · ${p.name}`,`data-move="-1" ${i===0?'disabled':''}`)}
+        ${round('chevronDown',`${t('Move down')} · ${p.name}`,`data-move="1" ${i===visible.length-1?'disabled':''}`)}
+      </div>${round('close',`${t('Remove from trip')} · ${p.name}`,`data-trip="${p.id}"`)}`}
+    </li>`).join('')}</ol>
+    ${preview?`<button id="import" class="primary">${icon(newTripStops().length?'plus':'route')}${t(newTripStops().length?(trip.length?'Add new stops':'Add to trip'):'View my trip')}</button>`:''}
+    <button data-view="explore" class="secondary">${icon('plus')}${t(preview?'Explore more':'Add a stop')}</button>
+  </div>`;
+}
+
+function updateNav() {
+  for(const btn of document.querySelectorAll('nav button')) btn.ariaPressed=String(btn.dataset.view===(view==='route'?'explore':view));
+  for(const [id,n] of [['saved-count',saved.size],['trip-count',trip.length]]) {
+    $(id).hidden=!n;
+    $(id).textContent=n;
+  }
+}
+
+function renderResults() {
+  const query=$('search').value.trim(), browse=view==='explore'||view==='saved';
+  const filtered=category!=='all'||!!query;
+  if(routeView()) visible=(view==='route'?shared:trip).map(place);
+  else {
+    visible=places.filter(p=>{
+      if(!browse) return true;
+      if(view==='saved'&&!saved.has(p.id) || category!=='all'&&p.category!==category) return false;
+      const ar=arabicPlaces[p.id], label=categories[p.category].label;
+      return matches([p.name,p.area,p.summary,p.detail,label,ar.name,ar.area,ar.summary,ar.detail,labels[label]].join(' '),query);
+    }).map(p=>place(p.id));
+    if(browse && $('sort').value==='az') visible.sort((a,b)=>a.name.localeCompare(b.name,lang));
+    if(browse && $('sort').value==='near') visible.sort((a,b)=>fromAbuDhabi(a.lat,a.lon).km-fromAbuDhabi(b.lat,b.lon).km);
+  }
+  updateNav();
+  $('finder').hidden=!browse;
+  $('filter').classList.toggle('active',category!=='all');
+  for (const b of $('filters').children) b.ariaPressed=String(b.dataset.category===category);
+  $('featured').hidden=view!=='explore'||filtered;
+  $('featured').innerHTML=$('featured').hidden?'':featured();
+  const route=routes.find(r=>r.stops.join()===shared.join());
+  const titles={explore:t(query?'Search results':category==='all'?'All places':categories[category].label),
+    saved:t('Saved places'),trip:t('My trip'),route:route?.[lang]||t('Shared trip'),passport:t('Passport')};
+  $('title').innerHTML=(view==='route'?round('chevronLeft',t('Back'),'data-view="explore"'):'')+titles[view];
+  $('result-count').hidden=!browse;
+  $('result-count').textContent=visible.length;
+  $('sorter').hidden=!browse||visible.length<2;
+  const empty=view==='saved'&&!saved.size;
+  $('results').innerHTML=routeView()?itinerary():view==='passport'?passport():visible.length?visible.map(listing).join(''):
+    `<div class="empty">${icon(empty?'bookmark':'search')}<p>${t(empty?'Save a place using its bookmark to find it here.':'No places match your search or filter.')}</p>
+    <button class="secondary" data-view="${empty?'explore':view}">${t(empty?'Explore the map':'Clear filters')}</button></div>`;
+  renderPins();
+}
+
 const geo = [
-  ['Arabian Gulf',52.98,24.55,'sea'],['AL DHAFRA',53.185,23.776,'region'],
+  ['Arabian Gulf',52.98,24.55,'sea'],['AL DHAFRA',52.96,23.61,'region'],
   ['Rub’ al Khali',53.36,22.81,'desert'],['Ghayathi',52.809,23.84,'town'],
   ['Madinat Zayed',53.704,23.652,'town'],['Al Ruwais',52.728,24.09,'town'],
   ['Mirfa',53.44,24.10,'town'],['Jebel Dhanna',52.61,24.18,'town'],['Sila',51.76,24.05,'town'],['Mezaira’a',53.78,23.14,'town']
@@ -34,42 +210,18 @@ const geo = [
 const geos=geo.map(([name,lon,lat,type])=>{
   const el=document.createElement('span');
   el.className='geo-label '+type; el.textContent=name; $('geo-labels').append(el);
-  return {el,lon,lat,type};
+  return {el,name,lon,lat,type};
 });
 
-function colorStyle(place) { return 'style="--category:'+categories[place.category].color+'"'; }
-function placeImage(p, lazy=false) { return '<img '+(lazy?'loading="lazy" ':'')+'decoding="async" src="'+escape(p.photo)+'" alt="'+escape(p.photoAlt)+'">'; }
-function saveButton(p) {
-  return '<button class="save-button" data-save="'+p.id+'" aria-pressed="'+saved.has(p.id)+'" aria-label="Save '+escape(p.name)+'">'+icon('bookmark')+'</button>';
-}
-function renderResults() {
-  const query=folded($('search').value.trim());
-  visible=places.filter(p=>(!savedView || saved.has(p.id)) && (category==='all' || p.category===category)
-    && folded([p.name,p.area,categories[p.category].label,p.summary].join(' ')).includes(query));
-  $('result-count').textContent=visible.length+' '+(visible.length===1?'place':'places');
-  $('filters').querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.category===category)));
-  $('results').innerHTML=visible.map(p=>{
-    const cat=categories[p.category];
-    const area='<span class="area">'+icon('pin')+escape(p.area)+'</span>';
-    return '<article class="listing" data-card="'+p.id+'" '+colorStyle(p)+'><button class="open-list" data-place="'+p.id+'" aria-label="Explore '+escape(p.name)+'">'+placeImage(p,true)+'<span class="row-info"><span class="row-category">'+cat.singular+'</span><strong>'+escape(p.name)+'</strong>'+area+'<span class="row-summary">'+escape(p.summary)+'</span></span></button>'+saveButton(p)+'</article>';
-  }).join('');
-  if (!visible.length) {
-    const empty=savedView && !saved.size;
-    $('results').innerHTML='<p class="no-results">'+(empty?'Save a place using its bookmark to find it here.':'No places match your search or filter.')+'<button data-empty>'+ (empty?'Explore the map':'Clear filters')+'</button></p>';
-  }
-  $('results').scrollLeft=0;
-  requestAnimationFrame(updateBrowseControls);
-  renderPins();
-}
 function renderPins() {
   hidePreview();
   $('pin-layer').replaceChildren();
-  pins=visible.map(p=>{
+  pins=visible.map((p,i)=>{
     const node=document.createElement('button');
-    node.className='marker'; node.dataset.place=p.id;
-    node.setAttribute('aria-label',p.name+', '+categories[p.category].singular);
+    node.className='marker'+(routeView()?' numbered':''); node.dataset.place=p.id;
+    node.setAttribute('aria-label',p.name+', '+catName(p));
     node.style.setProperty('--category',categories[p.category].color);
-    node.innerHTML='<span class="marker-body">'+icon(p.category)+'</span><span class="marker-label">'+escape(p.mapName||p.name)+'</span>';
+    node.innerHTML='<span class="marker-body">'+(routeView()?i+1:icon(p.category))+'</span><span class="marker-label">'+p.name+'</span>';
     node.classList.toggle('active',p.id===selectedId);
     node.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch') showPreview(p);});
     node.addEventListener('pointerleave',scheduleHidePreview);
@@ -88,20 +240,18 @@ function overlap(a,b,pad=0) { return a.x < b.x+b.w+pad && a.x+a.w+pad > b.x && a
 function layoutMap() {
   const pane=$('map-pane'), w=pane.clientWidth, h=pane.clientHeight;
   const small=mobile.matches;
-  const reserved=[
-    {x:0,y:0,w:$('view-control').offsetWidth+20,h:55},
-    {x:w-62,y:0,w:62,h:Math.min(h,small?262:285)},
-    {x:0,y:h-31,w,h:31}
-  ];
-  // Keep labels out from under the floating guide and details panels.
-  const paneBox=pane.getBoundingClientRect();
-  for(const el of [$('guide'),$('details')]){
-    const r=el.getBoundingClientRect();
-    if(!r.width) continue;
-    const css=getComputedStyle(el);
-    if(css.position!=='absolute' || css.visibility==='hidden') continue;
-    reserved.push({x:r.left-paneBox.left-6,y:r.top-paneBox.top-6,w:r.width+12,h:r.height+12});
+  const reserved=[];
+  const parent=pane.getBoundingClientRect();
+  for (const control of pane.querySelectorAll('#view-control,.time,#compass,.map-tools,#map-footer')) {
+    const rect=control.getBoundingClientRect();
+    reserved.push({x:rect.left-parent.left-3,y:rect.top-parent.top-3,w:rect.width+6,h:rect.height+6});
   }
+  if(routeView() && visible.length>1) {
+    const points=ids().map(id=>map.projectLandmark(id)).filter(Boolean)
+      .map(p=>[p.x,p.y-(p.height||0)*.24].join(',')).join(' ');
+    for(const line of $('path').children) line.setAttribute('points',points);
+  }
+  $('path').toggleAttribute('hidden',!routeView()||visible.length<2);
   lastPositions=new Map();
   const views=[];
   for(const {p,node} of pins) {
@@ -110,7 +260,7 @@ function layoutMap() {
       node.hidden=true;continue;
     }
     const {x,y}=projected;
-    node.hidden=x<-15 || x>w+15 || y<0 || y>h+15;
+    node.hidden=projected.w<=0 || x<-15 || x>w+15 || y<0 || y>h+15;
     if(node.hidden) continue;
     const top=projected.top ?? y-14;
     const width=Math.max(8,projected.width || 16);
@@ -118,24 +268,34 @@ function layoutMap() {
     views.push({p,node,x,y,top,width});
     lastPositions.set(p.id,{x,y:top,width});
   }
+  if(selectedId) views.sort((a,b)=>Number(b.p.id===selectedId)-Number(a.p.id===selectedId));
   for(const {p,node,x,y,top,width} of views) {
-    node.classList.remove('compact');
-    const lw=node.offsetWidth, lh=node.offsetHeight;
+    if(!node.fullWidth || node.small!==small) {
+      node.classList.remove('compact');
+      node.fullWidth=node.offsetWidth;
+      node.fullHeight=node.offsetHeight;
+      node.small=small;
+    }
+    const lw=node.fullWidth, lh=node.fullHeight;
     const candidates=[
       [x-lw/2,y+4], [x-lw/2,top-lh-4],
       [x+width/2+3,y-lh], [x-width/2-lw-3,y-lh],
-      [x-lw*.22,y+5], [x-lw*.8,top-lh-3]
+      [x-lw*.22,y+5], [x-lw*.8,top-lh-3], [x+width*.4,top-lh], [x-width*.4-lw,top-lh],
+      [Math.max(10,x-lw*.85),y+5], [Math.min(w-lw-10,x-lw*.15),y+5],
+      [x+width*.43+4,top+3], [x-width*.43-lw-4,top+3]
     ];
-    let box=candidates.map(([cx,cy])=>({x:cx,y:cy,w:lw,h:lh})).find(b=>
+    const crowded=w<400 && h<340 && views.length>5;
+    let box=(!crowded || selectedId===p.id) && candidates.map(([cx,cy])=>({x:cx,y:cy,w:lw,h:lh})).find(b=>
       b.x>=3 && b.x+b.w<w-3 && b.y>=3 && b.y+b.h<h-3 &&
       !reserved.some(other=>overlap(b,other,2)));
+    node.classList.toggle("compact",!box);
     if(!box){
-      node.classList.add('compact');
-      const size=node.offsetWidth,half=size/2;
-      const smallCandidates=[[x-half,y+3],[x-half,top-size-3],[x+width/2+3,y-size],[x-width/2-size-3,y-size],[x+7,y+8],[x-size-7,y+8]];
+      const size=lh, half=size/2;
+      const smallCandidates=[[x-half,y+3],[x-half,top-size-3],[x+width/2+3,y-size],[x-width/2-size-3,y-size],[x+7,y+8],[x-size-7,y+8],[x+width/2+2,top],[x-width/2-size-2,top]];
       box=smallCandidates.map(([cx,cy])=>({x:cx,y:cy,w:size,h:size})).find(b=>b.x>2 && b.y>2 && b.x+size<w-2 && b.y+size<h-3 && !reserved.some(other=>overlap(b,other,1)));
       if(!box){node.hidden=true;continue;}
     }
+    node.hidden=false;
     reserved.push(box);
     node.style.transform='translate('+Math.round(box.x)+'px,'+Math.round(box.y)+'px)';
     node.classList.toggle('active',p.id===selectedId);
@@ -153,10 +313,10 @@ function layoutMap() {
   }
   const pxPerKm=1000/map.getMetersPerPixel();
   const km=[.2,.5,1,2,5,10,20,50,100].filter(n=>n*pxPerKm<70).pop() || .2;
-  $('scale-number').textContent=km<1? Math.round(km*1000)+' m':km+' km';
+  $('scale-number').textContent=km<1? Math.round(km*1000)+' '+t('m'):km+' '+t('km');
   $('scale-line').style.width=Math.max(6,km*pxPerKm)+'px';
   $('compass-needle').style.transform='rotate('+(-(map.getBearing?.()||0))+'deg)';
-  if(($('tilt').getAttribute('aria-pressed')==='true')!==map.isTilted()) syncTilt();
+  syncTilt();
   positionPreview();
 }
 function setHighlight(id){
@@ -164,24 +324,14 @@ function setHighlight(id){
   for(const {p,node} of pins) node.classList.toggle('highlighted',p.id===id);
   $('results').querySelectorAll('[data-card]').forEach(card=>card.classList.toggle('highlighted',card.dataset.card===id));
 }
-function updateBrowseControls(){
-  const row=$('results');
-  $('previous-cards').disabled=row.scrollLeft<2;
-  $('next-cards').disabled=row.scrollLeft+row.clientWidth>=row.scrollWidth-2;
-}
-function browseBy(direction){
-  const row=$('results');
-  row.scrollBy({left:direction*(row.querySelector('.listing')?.offsetWidth+10 || row.clientWidth),
-    behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-}
 function showPreview(p) {
   clearTimeout(previewTimer);
-  if ($('details').open || $('credits-dialog').open) return;
+  if (selectedId || storyTimers.length || document.querySelector('dialog[open]')) return;
   if(!p || !visible.some(item=>item.id===p.id)) return;
   setHighlight(p.id);
   if(previewId===p.id && !$('preview').hidden) return;
   previewId=p.id;
-  $('preview').innerHTML=placeImage(p)+'<div class="preview-copy"><strong>'+escape(p.name)+'</strong><p>'+escape(p.summary)+'</p></div>';
+  $('preview').innerHTML=image(p)+'<div class="preview-copy"><strong>'+p.name+'</strong><p>'+p.summary+'</p></div>';
   $('preview').hidden=false;positionPreview();
 }
 function positionPreview(){
@@ -196,193 +346,259 @@ function positionPreview(){
 }
 function scheduleHidePreview(){clearTimeout(previewTimer);previewTimer=setTimeout(hidePreview,150);}
 function hidePreview(){clearTimeout(previewTimer);previewId=null;$('preview').hidden=true;setHighlight(selectedId);}
-function updateSaved(){
-  const n=saved.size;$('saved-count').textContent=n;$('saved-count').hidden=!n;
-  $('saved-tab').setAttribute('aria-label','Saved places, '+n+' saved');
-}
-function toggleSave(id) {
-  if(saved.has(id)) saved.delete(id);else saved.add(id);
-  try{localStorage.setItem(storageKey,JSON.stringify([...saved]));}catch{}
-  updateSaved();toast(saved.has(id)?'Saved to your places':'Removed from saved places');
-  if(savedView){renderResults();}else {
-    const btn=$('results').querySelector('[data-save="'+id+'"]');
-    if(btn) btn.setAttribute('aria-pressed',String(saved.has(id)));
-  }
-  const inDetail=$('detail-content').querySelector('[data-save]');
-  if(inDetail && inDetail.dataset.save===id) {
-    inDetail.setAttribute('aria-pressed',String(saved.has(id)));
-    inDetail.querySelector('span').textContent=saved.has(id)?'Saved':'Save place';
-  }
-}
 function toast(text){
   $('toast').textContent=text;$('toast').classList.add('show');
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200);
 }
-const stops=id=>visible.some(v=>v.id===id)?visible:places;
-function nextStop(p){
-  const list=stops(p.id), i=list.findIndex(v=>v.id===p.id);
-  if(list.length<2) return '';
-  const next=list[(i+1)%list.length];
-  return '<div class="tour-row"><button class="next-stop" data-place="'+next.id+'"><span>Stop '+(i+1)+' of '+list.length+'</span><b>Next: '+escape(next.name)+'</b>'+icon('chevronRight')+'</button>'
-    +'<button class="tour-toggle" aria-pressed="'+touring+'" aria-label="Auto tour" title="Auto tour: fly to each stop">'+icon(touring?'pause':'play')+'</button></div>';
-}
-function syncTour(){
-  document.body.classList.toggle('touring',touring);
-  const btn=$('detail-content').querySelector('.tour-toggle');
-  if(btn){btn.setAttribute('aria-pressed',String(touring));btn.innerHTML=icon(touring?'pause':'play');}
-}
-function stopTour(){if(!touring)return;touring=false;clearTimeout(tourTimer);syncTour();}
-function startTour(id){if(!byId.has(id))return;touring=true;openPlace(id,true);}
-const placeLink=id=>location.href.split('#')[0]+'#'+id;
-async function sharePlace(p){
-  try{
-    if(navigator.share) await navigator.share({title:p.name+' · Al Dhafra 3D',text:p.summary,url:placeLink(p.id)});
-    else {await navigator.clipboard.writeText(placeLink(p.id));toast('Link copied');}
-  }catch(e){if(e.name!=='AbortError')toast('Could not share this place');}
-}
-function openPlace(id,keepTour=false){
-  const p=byId.get(id);if(!p)return;
-  if(!keepTour) stopTour();
-  selectedId=id;hidePreview();closeViewOptions();
-  const far=fromAbuDhabi(p.lat,p.lon);
-  pins.forEach(item=>item.node.classList.toggle('active',item.p.id===id));
-  const route=p.directions || 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.lat+','+p.lon);
-  const photoCaption=(p.photoCaption ? escape(p.photoCaption)+' · ' : '')+escape(p.photoCredit);
-  $('detail-content').innerHTML=`
-    <div class="detail-photo">
-      ${placeImage(p)}
-      <button class="round-icon" id="close-detail" aria-label="Close details">${icon('close')}</button>
-      <a class="photo-by" href="${escape(p.photoSource)}" target="_blank" rel="noopener noreferrer">${photoCaption}</a>
-    </div>
-    <div class="detail-body" ${colorStyle(p)}>
-      <span class="detail-category">${categories[p.category].singular}</span>
-      <h2 id="detail-title">${escape(p.name)}</h2>
-      <p class="area">${icon('pin')}${escape(p.area)}</p>
-      <p class="area distance">${icon('location')}${far.km} km ${far.direction} of Abu Dhabi city</p>
-      <p class="lead">${escape(p.summary)}</p>
-      <p>${escape(p.detail)}</p>
-      <div class="detail-actions">
-        <a class="directions" target="_blank" rel="noopener noreferrer" href="${escape(route)}">${icon('direction')}Get directions</a>
-        <button class="detail-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}">${icon('bookmark')}<span>${saved.has(p.id)?'Saved':'Save place'}</span></button>
-        <button class="round-icon share-place" data-share="${p.id}" aria-label="Share ${escape(p.name)}" title="Share">${icon('share')}</button>
-      </div>
-      <a class="source-link" target="_blank" rel="noopener noreferrer" href="${escape(p.source)}">${escape(p.sourceName)}${icon('external')}</a>
-      ${nextStop(p)}
-    </div>`;
-  $('close-detail').onclick=()=>$('details').close();
-  if(!$('details').open){
-    restoreGuide=mobile.matches && !document.body.classList.contains('guide-closed');
-    if(restoreGuide) setGuide(false);
-    $('details').show();
-  }
-  document.body.classList.add('detail-open');
-  setHighlight(id);
-  map.focus(p.lon,p.lat);map.setSpin(ORBIT);
-  history.replaceState(null,'','#'+id);
-  syncTour();
-  clearTimeout(tourTimer);
-  if(touring){const list=stops(id);tourTimer=setTimeout(()=>openPlace(list[(list.findIndex(v=>v.id===id)+1)%list.length].id,true),TOUR_MS);}
-}
-function setGuide(open){
-  document.body.classList.toggle('guide-closed',!open);
-  $('guide-toggle').setAttribute('aria-expanded',String(open));
-  $('guide-toggle').setAttribute('aria-label',open?'Hide place guide':'Show place guide');
-  $('guide-toggle').title=open?'Hide place guide':'Show place guide';
-  $('guide-toggle').querySelector('span').textContent=open?'Full map':'Show places';
-  $('guide-toggle').querySelector('i').innerHTML=icon(open?'fit':'list');
-  $('mobile-guide').setAttribute('aria-expanded',String(open));
-  $('mobile-guide').setAttribute('aria-label',open?'Full map':'Show places');
-  $('mobile-guide').querySelector('span').textContent=open?'Full map':'Show places';
-  $('mobile-guide').querySelector('i').innerHTML=icon(open?'fit':'list');
-  if(map) map.resize();
-}
-function switchView(isSaved) {
-  closeDetails();
-  savedView=isSaved;category='all';$('search').value='';selectedId=null;
-  $('explore-tab').setAttribute('aria-pressed',String(!isSaved));$('saved-tab').setAttribute('aria-pressed',String(isSaved));
-  $('guide-heading').textContent=isSaved?'Saved places':'Explore Al Dhafra';
-  setGuide(true);renderResults();map.reset();
-}
-function closeDetails(){if($('details').open) $('details').close();}
-function closeViewOptions(){ $('view-options').hidden=true;$('view-toggle').setAttribute('aria-expanded','false'); }
-function setTilt(tilted){
-  map.setTilted(tilted);syncTilt();closeViewOptions();$('view-toggle').focus();
-}
-function syncTilt(){
-  const tilted=map.isTilted();
-  $('tilt').setAttribute('aria-pressed',String(tilted));$('flat').setAttribute('aria-pressed',String(!tilted));
-  $('view-toggle').querySelector('span').textContent=tilted?'3D landscape':'Overhead view';
+
+
+function quiz(p) {
+  if(stamps.has(p.id)) return `<button class="earned-link" data-view="passport">${icon('passport')}${t('Stamp earned')} · ${t('View passport')}${icon('arrow')}</button>`;
+  const [question,...answers]=challenges[p.id][lang];
+  return `<span class="kicker">${icon('passport')}${t('Earn a stamp')}</span>
+    <h3>${question}</h3><div>${answers.map((a,i)=>`<button data-answer="${i+1}">${a}</button>`).join('')}</div>
+    <span role="status" id="feedback"></span>`;
 }
 
-fillIcons();
-$('filters').innerHTML=Object.entries(categories).map(([key,c])=>'<button class="filter" data-category="'+key+'" style="--category:'+c.color+'" aria-pressed="'+(key==='all')+'">'+icon(key)+c.label+'</button>').join('');
-$('filters').onclick=e=>{const btn=e.target.closest('[data-category]');if(btn){closeDetails();category=btn.dataset.category;selectedId=null;renderResults();map.reset();}};
-$('search').oninput=()=>{closeDetails();selectedId=null;renderResults();};
-$('results').addEventListener('scroll',updateBrowseControls,{passive:true});
-new ResizeObserver(updateBrowseControls).observe($('results'));
-$('previous-cards').onclick=()=>browseBy(-1);
-$('next-cards').onclick=()=>browseBy(1);
-for(const event of ['pointerover','focusin']) $('results').addEventListener(event,e=>{
-  if($('details').open || e.pointerType==='touch') return;
-  const card=e.target.closest('[data-card]');
-  if(card) showPreview(byId.get(card.dataset.card));
-});
-for(const event of ['pointerleave','focusout']) $('results').addEventListener(event,scheduleHidePreview);
-$('explore-tab').onclick=()=>switchView(false);$('saved-tab').onclick=()=>switchView(true);
-document.addEventListener('click',e=>{
-  if(!e.target.closest('#view-control')) closeViewOptions();
-  const save=e.target.closest('[data-save]'), place=e.target.closest('[data-place]'), share=e.target.closest('[data-share]');
-  if(save) toggleSave(save.dataset.save);
-  else if(share) sharePlace(byId.get(share.dataset.share));
-  else if(e.target.closest('.tour-toggle')) touring?stopTour():startTour(selectedId);
-  else if(place) openPlace(place.dataset.place);
-  else if(e.target.closest('[data-empty]')){
-    if(savedView&&!saved.size) switchView(false);else {category='all';$('search').value='';renderResults();}
+function tourBar(p) {
+  const i=visible.findIndex(v=>v.id===p.id);
+  if(visible.length<2 || i<0) return '';
+  const next=visible[(i+1)%visible.length], previous=visible[(i+visible.length-1)%visible.length];
+  return `<div class="tour-row">
+    ${round('chevronLeft',t('Previous'),`data-place="${previous.id}"`)}
+    <button data-place="${next.id}"><small>${t('Stop')} ${i+1} ${t('of')} ${visible.length}</small>
+      <strong>${t('Next')} · ${next.name}</strong>${icon('chevronRight')}</button>
+    ${round(touring?'pause':'play',t(touring?'Pause tour':'Resume tour'),'id="tour-toggle"')}
+  </div>`;
+}
+
+function detail(p) {
+  const far=fromAbuDhabi(p.lat,p.lon);
+  const added=trip.includes(p.id);
+  $('details').innerHTML=`<div class="detail-photo">
+    ${image(p)}
+    ${round('chevronLeft',t('Close details'),'id="back"')}
+    ${bookmark(p)}${round('share',t('Share'),'id="share-place"')}
+    <a class="photo-by" ${external} href="${p.photoSource}">${p.photoCaption?p.photoCaption+' · ':''}${p.photoCredit}</a>
+  </div>
+  <div class="detail-body" ${categoryStyle(p)}>
+    <span class="kicker">${icon(p.category)}${catName(p)}</span>
+    <h1 id="detail-title">${p.name}</h1>
+    ${area(p)}<p class="distance">≈ ${km(far.km)} ${t(far.direction)} ${t('of Abu Dhabi city')} · ${t('Straight line')}</p>
+    <div class="buttons">
+      <button class="primary" data-trip="${p.id}" aria-pressed="${added}">${icon(added?'minus':'plus')}${t(added?'Remove from trip':'Add to trip')}</button>
+      <a class="secondary" ${external} href="${directions(p)}">${icon('direction')}${t(p.id==='sir-bani-yas'?'Directions to jetty':'Get directions')}</a>
+    </div>
+    <p class="lead">${p.summary}</p><p>${p.detail}</p>
+    <a class="source-link" ${external} href="${p.source}">${p.sourceName}${icon('external')}</a>
+    <section id="quiz">${quiz(p)}</section>
+  </div>${tourBar(p)}`;
+}
+
+function setGuide(open) {
+  if(!open) stopTour();
+  $('guide').hidden=!open;
+  const b=$('guide-toggle');
+  b.ariaExpanded=String(open);
+  b.innerHTML=icon(open?'expand':'list')+`<span>${t(open?'Full map':'Show places')}</span>`;
+  b.ariaLabel=t(open?'Full map':'Show places');
+  map?.resize();
+}
+
+function setFilters(open) {
+  $('filters').hidden=!open;
+  $('filter').ariaExpanded=String(open);
+}
+
+function setHash(hash) {
+  const url=new URL(location.href);
+  url.hash=hash;
+  history.replaceState(null,'',url);
+}
+
+function stopTour() {
+  clearTimeout(tourTimer);
+  if(!touring) return;
+  touring=false;
+  map.setSpin(0);
+  document.body.classList.remove('touring');
+  if($('tour-toggle')) {
+    const b=$('tour-toggle');
+    b.innerHTML=icon('play');
+    b.title=b.ariaLabel=t('Resume tour');
   }
-});
-$('guide-toggle').onclick=$('mobile-guide').onclick=()=>setGuide(document.body.classList.contains('guide-closed'));
-$('zoom-in').onclick=()=>map.zoomBy(1.4);$('zoom-out').onclick=()=>map.zoomBy(1/1.4);
-$('rotate-left').onclick=()=>map.rotateBy(-25);$('rotate-right').onclick=()=>map.rotateBy(25);
-$('compass').onclick=$('reset').onclick=()=>{closeDetails();selectedId=null;renderPins();map.reset();syncTilt();};
+}
+
+function endCinematic() {
+  if(!storyTimers.length) return;
+  storyTimers.forEach(clearTimeout);
+  storyTimers=[];
+  $('cinema').hidden=true;
+  document.body.classList.remove('cinematic');
+  setGuide(true);
+}
+
+function openPlace(id, play=false) {
+  if(!byId.has(id)) return;
+  endCinematic();
+  setFilters(false);
+  stopTour();
+  touring=play && visible.length>1;
+  selectedId=id;
+  hidePreview();
+  const p=place(id);
+  $('guide').classList.add('detail');
+  $('details').hidden=false;
+  detail(p);
+  $('details').scrollTop=0;
+  setGuide(true);
+  setHash('#'+id);
+  map.focus(p.lon,p.lat);
+  setHighlight(id);
+  if(touring) {
+    document.body.classList.add('touring');
+    map.setSpin(.00006);
+    tourTimer=setTimeout(()=>{
+      const i=ids().indexOf(id);
+      if(i>=0 && i<visible.length-1) openPlace(visible[i+1].id,true);
+      else { stopTour(); toast(t('Tour complete')); }
+    },10000);
+  }
+  $('back').focus({preventScroll:true});
+}
+
+function clearDetail() {
+  stopTour();
+  selectedId=null;
+  $('details').hidden=true;
+  $('details').replaceChildren();
+  $('guide').classList.remove('detail');
+  setHash(view==='route'?'#trip='+shared.join(','):'');
+  setHighlight(null);
+}
+
+function back() {
+  const previous=selectedId;
+  clearDetail();
+  setGuide(true);
+  renderResults();
+  map.fitPlaces(ids());
+  $('results').querySelector(`[data-place="${previous}"]`)?.focus({preventScroll:true});
+}
+
+function showView(next) {
+  endCinematic();
+  view=next;
+  setFilters(false);
+  clearDetail();
+  category='all';
+  $('search').value='';
+  $('guide-scroll').scrollTop=0;
+  setGuide(true);
+  renderResults();
+  map.fitPlaces(ids());
+}
+
+function toggleSaved(id) {
+  if(saved.has(id)) saved.delete(id); else saved.add(id);
+  toast(t(saved.has(id)?'Saved to your places':'Removed from saved places'));
+  save('saved-v1',[...saved]);
+  if(view==='saved' && !selectedId) {
+    renderResults();
+    map.fitPlaces(ids());
+  } else {
+    for(const el of document.querySelectorAll(`[data-save="${id}"]`)) el.ariaPressed=String(saved.has(id));
+    updateNav();
+  }
+}
+
+function editTrip(id) {
+  const remove=trip.includes(id);
+  trip=remove?trip.filter(item=>item!==id):[...trip,id];
+  toast(t(remove?'Removed from trip':'Added to trip'));
+  save('trip-v1',trip);
+  updateNav();
+  if(selectedId && view!=='trip') {
+    const btn=$('details').querySelector('[data-trip]');
+    btn.ariaPressed=String(!remove);
+    btn.innerHTML=icon(remove?'plus':'minus')+t(remove?'Add to trip':'Remove from trip');
+  } else if(view==='trip') {
+    if(selectedId) clearDetail();
+    renderResults();
+    map.fitPlaces(ids());
+  }
+}
+
+async function share(hash,title) {
+  stopTour();
+  const url=location.href.split('#')[0]+hash;
+  const stops=selectedId?[place(selectedId)]:visible;
+  const text=portable?stops.map((p,i)=>`${i+1}. ${p.name} · ${p.area}\n${p.source}\n${directions(p)}`).join('\n\n'):url;
+  try {
+    if(navigator.share) await navigator.share(portable?{title,text}:{title,url});
+    else {
+      await navigator.clipboard.writeText(text);
+      toast(t(portable?(selectedId?'Place copied':'Trip copied'):'Link copied'));
+    }
+  } catch(e) {
+    if(e.name==='AbortError') return;
+    const input=$('share-dialog').querySelector('textarea');
+    $('copy-label').textContent=t(portable?'Copy details':'Copy link');
+    input.value=text;
+    $('share-dialog').showModal();
+    input.select();
+  }
+}
+
+function followLink() {
+  const hash=location.hash;
+  if(hash.startsWith('#trip=')) {
+    shared=parseTrip(hash);
+    showView(shared.length?'route':'explore');
+    if(!shared.length) toast(t('Trip link is invalid'));
+  } else {
+    if(view!=='explore'||category!=='all'||$('search').value||selectedId) showView('explore');
+    if(byId.has(hash.slice(1))) openPlace(hash.slice(1));
+  }
+}
+
+function syncTilt() {
+  if(($('tilt').ariaPressed==='true')===map.isTilted()) return;
+  $('tilt').ariaPressed=String(map.isTilted());
+  $('flat').ariaPressed=String(!map.isTilted());
+}
+
+function setTimeOfDay(time) {
+  timeOfDay=time;
+  for(const b of document.querySelectorAll('[data-time]')) b.ariaPressed=String(b.dataset.time===time);
+  document.body.dataset.light=time;
+  map.setTimeOfDay(time);
+}
+
+function playFlyover() {
+  showView('explore');
+  if(reduced.matches) { openPlace(visible[0].id,true); return; }
+  document.body.classList.add('cinematic');
+  setGuide(false);
+  $('cinema').hidden=false;
+  $('skip').focus();
+  map.flyover();
+  story.forEach(([title,line],i)=>{
+    const caption=()=>{
+      if(i===2 && timeOfDay==='day') setTimeOfDay('golden');
+      $('caption').innerHTML=`<strong>${t(title)}</strong><span>${t(line)}</span>`;
+    };
+    if(!i) caption();
+    else storyTimers.push(setTimeout(caption,i*2350));
+  });
+  storyTimers.push(setTimeout(()=>openPlace(places[0].id,true),9800));
+}
 const story=[
   ['The Arabian Gulf coast','Islands, wildlife reserves and turquoise shallows'],
   ['Al Dhafra','The largest region of Abu Dhabi'],
   ['Rub’ al Khali','The great dunes of the Empty Quarter'],
   ['Liwa Oasis','Date palms on the edge of the sands']
 ];
-let storyTimers=[];
-function endCinematic(){storyTimers.forEach(clearTimeout);storyTimers=[];document.body.classList.remove('cinematic');$('caption').classList.remove('show');}
-// The guided version sets the sun over the Empty Quarter, then hands over to the auto tour at Liwa.
-function playFlyover(guided=false){
-  closeDetails();selectedId=null;hidePreview();endCinematic();stopTour();map.flyover();syncTilt();
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){if(guided)startTour(visible[0]?.id);return;}
-  document.body.classList.add('cinematic');
-  story.forEach(([title,line],i)=>storyTimers.push(setTimeout(()=>{
-    $('caption').classList.remove('show');
-    if(guided&&i===2&&timeOfDay==='day') setTimeOfDay('golden');
-    storyTimers.push(setTimeout(()=>{$('caption').innerHTML='<strong>'+title+'</strong><span>'+line+'</span>';$('caption').classList.add('show');},180));
-  },i*2350)));
-  storyTimers.push(setTimeout(()=>{endCinematic();if(guided)startTour(visible[0]?.id);},9800));
-}
-$('flyover').onclick=()=>playFlyover();
-function closeWelcome(){
-  const el=$('loader');if(!el)return;
-  el.classList.add('done');document.body.classList.remove('intro');map?.setSpin(0);scheduleLayout();
-  setTimeout(()=>el.remove(),700);
-}
-$('start-tour').onclick=()=>{closeWelcome();playFlyover(true);};
-$('skip-tour').onclick=closeWelcome;
-document.addEventListener('pointerdown',e=>{
-  if(!e.target.closest('#flyover'))endCinematic();
-  if(!e.target.closest('.tour-toggle,#details .detail-actions'))stopTour();
-});
-function setTimeOfDay(time){
-  timeOfDay=time;
-  document.querySelectorAll('[data-time]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.time===time)));
-  document.body.classList.toggle('golden-hour',time==='golden');document.body.classList.toggle('night',time==='night');
-  map.setTimeOfDay(time);
-}
-document.querySelector('.time-of-day').onclick=e=>{const b=e.target.closest('[data-time]');if(b)setTimeOfDay(b.dataset.time);};
 // Desert wind synthesised from filtered noise, so there is no audio file to download.
 function toggleSound(){
   const on=$('sound').getAttribute('aria-pressed')!=='true';
@@ -400,47 +616,159 @@ function toggleSound(){
     }
     if(on) wind.ctx.resume();
     wind.master.gain.setTargetAtTime(on?.28:0,wind.ctx.currentTime,.8);
-    $('sound').setAttribute('aria-pressed',String(on));toast(on?'Desert wind on':'Sound off');
-  }catch{toast('Sound is not available in this browser');}
+    $('sound').setAttribute('aria-pressed',String(on));$('sound').innerHTML=icon(on?'sound':'mute');
+    toast(t(on?'Desert wind on':'Sound off'));
+  }catch{toast(t('Sound is not available in this browser'));}
 }
-$('sound').onclick=toggleSound;
-$('view-toggle').onclick=()=>{const opening=$('view-options').hidden;$('view-options').hidden=!opening;$('view-toggle').setAttribute('aria-expanded',String(opening));};
-$('tilt').onclick=()=>setTilt(true);$('flat').onclick=()=>setTilt(false);
-$('credits-button').onclick=()=>{hidePreview();$('credits-dialog').showModal();};
-document.querySelector('.close-credit').onclick=()=>$('credits-dialog').close();
-for(const dialog of [$('credits-dialog')]) {
-  dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+
+
+function refreshSearch() {
+  $('guide-scroll').scrollTop=0;
+  renderResults();
+  map.fitPlaces(ids());
 }
-$('details').addEventListener('close',()=>{
-  document.body.classList.remove('detail-open');
-  stopTour();map.setSpin(0);
-  if(location.hash) history.replaceState(null,'',location.pathname+location.search);
-  selectedId=null;setHighlight(null);
-  if(restoreGuide){restoreGuide=false;setGuide(true);}
-  scheduleLayout();
+$('search').oninput=refreshSearch;
+$('sort').onchange=renderResults;
+$('filter').onclick=()=>setFilters($('filters').hidden);
+$('filters').onclick=e=>{
+  const b=e.target.closest('[data-category]');
+  if(!b) return;
+  category=b.dataset.category;
+  setFilters(false);
+  $('filter').focus();
+  refreshSearch();
+};
+
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#filter,#filters')) setFilters(false);
+  const b=e.target.closest('button');
+  if(!b) return;
+  const d=b.dataset;
+  if(b.closest('.map-tools,#view-control') && b.id!=='sound') stopTour();
+  if(d.view) showView(d.view);
+  else if(d.time) setTimeOfDay(d.time);
+  else if(d.place) openPlace(d.place);
+  else if(d.trip) editTrip(d.trip);
+  else if(d.save) toggleSaved(d.save);
+  else if(d.route) {
+    shared=routes[Number(d.route)].stops;
+    showView('route');
+  } else if(d.step) {
+    routeIndex=(routeIndex+Number(d.step)+routes.length)%routes.length;
+    b.closest('.poster').outerHTML=featured();
+    $('guide').querySelector(`[data-step="${d.step}"]`).focus({preventScroll:true});
+  } else if(d.move) {
+    const id=b.closest('li').dataset.card;
+    const i=trip.indexOf(id), j=i+Number(d.move);
+    if(!trip[j]) return;
+    [trip[i],trip[j]]=[trip[j],trip[i]];
+    save('trip-v1',trip);
+    renderResults();
+    const row=$('results').querySelector(`[data-card="${id}"]`);
+    (row.querySelector(`[data-move="${d.move}"]:enabled`)||row.querySelector('[data-move]:enabled')).focus();
+  } else if(d.answer) {
+    stopTour();
+    if(Number(d.answer)===challenges[selectedId].answer) {
+      stamps.add(selectedId);
+      $('quiz').innerHTML=quiz(place(selectedId));
+      $('quiz').querySelector('button').focus({preventScroll:true});
+      toast(t(stamps.size===places.length?'You collected all nine stamps!':'Stamp earned'));
+      save('stamps-v1',[...stamps]);
+    } else {
+      b.disabled=true;
+      $('feedback').textContent=t('Try again');
+    }
+  } else if(b.id==='back') back();
+  else if(b.id==='play-route') openPlace(visible[0].id,true);
+  else if(b.id==='share-trip') share('#trip='+ids().join(','),t('My trip')+' · '+t('Al Dhafra'));
+  else if(b.id==='share-place') share('#'+selectedId,place(selectedId).name);
+  else if(b.id==='tour-toggle') touring?stopTour():openPlace(selectedId,true);
+  else if(b.id==='import') {
+    trip.push(...newTripStops());
+    save('trip-v1',trip);
+    showView('trip');
+  }
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){
-  hidePreview();endCinematic();stopTour();if($('loader')?.classList.contains('ready'))closeWelcome();
-  if(!$('credits-dialog').open) closeDetails();
-  if(!$('view-options').hidden){closeViewOptions();$('view-toggle').focus();}
-}});
-$('credit-copy').innerHTML='<p>The dunes, palms and buildings are illustrated in 3D. Landmarks are enlarged to make them visible at the scale of the region. Place details include photographs and directions to the actual locations.</p><p><a href="./MAP-CREDITS.md" target="_blank" rel="noopener">Geographic sources and licenses</a></p><h3>Place photography</h3><p><a href="./CREDITS.md" target="_blank" rel="noopener">Photographers, original images and licenses</a></p>';
-updateSaved();renderResults();setGuide(true);
+
+for(const event of ['pointerover','focusin']) $('results').addEventListener(event,e=>{
+  const card=e.target.closest('[data-card]');
+  if(card && e.pointerType!=='touch') showPreview(place(card.dataset.card));
+});
+for(const event of ['pointerleave','focusout']) $('results').addEventListener(event,scheduleHidePreview);
+
+$('guide-toggle').onclick=()=>setGuide($('guide').hidden);
+$('flyover').onclick=playFlyover;
+$('skip').onclick=()=>showView('explore');
+$('sound').onclick=toggleSound;
+$('compass').onclick=()=>{
+  if(selectedId) back();
+  map.reset();
+};
+$('reset').onclick=()=>selectedId?back():map.fitPlaces(ids());
+$('zoom-in').onclick=()=>map.zoomBy(1.4);
+$('zoom-out').onclick=()=>map.zoomBy(1/1.4);
+$('rotate-left').onclick=()=>map.rotateBy(-25);
+$('rotate-right').onclick=()=>map.rotateBy(25);
+$('tilt').onclick=()=>map.setTilted(true);
+$('flat').onclick=()=>map.setTilted(false);
+$('credits-button').onclick=()=>{stopTour();hidePreview();$('credits-dialog').showModal();};
+$('language').onclick=()=>{
+  if(storyTimers.length) showView('explore');
+  stopTour();
+  lang=lang==='en'?'ar':'en';
+  save('language',lang);
+  translate();
+  setGuide(true);
+  renderResults();
+  if(selectedId) detail(place(selectedId));
+  measureLabels();
+};
+function measureLabels() {
+  document.fonts.ready.then(()=>{
+    for (const pin of pins) pin.node.fullWidth=null;
+    scheduleLayout();
+  });
+}
+document.addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]')) return;
+  if(e.key==='Escape'){
+    hidePreview();
+    if(storyTimers.length) showView('explore');
+    else if(!$('filters').hidden) {setFilters(false);$('filter').focus();}
+    else if($('guide').hidden) setGuide(true);
+    else if(selectedId) back();
+    else if(view==='route') showView('explore');
+  }
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden) {stopTour();if(storyTimers.length)showView('explore');}});
+$('details').addEventListener('wheel',stopTour,{passive:true});
+$('details').addEventListener('touchmove',stopTour,{passive:true});
+
+fillIcons();
+translate();
+renderResults();
+setGuide(true);
 map=createMap($('terrain'),{
-  onChange:scheduleLayout,onInteract:()=>{hidePreview();endCinematic();stopTour();},
-  onReady:intro=>{
-    const linked=linkedPlace();
-    if(linked||!intro){closeWelcome();if(linked)openPlace(linked);return;}
-    $('loader').classList.add('ready');$('start-tour').focus({preventScroll:true});
-    map.setSpin(ORBIT*.7);
+  onChange:scheduleLayout,
+  onInteract:()=>{hidePreview();endCinematic();stopTour();},
+  onReady:()=>{
+    if(selectedId) {
+      const p=place(selectedId);
+      map.focus(p.lon,p.lat);
+      if(touring) map.setSpin(.00006);
+    }
+    scheduleLayout();
   },
-  onHover:id=>{if(id) showPreview(byId.get(id));else scheduleHidePreview();},
+  onHover:id=>{if(id) showPreview(place(id));else scheduleHidePreview();},
   onPick:openPlace
 });
-map.setVisiblePlaces?.(visible.map(p=>p.id));
-scheduleLayout();
-document.fonts.ready.then(scheduleLayout);
-// Shared links open straight onto a place: index.html#liwa-oasis
-function linkedPlace(){const id=decodeURIComponent(location.hash.slice(1));return byId.has(id)?id:null;}
-addEventListener('hashchange',()=>{const id=linkedPlace();if(id&&id!==selectedId){closeWelcome();openPlace(id);}});
-mobile.addEventListener('change',()=>{setGuide(true);scheduleLayout();});
+if(location.hash) followLink();
+window.addEventListener('hashchange',followLink);
+window.addEventListener('resize',measureLabels);
+measureLabels();
+if(!portable && 'serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
+    offline=true;
+    $('offline').textContent=t('Atlas available offline. External links need internet.');
+  }).catch(()=>{ /* The online atlas still works in browsers with storage disabled. */ });
+}

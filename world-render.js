@@ -6,18 +6,25 @@ const DAY=[-.63,-.58,.52], GOLDEN=[-.846,.394,.358], MOON=[-.45,-.35,.82];
 const stride=18;
 const vertex=`
   attribute vec3 point, normal, color, motion, floorShadow, duskShadow;
-  uniform vec2 center, viewport, orbit;
+  uniform vec2 viewport, orbit;
+  uniform vec3 center;
   uniform vec4 camera;
-  uniform vec3 base, sun;
+  uniform vec3 base, sun, lamps[5];
   uniform float mode, active, movement, breathe, modelScale, dune, time, dusk, night, spin, ambient, flap;
   varying vec2 uv;
   varying float far, glow;
-  varying vec3 pigment, landNormal;
+  varying vec3 pigment;
+  varying vec4 terrain;
   void main(){
     vec3 p=point;
-    landNormal=normal;
+    terrain=vec4(normal,point.z);
     glow=0.0;
-    if(mode>0.5){
+    if(mode<0.5){
+      if(dusk+night>0.0) for(int i=0;i<5;i++){
+        vec2 delta=(p.xy-lamps[i].xy)*lamps[i].z;
+        glow+=max(0.,1.-dot(delta,delta))*sign(lamps[i].z);
+      }
+    }else{
       if(mode>1.5){
         // Shadows swing and stretch as the sun sets.
         p=mix(floorShadow,duskShadow,dusk);
@@ -31,12 +38,12 @@ const vertex=`
         p.z+=5.0*movement;
         vec3 n=vec3(r*normal.xy,normal.z);
         float light=max(dot(n,sun),0.0);
-        float shade=0.75+0.31*light+0.07*n.z;
+        float shade=0.73+0.41*light+0.09*n.z;
         float contact=smoothstep(0.0,17.0,point.z);
-        pigment=color*shade*mix(0.91,1.0,contact)+light*dusk*vec3(.09,.025,-.03)+active*vec3(.065,.045,.014);
+        pigment=color*shade*mix(0.79,1.0,contact)+light*dusk*vec3(.09,.025,-.03)+active*vec3(.065,.045,.014);
         if(dune>.5 && color.r>.87 && color.g>.60 && color.b<.53){
           float ridge=smoothstep(5.,52.,point.z);
-          pigment=mix(vec3(.66,.38,.21),vec3(.98,.8,.56),clamp(.2+.85*dot(n,sun)+.12*ridge,0.,1.));
+          pigment=mix(vec3(.68,.39,.23),vec3(1.,.86,.61),clamp(.39+.56*dot(n,sun)+.15*ridge,0.,1.));
           pigment+=vec3(.04,.024,.012)*active;
         }
         // Windows and doorways share one color; light them from dusk into the night.
@@ -44,9 +51,9 @@ const vertex=`
         glow=lamp*clamp(night+.25*dusk,0.,1.);
       }
     }
-    vec2 delta=(p.xy-center)*camera.x;
+    vec2 delta=(p.xy-center.xy)*camera.x;
     vec2 rotated=vec2(dot(delta,orbit),dot(delta,vec2(-orbit.y,orbit.x)));
-    float up=p.z*camera.x;
+    float up=(p.z-center.z)*camera.x;
     float w=1.0-(rotated.y*camera.y+up*camera.z)/camera.w;
     vec2 screen=vec2(rotated.x, -rotated.y*camera.z+up*camera.y);
     gl_Position=vec4(2.0*screen/viewport,w-1.0,w);
@@ -60,11 +67,12 @@ const fragment=`
     precision mediump float;
   #endif
   varying vec2 uv;
-  varying vec3 pigment, landNormal;
+  varying vec3 pigment;
+  varying vec4 terrain;
   varying float far, glow;
   uniform sampler2D ground;
   uniform vec3 sun;
-  uniform float mode, sceneScale, time, dusk, night;
+  uniform float mode, sceneScale, time, dusk, night, dune;
   float hash(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
   float noise(vec2 q){
     vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);
@@ -72,33 +80,47 @@ const fragment=`
   }
   // Golden-hour and moonlight grades plus distance haze, shared by land and models.
   vec3 atmosphere(vec3 c){
-    c=mix(c,c*vec3(1.07,.86,.72)+vec3(.035,.01,.025),dusk);
-    c=mix(c,c*vec3(.30,.37,.58)+vec3(.012,.018,.045),night);
-    vec3 haze=mix(mix(vec3(.96,.89,.76),vec3(.99,.78,.60),dusk),vec3(.13,.17,.28),night);
-    return mix(c,haze,smoothstep(1.02,1.5,far)*.42);
+    c=mix(c,c*vec3(1.03,.85,.70)+vec3(.035,.016,.055),dusk);
+    c=mix(c,c*vec3(.22,.37,.69)+vec3(.015,.028,.066),night);
+    vec3 haze=mix(mix(vec3(.93,.95,.90),vec3(.99,.78,.65),dusk),vec3(.13,.22,.38),night);
+    return mix(c,haze,smoothstep(1.04,1.32,far)*.35);
   }
   void main(){
     if(mode>1.5){gl_FragColor=vec4(mix(vec3(.24,.17,.115),vec3(.22,.12,.17),dusk),(.29+.07*dusk)*(1.-.65*night));return;}
-    if(mode>0.5){gl_FragColor=vec4(mix(atmosphere(pigment),vec3(1.,.74,.4),glow),1.0);return;}
+    if(mode>0.5){
+      vec3 model=atmosphere(pigment);
+      float wash=(1.-dune)*night*max(.0,pigment.r-.25)*(1.-smoothstep(0.,35.,terrain.w));
+      model+=wash*vec3(.64,.28,.045);
+      gl_FragColor=vec4(mix(model,vec3(1.,.79,.44),glow),1.0);return;
+    }
     vec3 c=texture2D(ground,uv).rgb;
     float t=time*.001;
     vec2 p=uv*vec2(4096.,3584.);
+    vec3 n=normalize(terrain.xyz);
+    // The illustrated island models have larger footprints than their real coastlines.
+    float bank=smoothstep(.7,3.7,terrain.w)*smoothstep(.0,.13,c.b-c.r);
+    c=mix(c,vec3(.86,.69,.43)+.22*dot(n,sun),bank);
     float sand=smoothstep(.02,.18,c.r-c.b);
     // Relight the baked hillshade for the current sun (same shade curve the terrain was baked with).
-    vec3 n=normalize(landNormal);
     float baked=clamp((dot(n,vec3(-.63,-.58,.52))+.1)/1.06,0.,1.), lit=clamp((dot(n,sun)+.1)/1.06,0.,1.);
     c+=sand*vec3(.251,.353,.333)*(lit-baked);
     float grain=fract(sin(dot(floor(p*1.6),vec2(27.17,73.51)))*1763.13)-.5;
     float ripples=sin(1.79*p.y+.66*p.x+1.9*sin(.109*p.x+.056*p.y)+.85*sin(.055*p.x-.043*p.y));
     c+=(.015*grain+.011*ripples)*sand*smoothstep(.60,2.6,sceneScale);
     float water=smoothstep(.02,.12,c.b-c.r);
-    float wave=noise(p*.22+vec2(t*.5,t*.22))+noise(p*.55-vec2(t*.35,-t*.45))-1.;
-    float sea=water*smoothstep(.5,1.6,sceneScale);
-    c+=sea*(.045*wave+.3*pow(max(wave-.3,0.),2.)*(1.+dusk));
+    float gleam=0.;
+    if(water>0.){
+      c+=water*vec3(-.09,.055,.054);
+      float wave=noise(p*vec2(.08,.25)+vec2(t*.55,t*.22))+noise(p*vec2(.21,.53)-vec2(t*.35,-t*.45))-1.;
+      c+=water*.045*wave;
+      float track=1.-smoothstep(0.,.13,abs(uv.x-.52+.15*(uv.y-.28)));
+      gleam=water*pow(max(wave-.18,0.),2.)*(.12+track*(.5+.9*night+.8*dusk));
+    }
     float cloud=noise(uv*vec2(7.,6.)+vec2(t*.018,t*.008))*.65+noise(uv*16.+vec2(t*.03,-t*.01))*.35;
-    c*=1.-.14*smoothstep(.56,.8,cloud);
+    c*=1.-.09*smoothstep(.56,.8,cloud);
     vec3 col=atmosphere(c);
-    col+=sea*night*.6*pow(max(wave-.2,0.),2.)*vec3(.75,.85,1.);
+    col+=gleam*mix(vec3(.75,.95,1.),vec3(1.,.72,.35),dusk);
+    col+=glow*glow*(night+.22*dusk)*vec3(.55,.22,.02);
     gl_FragColor=vec4(col,1.0);
   }`;
 
@@ -123,11 +145,11 @@ export function sunDirection(dusk,night){
 export function makeRenderer(canvas, heights, textureImage, locations, elevation, scenery = []) {
   const options={alpha:false,antialias:true,stencil:true,powerPreference:'low-power'};
   const gl=canvas.getContext('webgl2',options)||canvas.getContext('webgl',options);
-  if(!gl) return null;
+  if(!gl || Math.max(textureImage.naturalWidth,textureImage.naturalHeight)>gl.getParameter(gl.MAX_TEXTURE_SIZE))return null;
   const program=makeProgram(gl);
   const names=['point','normal','color','motion','floorShadow','duskShadow'];
   const attribute=Object.fromEntries(names.map(name=>[name,gl.getAttribLocation(program,name)]));
-  const u=Object.fromEntries(['center','viewport','orbit','camera','base','sun','mode','active','movement','breathe','modelScale','ground','sceneScale','dune','time','dusk','night','spin','ambient','flap'].map(name=>[name,gl.getUniformLocation(program,name)]));
+  const u=Object.fromEntries(['center','viewport','orbit','camera','base','sun','mode','active','movement','breathe','modelScale','ground','sceneScale','dune','time','dusk','night','spin','ambient','flap','lamps'].map(name=>[name,gl.getUniformLocation(program,name)]));
   gl.useProgram(program);
   const buffers=[];
   const buffer=(target,data)=>{
@@ -187,6 +209,7 @@ export function makeRenderer(canvas, heights, textureImage, locations, elevation
     return {...loc,base,bounds,positions,motion,count:positions.length/3,buffer:buffer(gl.ARRAY_BUFFER,data),active:0,movement:0,breathe:0,visible:true};
   };
   const objects=locations.map(loc=>mesh(loc,buildLandmark(loc.id)));
+  const lamps=objects.filter(o=>['delma-museum','liwa-dates','al-meel-fort','jamr','qasr-al-sarab'].includes(o.id));
   const props=scenery.length?mesh({id:'scenery',x:0,y:0,size:1},buildLandmark('scenery',scenery)):null;
   const falcon=mesh({id:'falcon',x:0,y:0,size:1},buildLandmark('falcon'));
   // Falcons circle above a few landmarks: [landmark, radius, height above ground, turn rate].
@@ -213,12 +236,13 @@ export function makeRenderer(canvas, heights, textureImage, locations, elevation
       gl.viewport(0,0,canvas.width,canvas.height);
       gl.clearColor(...mixed(mixed([.45,.68,.65],[.85,.63,.5],dusk),[.06,.09,.15],night),1);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
-      gl.uniform2f(u.center,s.x,s.y);gl.uniform2f(u.viewport,width,height);
+      gl.uniform3f(u.center,s.x,s.y,s.z);gl.uniform2f(u.viewport,width,height);
       gl.uniform2f(u.orbit,Math.cos(s.bearing),Math.sin(s.bearing));
       gl.uniform4f(u.camera,scale,Math.sin(s.pitch),Math.cos(s.pitch),distance);
       gl.uniform1f(u.sceneScale,scale);gl.uniform1f(u.mode,0);
       gl.uniform1f(u.time,reduced?0:time);gl.uniform1f(u.dusk,dusk);gl.uniform1f(u.night,night);
       gl.uniform3fv(u.sun,sunDirection(dusk,night));
+      if(dusk+night>0)gl.uniform3fv(u.lamps,lamps.flatMap(o=>[o.x,o.y+24*o.size,o.visible?1/(86*o.size):0]));
       for(const name of ['color','motion','floorShadow','duskShadow'])gl.disableVertexAttribArray(attribute[name]);
       gl.enableVertexAttribArray(attribute.point);gl.enableVertexAttribArray(attribute.normal);
       for(const part of land){
