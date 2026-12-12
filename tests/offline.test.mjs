@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {readFile, readdir} from 'node:fs/promises';
+import {runInNewContext} from 'node:vm';
+
+test('the offline atlas covers the deployed files and caches deep links under one scoped URL', async () => {
+  const scope = 'https://example.org/Dhafra-3D/';
+  const root = new URL('../', import.meta.url);
+  const handlers = {}, urls = [];
+  const self = {registration: {scope}, addEventListener: (type, handler) => handlers[type] = handler};
+  const caches = {
+    open: async () => ({addAll: requests => urls.push(...requests.map(r => r.url))}),
+    match: async key => key,
+  };
+  runInNewContext(await readFile(new URL('sw.js', root), 'utf8'), {URL, Request, self, caches});
+  await handlers.install({waitUntil: promise => promise});
+
+  const files = (await readdir(root)).filter(f => f !== 'sw.js' && /\.(js|css|webmanifest)$/.test(f));
+  const assets = await readdir(new URL('assets/', root), {recursive: true});
+  for (const file of assets) {
+    if (/\.(webp|svg|woff2|png|bin)$/.test(file)) files.push('assets/' + file.replaceAll('\\', '/'));
+  }
+  const expected = ['./', 'CREDITS.md', 'MAP-CREDITS.md', ...files].map(file => new URL(file, scope).href);
+  assert.deepEqual(urls.sort(), expected.sort());
+
+  function fetch(url) {
+    let response;
+    handlers.fetch({request: {method: 'GET', url}, respondWith: promise => response = promise});
+    return response;
+  }
+  assert.equal(await fetch(scope + 'index.html?lang=ar#liwa-oasis'), scope);
+  assert.equal(await fetch(scope + '#moreeb-dune'), scope);
+  assert.equal(fetch('https://example.org/app.js'), undefined);
+});

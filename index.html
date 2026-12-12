@@ -14,84 +14,93 @@
   <link rel="modulepreload" href="./scenery.js"><link rel="modulepreload" href="./places.js"><link rel="modulepreload" href="./icons.js">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
 </head>
-<body class="intro">
-  <div id="loader" class="loader" role="dialog" aria-labelledby="welcome-title">
-    <div class="welcome">
-      <img src="./assets/atlas.svg" width="52" height="52" alt="">
-      <p class="eyebrow">Abu Dhabi · United Arab Emirates</p>
-      <p class="arabic" lang="ar" dir="rtl">الظفرة</p>
-      <h2 id="welcome-title">Discover Al Dhafra</h2>
-      <p class="tagline">Fly over golden dunes, island wildlife reserves and historic forts in the largest region of Abu Dhabi.</p>
-      <p class="loading" role="status">Shaping the dunes…<i></i></p>
-      <div class="welcome-actions">
-        <button id="start-tour" class="primary"><i data-icon="play"></i>Start the guided tour</button>
-        <button id="skip-tour" class="secondary">Explore on my own</button>
-      </div>
-      <p class="welcome-hint">Watch the sun set over the dunes, fly from stop to stop and save the places you want to visit.</p>
-    </div>
-  </div>
-  <header class="masthead">
-    <a class="brand" href="./" aria-label="Al Dhafra 3D home">
-      <img src="./assets/atlas.svg" width="38" height="38" alt=""><span>Al Dhafra</span><b>3D</b>
-    </a>
-    <div class="region-name">Abu Dhabi, UAE</div>
-    <nav class="main-nav" aria-label="Atlas views">
-      <button id="explore-tab" aria-label="Explore map" aria-pressed="true"><i data-icon="map"></i><span>Explore map</span></button>
-      <button id="saved-tab" aria-pressed="false"><i data-icon="bookmark"></i><span>Saved<span class="wide-word"> places</span></span><small id="saved-count" hidden></small></button>
+<body>
+  <header>
+    <a href="./" class="brand" aria-label="Al Dhafra 3D home"><img src="./assets/atlas.svg" width="38" height="38" alt=""><span data-text="Al Dhafra"></span><b dir="ltr">3D</b></a>
+    <nav aria-label="Atlas views">
+      <button data-view="explore"><i data-icon="explore"></i><span data-text="Explore"></span></button>
+      <button data-view="trip"><i data-icon="route"></i><span data-text="My trip"></span><small id="trip-count" hidden></small></button>
+      <button data-view="saved"><i data-icon="bookmark"></i><span data-text="Saved"></span><small id="saved-count" hidden></small></button>
+      <button data-view="passport"><i data-icon="passport"></i><span data-text="Passport"></span></button>
     </nav>
-    <button class="flyover" id="flyover"><i data-icon="play"></i><span>Play flyover</span></button>
+    <div class="actions">
+      <button id="language"><i data-icon="globe"></i><span lang="ar">العربية</span></button>
+      <button id="flyover"><i data-icon="play"></i><span data-text="Guided tour"></span></button>
+    </div>
   </header>
-  <main class="atlas">
-    <section class="map-pane" id="map-pane" aria-label="Interactive 3D landscape of Al Dhafra">
-      <div id="cinema" class="cinema" aria-live="polite"><p id="caption"></p></div>
-      <div id="terrain" role="region" aria-label="3D landscape. Drag to pan, scroll or pinch to zoom, or use the rotate controls to look around a landmark." tabindex="0"></div>
-      <div id="geo-labels" aria-hidden="true"></div><div id="pin-layer" aria-label="Map places"></div>
-      <div id="view-control" class="view-control">
-        <button id="view-toggle" class="view-toggle" aria-expanded="false" aria-controls="view-options"><i data-icon="cube"></i><span>3D landscape</span><i data-icon="chevronDown"></i></button>
-        <button id="reset" class="overview-button" title="Fit region" aria-label="Fit region"><i data-icon="fit"></i><span>Whole region</span></button>
-        <div class="time-of-day" role="group" aria-label="Time of day">
-          <button data-time="day" aria-pressed="true" title="Daylight"><i data-icon="sun"></i><span>Day</span></button>
-          <button data-time="golden" aria-pressed="false" title="Golden hour"><i data-icon="sunset"></i><span>Sunset</span></button>
-          <button data-time="night" aria-pressed="false" title="Desert night"><i data-icon="moon"></i><span>Night</span></button>
+  <main>
+    <aside id="guide" aria-label="Explore the place guide">
+      <div id="finder" role="search">
+        <label><i data-icon="search"></i><input type="search" id="search" autocomplete="off" aria-label="Find a place" placeholder="Search places or areas"></label>
+        <button id="filter" aria-expanded="false" aria-controls="filters"><i data-icon="filter"></i><span data-text="Filters"></span></button>
+        <div id="filters" role="group" aria-label="Filter by category" hidden></div>
+      </div>
+      <div id="guide-scroll">
+        <div id="featured"></div>
+        <div id="guide-heading">
+          <h1 id="title"></h1><span id="result-count" aria-live="polite"></span>
+          <label id="sorter"><i data-icon="sort"></i><select id="sort" aria-label="Sort places">
+            <option value="default" data-text="Featured"></option>
+            <option value="az" data-text="Name"></option>
+            <option value="near" data-text="From Abu Dhabi"></option>
+          </select><i data-icon="chevronDown"></i></label>
         </div>
-        <div id="view-options" class="view-options" hidden>
-          <button id="tilt" aria-pressed="true"><i data-icon="cube"></i>3D landscape<i class="tick" data-icon="check"></i></button>
-          <button id="flat" aria-pressed="false"><i data-icon="map"></i>Overhead view<i class="tick" data-icon="check"></i></button>
-        </div>
+        <div id="results"></div>
       </div>
-      <button class="compass" id="compass" aria-label="Reset map to regional overview" title="Reset map view">
-        <span>N</span><svg id="compass-needle" viewBox="0 0 36 36" aria-hidden="true"><path d="m18 3 6 18-6-4-6 4z" fill="#c5683f"/><path d="m18 33-6-12 6-4 6 4z" fill="#30483c"/></svg>
-      </button>
-      <div id="preview" class="preview" hidden></div>
-      <div id="toast" class="toast" role="status" aria-live="polite"></div>
-      <div class="map-tools" role="group" aria-label="Map navigation">
-        <div class="zoom-group"><button id="zoom-in" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button><button id="zoom-out" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button></div>
-        <div class="rotate-group"><button id="rotate-left" title="Rotate left" aria-label="Rotate left"><i data-icon="rotateLeft"></i></button><button id="rotate-right" title="Rotate right" aria-label="Rotate right"><i data-icon="rotateRight"></i></button></div>
-        <button id="sound" title="Desert wind sound" aria-label="Desert wind sound" aria-pressed="false"><i data-icon="sound"></i></button>
-      </div>
-      <div class="map-footer">
-        <div class="scale-block"><span id="scale-number">20 km</span><span class="scale-line" id="scale-line"></span></div>
-        <span class="map-hint"><i data-icon="hand"></i>Drag to explore<span>·</span>Hover over a place</span>
-        <button class="credits" id="credits-button"><i data-icon="info"></i>Credits</button>
-      </div>
-      <button id="guide-toggle" class="guide-toggle" aria-label="Hide place guide" aria-expanded="true"><i data-icon="fit"></i><span>Full map</span></button>
-      <button id="mobile-guide" class="guide-toggle mobile-guide-button" aria-label="Full map" aria-expanded="true"><i data-icon="fit"></i><span>Full map</span></button>
-      <dialog id="details" aria-labelledby="detail-title"><div id="detail-content"></div></dialog>
-    </section>
-    <aside class="guide" id="guide" aria-labelledby="guide-heading">
-      <div class="guide-heading">
-        <div><h1 id="guide-heading">Explore Al Dhafra</h1><span id="result-count" aria-live="polite"></span></div>
-        <div class="browse-controls"><button id="previous-cards" aria-label="Previous places"><i data-icon="chevronLeft"></i></button><button id="next-cards" aria-label="Next places"><i data-icon="chevronRight"></i></button></div>
-      </div>
-      <div class="find-places" role="search" aria-label="Explore the place guide">
-        <label class="search"><i data-icon="search"></i><input id="search" type="search" autocomplete="off" placeholder="Find a place" aria-label="Find a place"></label>
-        <div id="filters" class="filters" role="group" aria-label="Filter by category"></div>
-      </div>
-      <div id="results" tabindex="0" aria-label="Places to explore"></div>
+      <section id="details" hidden aria-labelledby="detail-title"></section>
     </aside>
+    <section id="map-pane" aria-label="Interactive 3D landscape of Al Dhafra">
+      <div id="terrain" role="region" tabindex="0" aria-label="3D landscape. Drag to pan, scroll or pinch to zoom, or use the rotate controls to look around a landmark."></div>
+      <svg id="path" width="100%" height="100%" aria-hidden="true"><polyline id="trace"/><polyline id="trail"/></svg>
+      <div id="geo-labels" aria-hidden="true"></div>
+      <div id="pin-layer" aria-label="Map places"></div>
+      <div id="view-control" class="group">
+        <button id="tilt" aria-label="3D landscape" aria-pressed="true"><i data-icon="cube"></i>3D</button>
+        <button id="flat" aria-label="Overhead view" aria-pressed="false"><i data-icon="map"></i>2D</button>
+      </div>
+      <div class="time group" role="group" aria-label="Time of day">
+        <button data-time="day" aria-label="Daylight" aria-pressed="true"><i data-icon="sun"></i><span data-text="Day"></span></button>
+        <button data-time="golden" aria-label="Golden hour" aria-pressed="false"><i data-icon="sunset"></i><span data-text="Sunset"></span></button>
+        <button data-time="night" aria-label="Desert night" aria-pressed="false"><i data-icon="moon"></i><span data-text="Night"></span></button>
+      </div>
+      <button id="compass" aria-label="Reset map to regional overview">
+        <span data-text="N"></span><svg id="compass-needle" viewBox="0 0 36 36" aria-hidden="true"><path d="m18 3 6 18-6-4-6 4z" fill="#cc5a37"/><path d="m18 33-6-12 6-4 6 4z" fill="#234237"/></svg>
+      </button>
+      <div class="map-tools" role="group" aria-label="Map navigation">
+        <div><button id="zoom-in" aria-label="Zoom in"><i data-icon="plus"></i></button><button id="zoom-out" aria-label="Zoom out"><i data-icon="minus"></i></button></div>
+        <div><button id="rotate-left" aria-label="Rotate left"><i data-icon="rotateLeft"></i></button><button id="rotate-right" aria-label="Rotate right"><i data-icon="rotateRight"></i></button></div>
+        <button id="reset" aria-label="Fit region"><i data-icon="fit"></i></button>
+        <button id="sound" aria-label="Desert wind sound" aria-pressed="false"><i data-icon="mute"></i></button>
+      </div>
+      <div id="map-footer">
+        <button id="guide-toggle" aria-expanded="true" aria-controls="guide"></button>
+        <div class="scale"><span id="scale-number"></span><div id="scale-line"></div></div>
+        <button id="credits-button"><i data-icon="info"></i><span data-text="Credits"></span></button>
+      </div>
+      <div id="preview" hidden></div>
+      <div id="cinema" hidden>
+        <button id="skip" class="round" aria-label="Skip intro"><i data-icon="close"></i></button>
+        <p id="caption" aria-live="polite"></p>
+      </div>
+    </section>
   </main>
-  <dialog id="credits-dialog" class="credits-dialog" aria-labelledby="credit-title"><div class="credits-body"><button class="round-icon close-credit" aria-label="Close credits"><i data-icon="close"></i></button><h2 id="credit-title">About this landscape</h2><div id="credit-copy"></div></div></dialog>
-  <noscript>This interactive atlas requires JavaScript. Enable it to explore the region.</noscript>
+  <dialog id="credits-dialog" aria-labelledby="credit-title">
+    <form method="dialog"><button class="round" aria-label="Close credits"><i data-icon="close"></i></button></form>
+    <h2 id="credit-title" data-text="About this landscape"></h2>
+    <p data-text="The dunes, palms and buildings are illustrated in 3D. Landmarks are enlarged to make them visible at the scale of the region. Place details include photographs and directions to the actual locations."></p>
+    <a href="./MAP-CREDITS.md" target="_blank" rel="noopener" data-text="Geographic sources and licenses"></a>
+    <a href="./CREDITS.md" target="_blank" rel="noopener" data-text="Photographers, original images and licenses"></a>
+    <p id="offline" role="status"></p>
+  </dialog>
+  <dialog id="share-dialog" aria-labelledby="copy-label">
+    <form method="dialog"><button class="round" aria-label="Close"><i data-icon="close"></i></button></form>
+    <h2 id="copy-label" data-text="Copy link"></h2>
+    <textarea rows="5" readonly dir="auto" aria-labelledby="copy-label"></textarea>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <noscript>Enable JavaScript to explore the atlas.</noscript>
 </body>
 </html>

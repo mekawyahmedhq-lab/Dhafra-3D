@@ -1,23 +1,29 @@
 # Al Dhafra 3D
 
-[Explore the public 3D atlas](https://mekawyahmedhq-lab.github.io/Dhafra-3D/)
+An interactive, bilingual travel atlas for the Tatweer hackathon. Explore nine illustrated destinations in western Abu Dhabi, build a trip and earn digital passport stamps. All map data, photography, fonts and illustrations are bundled. No API key, sign-in or build step is required.
 
-A browser-based miniature of western Abu Dhabi with sculpted sand dunes and nine animated destinations. The forts, date shop, restaurant, resort, boardwalk, palms and wildlife are original illustrations. Their proportions are enlarged for the regional view. Each listing links to photographs, a tourism or operator source, and directions to the real place.
+## Try the demo
 
-## Explore
+1. Choose **Guided tour** to fly from the coast to Liwa at sunset. Pause at Liwa Oasis, read its story and answer the question to earn a passport stamp.
+2. Select **العربية** to switch the map and guide to Arabic. Search works in either language, regardless of the interface language.
+3. Open **Oasis to dunes** under Explore. Add its three stops to **My trip**, change their order and play the new route. The numbered map and distance update with the itinerary.
+4. Use the route arrows to explore **Coast & islands** or **A taste of Liwa**. Try the Local businesses filter to find Liwa Dates.
+5. Share a place or a trip. A shared trip previews the itinerary before adding any new stops to the recipient’s plan.
 
-- Drag to pan. Scroll or pinch to zoom. Use the curved arrows to rotate around the scene.
-- Hover over a building, landmark or place label for a photo preview and a model animation. Tap or click to inspect the place and open directions.
-- Search by name or area, filter the five categories, swipe through the place guide or save a bookmark on this device.
-- Start the guided tour for a captioned coast-to-desert flight. The sun sets over the Empty Quarter, then the camera visits each place in turn and slowly circles it. Pause or resume the tour from any place card.
-- Switch between day, sunset and night. Sunset relights the dunes from a low western sun and swings every shadow. Night brings moonlight, lit windows and glowing towns. Falcons circle the landmarks, the sea shimmers, cloud shadows drift and palms sway.
-- Each place card shows the distance from Abu Dhabi city and can be shared. A link such as `#liwa-oasis` opens straight onto that place. The speaker button plays a synthesised desert wind.
-- Reduced motion is respected. An illustrated map remains available when WebGL cannot run.
+## Explore the map
 
-## Run locally
+Drag to pan, pinch or scroll to zoom, and use the rotate controls or Shift-drag to look around. When the map has keyboard focus, use the arrow keys, +, − and Home. Select a model or label to see the photo and destination guide. Escape goes back. Switch between an overhead map and the 3D landscape, change the lighting or turn on the synthesised desert wind. The atlas respects reduced motion and has a flat illustrated fallback when WebGL is unavailable.
 
-Serve this directory with a static HTTP server. For example, run `python -m http.server 8000` and open [the local atlas](http://localhost:8000). Assets resolve relative to the page. No API key or build step is required.
+Miniatures are enlarged and some are shifted for visibility. Map lines show the order of stops. Distances are approximate straight-line distances, excluding the journey to your first stop. Use each listing’s directions and operator links to plan actual travel. For islands, arrange the appropriate boat or ferry separately. Passport stamps reflect quiz answers and do not track physical visits.
 
-GitHub Pages publishes the root directory of the `main` branch. Verify the data and model geometry with `node --test tests/*.test.mjs` on Node.js 22 or newer.
+## Run and verify
 
-See [map sources](./MAP-CREDITS.md), [photography credits](./CREDITS.md) and the font licenses in `assets/fonts/`.
+From the repository root, run `python -m http.server 8000 --bind 127.0.0.1` and open [the atlas](http://127.0.0.1:8000/). Use [a place link](http://127.0.0.1:8000/#liwa-oasis) or [a shared route](http://127.0.0.1:8000/#trip=al-meel-fort,liwa-oasis,moreeb-dune) to test deep links. Run `node --test tests/*.test.mjs` with Node.js 22 or newer for data, geometry, language, quiz, route and cache checks.
+
+## Offline access
+
+On HTTPS or localhost, open **Credits** and wait for the offline status before disconnecting. Directions, external sources and sending links require connectivity. Saved places, trip order, language and stamps are stored in this browser, with session-only changes when local storage is unavailable.
+
+For each static release, update the file list as needed and bump the cache version in `sw.js`. Reopen after closing existing atlas tabs to activate the new bundle. GitHub Pages serves the root of `main`. Work on a separate branch does not change that site.
+
+See [map sources](./MAP-CREDITS.md), [photography credits](./CREDITS.md) and [font licenses](./assets/fonts/).
