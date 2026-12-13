@@ -16,7 +16,7 @@
   <script type="module" src="./app.js"></script>
 </head>
 <body class="intro">
-  <div id="loader" class="loader" role="dialog" aria-labelledby="welcome-title">
+  <div id="loader" class="loader" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
     <div class="welcome">
       <img src="./assets/atlas.svg" width="52" height="52" alt="">
       <p class="eyebrow">Abu Dhabi · United Arab Emirates</p>
@@ -31,7 +31,7 @@
       <p class="welcome-hint">Watch the sun set over the dunes, fly from stop to stop and save the places you want to visit.</p>
     </div>
   </div>
-  <header class="masthead">
+  <header class="masthead" inert>
     <a class="brand" href="./" aria-label="Al Dhafra 3D home">
       <img src="./assets/atlas.svg" width="38" height="38" alt=""><span>Al Dhafra</span><b>3D</b>
     </a>
@@ -42,7 +42,7 @@
     </nav>
     <button class="flyover" id="flyover"><i data-icon="play"></i><span>Play flyover</span></button>
   </header>
-  <main class="atlas">
+  <main class="atlas" inert>
     <section class="map-pane" id="map-pane" aria-label="Interactive 3D landscape of Al Dhafra">
       <div id="cinema" class="cinema" aria-live="polite"><p id="caption"></p></div>
       <div id="terrain" role="region" aria-label="3D landscape. Drag to pan, scroll or pinch to zoom, or use the rotate controls to look around a landmark." tabindex="0"></div>

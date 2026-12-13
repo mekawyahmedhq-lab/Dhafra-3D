@@ -46,6 +46,7 @@ function renderResults() {
   const query=folded($('search').value.trim());
   visible=places.filter(p=>(!savedView || saved.has(p.id)) && (category==='all' || p.category===category)
     && folded([p.name,p.area,categories[p.category].label,p.summary].join(' ')).includes(query));
+  if(visible.length<2) stopTour();
   $('result-count').textContent=visible.length+' '+(visible.length===1?'place':'places');
   $('filters').querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.category===category)));
   $('results').innerHTML=visible.map(p=>{
@@ -89,13 +90,12 @@ function layoutMap() {
   const pane=$('map-pane'), w=pane.clientWidth, h=pane.clientHeight;
   const small=mobile.matches;
   const reserved=[
-    {x:0,y:0,w:$('view-control').offsetWidth+20,h:55},
     {x:w-62,y:0,w:62,h:Math.min(h,small?262:285)},
     {x:0,y:h-31,w,h:31}
   ];
-  // Keep labels out from under the floating guide and details panels.
+  // Keep labels out from under the floating controls and panels.
   const paneBox=pane.getBoundingClientRect();
-  for(const el of [$('guide'),$('details')]){
+  for(const el of [$('view-control'),$('guide'),$('details')]){
     const r=el.getBoundingClientRect();
     if(!r.width) continue;
     const css=getComputedStyle(el);
@@ -221,7 +221,7 @@ function toast(text){
 const stops=id=>visible.some(v=>v.id===id)?visible:places;
 function nextStop(p){
   const list=stops(p.id), i=list.findIndex(v=>v.id===p.id);
-  if(list.length<2) return '';
+  if(list.length<2){stopTour();return '';}
   const next=list[(i+1)%list.length];
   return '<div class="tour-row"><button class="next-stop" data-place="'+next.id+'"><span>Stop '+(i+1)+' of '+list.length+'</span><b>Next: '+escape(next.name)+'</b>'+icon('chevronRight')+'</button>'
     +'<button class="tour-toggle" aria-pressed="'+touring+'" aria-label="Auto tour" title="Auto tour: fly to each stop">'+icon(touring?'pause':'play')+'</button></div>';
@@ -294,7 +294,7 @@ function setGuide(open){
   $('mobile-guide').setAttribute('aria-label',open?'Full map':'Show places');
   $('mobile-guide').querySelector('span').textContent=open?'Full map':'Show places';
   $('mobile-guide').querySelector('i').innerHTML=icon(open?'fit':'list');
-  if(map) map.resize();
+  scheduleLayout();
 }
 function switchView(isSaved) {
   closeDetails();
@@ -341,6 +341,8 @@ document.addEventListener('click',e=>{
   }
 });
 $('guide-toggle').onclick=$('mobile-guide').onclick=()=>setGuide(document.body.classList.contains('guide-closed'));
+$('view-control').addEventListener('transitionend',e=>{if(e.target===e.currentTarget)scheduleLayout();});
+$('guide').addEventListener('animationend',e=>{if(e.target===e.currentTarget)scheduleLayout();});
 $('zoom-in').onclick=()=>map.zoomBy(1.4);$('zoom-out').onclick=()=>map.zoomBy(1/1.4);
 $('rotate-left').onclick=()=>map.rotateBy(-25);$('rotate-right').onclick=()=>map.rotateBy(25);
 $('compass').onclick=$('reset').onclick=()=>{closeDetails();selectedId=null;renderPins();map.reset();syncTilt();};
@@ -367,15 +369,19 @@ function playFlyover(guided=false){
 $('flyover').onclick=()=>playFlyover();
 function closeWelcome(){
   const el=$('loader');if(!el)return;
+  el.inert=true;
+  document.querySelector('header').inert=document.querySelector('main').inert=false;
   el.classList.add('done');document.body.classList.remove('intro');map?.setSpin(0);scheduleLayout();
   setTimeout(()=>el.remove(),700);
 }
 $('start-tour').onclick=()=>{closeWelcome();playFlyover(true);};
 $('skip-tour').onclick=closeWelcome;
-document.addEventListener('pointerdown',e=>{
+// Capture keyboard clicks before a button can start a new tour.
+for(const event of ['pointerdown','click']) document.addEventListener(event,e=>{
+  if(event==='click' && e.detail) return;
   if(!e.target.closest('#flyover'))endCinematic();
   if(!e.target.closest('.tour-toggle,#details .detail-actions'))stopTour();
-});
+},true);
 function setTimeOfDay(time){
   timeOfDay=time;
   document.querySelectorAll('[data-time]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.time===time)));
@@ -441,6 +447,10 @@ map.setVisiblePlaces?.(visible.map(p=>p.id));
 scheduleLayout();
 document.fonts.ready.then(scheduleLayout);
 // Shared links open straight onto a place: index.html#liwa-oasis
-function linkedPlace(){const id=decodeURIComponent(location.hash.slice(1));return byId.has(id)?id:null;}
-addEventListener('hashchange',()=>{const id=linkedPlace();if(id&&id!==selectedId){closeWelcome();openPlace(id);}});
-mobile.addEventListener('change',()=>{setGuide(true);scheduleLayout();});
+function linkedPlace(){
+  let id;
+  try{id=decodeURIComponent(location.hash.slice(1));}catch{return null;}
+  return byId.has(id)?id:null;
+}
+addEventListener('hashchange',()=>{const id=linkedPlace();if(id&&id!==selectedId){endCinematic();closeWelcome();openPlace(id);}});
+mobile.addEventListener('change',()=>setGuide(true));

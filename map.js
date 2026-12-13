@@ -32,7 +32,7 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
   let width = 1, height = 1, scale = 1, base = 1, distance = 1, frame = 0;
   let renderer, grid, animation, destroyed = false, visited = false, tilted = true;
   let highlight=null, hovered=null, lastHit=null, press=null;
-  let dusk=0, duskTarget=0, night=0, nightTarget=0, spin=0, lastFrame=0, lastView='';
+  let dusk=0, duskTarget=0, night=0, nightTarget=0, spin=0, lastFrame, lastView='';
   let visibleIds=new Set(places.map(p=>p.id));
   const pointers = new Map();
   const abort = new AbortController();
@@ -155,7 +155,7 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
   function draw(now) {
     frame = 0;
     if (destroyed) return;
-    const dt=Math.min(120,now-(draw.t||now));
+    const dt=Math.min(120,now-(lastFrame??now));
     if (animation) {
       const t = clamp((now - animation.start) / animation.ms, 0, 1);
       const points = animation.path, leg = (points.length - 1) * t, index = Math.min(Math.floor(leg), points.length - 2);
@@ -164,7 +164,7 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
       // Long hops rise and dive back in, like a drone, instead of sliding flat across the map.
       if (animation.dip) state.zoom *= 1 - animation.dip * Math.sin(Math.PI * fraction);
       if (t === 1) animation = null;
-    } else if (spin && !pointers.size) {
+    } else if (spin && !pointers.size && lastFrame!==undefined) {
       // Slow orbit: cap at ~60fps, it gains nothing from a 144Hz display.
       if (dt < 15) { requestDraw(); return; }
       state.bearing += spin * dt;
@@ -173,7 +173,7 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
     const view=[state.x,state.y,state.zoom,state.pitch,state.bearing,width,height].join();
     // Ambient-only frames (waves, clouds, sway) run at ~30fps to save battery.
     if(!animation&&renderer&&view===lastView&&hovered===null&&dusk===duskTarget&&night===nightTarget&&now-lastFrame<32){requestDraw();return;}
-    lastFrame=now;draw.t=now;
+    lastFrame=now;
     dusk=settle(dusk,duskTarget,dt);night=settle(night,nightTarget,dt);
     let movingModel=false;
     if(renderer)movingModel=renderer.draw(state,width,height,scale,distance,now,highlight,motion.matches,dusk,night);
@@ -291,7 +291,12 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
     }
     else if (e.key === 'Home') reset(); else zoomBy(e.key === '-' ? .8 : 1.25);
   });
-  listen(motion, 'change', () => { if (motion.matches && animation) { Object.assign(state, animation.path.at(-1)); animation = null; requestDraw(); } });
+  listen(motion, 'change', () => {
+    if (!motion.matches) return;
+    spin = 0;
+    if (animation) { Object.assign(state, animation.path.at(-1)); animation = null; }
+    requestDraw();
+  });
   listen(canvas, 'webglcontextlost', e => {
     e.preventDefault();renderer=null;container.dataset.renderMode='image';canvas.hidden=true;image.hidden=false;hover(null);requestDraw();
   });
@@ -301,6 +306,10 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
     image.src=asset('desert-world.webp');
     const heights=fetch(asset('dunes.bin'),{signal:abort.signal}).then(async r=>r.ok?new Uint8Array(await r.arrayBuffer()):null).catch(()=>null);
     try{await image.decode();}catch{image.src=asset('terrain-preview.webp');}
+    if(destroyed)return;
+    // The illustrated map is usable even if the height request never finishes.
+    container.dataset.renderMode='image';
+    onReady(!visited);requestDraw();
     const bytes=await heights;
     if(destroyed)return;
     if(bytes?.length===COLS*ROWS){
@@ -309,10 +318,11 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
       try{props=sceneryItems(image,W,H,elevation,(lon,lat)=>mercator(lon,lat),locations);}catch{}
       try{renderer=makeRenderer(canvas,grid,image,locations,elevation,props);}catch{renderer=null;}
     }
-    container.dataset.renderMode=renderer?'models':'image';
-    canvas.hidden=!renderer;image.hidden=Boolean(renderer);
+    if(!renderer)return;
+    container.dataset.renderMode='models';
+    canvas.hidden=false;image.hidden=true;
+    lastView='';
     setVisiblePlaces(visibleIds);
-    onReady(!visited);requestDraw();
   }
   load().catch(() => { if (!destroyed) requestDraw(); });
   return { project,projectLandmark,zoomBy,reset,focus,flyover,resize,setHighlight,setVisiblePlaces,rotateBy,
