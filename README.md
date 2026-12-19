@@ -1,27 +1,75 @@
-<p align="center">
-  <img src="assets/icon-192.png" width="72" height="72" alt="Al Dhafra 3D app icon">
-</p>
-<p align="center">
-  <img src="docs/cover.svg" width="100%" alt="Al Dhafra 3D • Dunes to dates • Tatweer Hackathon, Track 2, Community">
-</p>
-<p align="center">
-  <a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/watch.html"><img src="docs/film.svg" width="176" alt="Watch the 44-second film"></a>
-  <a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=4#demo"><img src="docs/tour.svg" width="176" alt="Play the 24-second interactive demo"></a>
-  <a href="JUDGES.md"><img src="docs/guide.svg" width="176" alt="Read the judges’ guide"></a>
-</p>
-<p align="center">
-  <a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/"><img src="https://img.shields.io/badge/Live_demo-GitHub_Pages-173b35?style=for-the-badge&logo=github&logoColor=white" alt="Live demo on GitHub Pages"></a>
-  <a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/watch.html"><img src="https://img.shields.io/badge/Film-44_seconds-c45a32?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch the 44-second film"></a>
-  <a href="https://github.com/mekawyahmedhq-lab/Dhafra-3D/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/mekawyahmedhq-lab/Dhafra-3D/tests.yml?branch=main&label=tests&style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Tests"></a>
-  <br>
-  <img src="https://img.shields.io/badge/Tatweer_Hackathon-Track_2_Community-e8a33d?style=for-the-badge" alt="Tatweer Hackathon, Track 2, Community">
-  <img src="https://img.shields.io/badge/Languages-English_%7C_Arabic-2f6f62?style=for-the-badge" alt="English and Arabic">
-  <img src="https://img.shields.io/badge/Build_step-none-555555?style=for-the-badge" alt="No build step">
-</p>
+<div align="center">
+
+<img src="assets/icon-192.png" width="96" height="96" alt="Al Dhafra 3D app icon">
+
+# Al Dhafra 3D
+
+**A bilingual 3D atlas of western Abu Dhabi, with a festival trail from the dunes to a local date shop.**
+
+*Tatweer Hackathon Edition 2 · Track 2: Community · final submission*
+
+<a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/"><img src="https://img.shields.io/badge/Live_demo-GitHub_Pages-173b35?style=for-the-badge&logo=github&logoColor=white" alt="Live demo on GitHub Pages"></a>
+<a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/watch.html"><img src="https://img.shields.io/badge/Film-44_seconds-c45a32?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch the 44-second film"></a>
+<a href="https://github.com/mekawyahmedhq-lab/Dhafra-3D/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/mekawyahmedhq-lab/Dhafra-3D/tests.yml?branch=main&label=tests&style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Tests"></a>
+<br>
+<img src="https://img.shields.io/badge/Tatweer_Hackathon-Track_2_Community-e8a33d?style=for-the-badge" alt="Tatweer Hackathon, Track 2, Community">
+<img src="https://img.shields.io/badge/Languages-English_%7C_Arabic-2f6f62?style=for-the-badge" alt="English and Arabic">
+<img src="https://img.shields.io/badge/Works-offline-5a6f8c?style=for-the-badge" alt="Works offline">
+<img src="https://img.shields.io/badge/Build_step-none-555555?style=for-the-badge" alt="No build step">
+
+<br><br>
+
+<a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/watch.html"><img src="docs/film.svg" width="176" alt="Watch the 44-second film"></a>
+<a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=4#demo"><img src="docs/tour.svg" width="176" alt="Play the 24-second interactive demo"></a>
+<a href="JUDGES.md"><img src="docs/guide.svg" width="176" alt="Read the judges’ guide"></a>
+
+<br><br>
+
+<a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/"><img src="docs/screenshots/atlas.jpg" width="100%" alt="The Al Dhafra 3D atlas with nine landmarks on a 3D map of the region"></a>
+
+</div>
+
+---
+
+## 🏜️ The problem
 
 **What happens after the last race at Moreeb Dune?** A visitor heads home from the festival. They might never hear about the local shop selling dates from Liwa.
 
 Al Dhafra 3D is a bilingual atlas of nine destinations. Its **Dunes to dates** trail connects the hill climb to Liwa Oasis and a local producer in Madinat Zayed. Visitors can save the shop, reopen its online store from home and send a friend the route. No account is required.
+
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/festival-trail.jpg" alt="The Dunes to dates trail with three numbered stops"><br><sub><b>Dunes to dates</b> · three stops, 73 km</sub></td>
+    <td width="50%"><img src="docs/screenshots/save-shop.jpg" alt="The Liwa Dates card with the shop saved"><br><sub><b>Save shop</b> · find the producer again after the festival</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/arabic.jpg" alt="The atlas in Arabic, laid out right to left"><br><sub><b>العربية</b> · the whole atlas switches to right-to-left</sub></td>
+    <td><img src="docs/screenshots/passport.jpg" alt="The passport with two stamps earned"><br><sub><b>Passport</b> · a quiz stamp at each of the nine places</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/sir-bani-yas-sunset.jpg" alt="Sir Bani Yas Island and Delma Museum at golden hour"><br><sub><b>Golden hour</b> · Sir Bani Yas Island and Delma Museum</sub></td>
+    <td><img src="docs/screenshots/night.jpg" alt="The whole region at night"><br><sub><b>Desert night</b> · day, sunset and night lighting</sub></td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/screenshots/phone.jpg" width="260" alt="The atlas on a phone-sized screen"><br><sub>On a phone</sub></p>
+
+## ✨ Features
+
+| | Feature | What it does |
+| :---: | --- | --- |
+| 🗺️ | **3D atlas** | Nine real destinations as 3D models on a sculpted map of the region. |
+| 🌴 | **Festival trail** | Dunes to dates links Moreeb Dune, Liwa Oasis and Liwa Dates in one shareable route. |
+| 🔖 | **Save shop** | Bookmarks a local business so a visitor can reopen its online store from home. |
+| 🧳 | **Trip planner** | Add, reorder and share stops. Distances update as the order changes. |
+| 🛂 | **Passport** | A short question at each place earns a digital stamp. |
+| 🌐 | **English and Arabic** | One tap switches the whole interface, including right-to-left layout and search. |
+| 🌅 | **Day, sunset and night** | Changes the light across the whole region. |
+| 📶 | **Works offline** | A service worker caches the atlas on HTTPS, so it keeps working with no signal. |
+| 🖥️ | **Runs anywhere** | Uses WebGL, with a software renderer for browsers without it. Respects reduced motion. |
+| 🔒 | **Private by design** | No account and no visitor database. Trips, bookmarks and stamps stay in the browser. |
 
 ## 🧭 Try the trail
 
@@ -39,7 +87,22 @@ The bilingual planner is now live. The [final release](https://github.com/mekawy
 
 On 19 December I fixed the last two review findings that still applied: the map now stops orbiting when reduced motion is switched on, and labels are laid out again when the place guide opens or closes. The release also adds a home-screen icon, a link preview image, icons on the film page and an automated test run on every push.
 
-## 💻 Run locally
+## ⚙️ How it works
+
+```mermaid
+flowchart LR
+  P["places.js<br>IDs, coordinates, links"] --> A["app.js<br>views and state"]
+  L["arabic.js<br>translations by ID"] --> A
+  R["trip.js<br>routes and shared links"] --> A
+  A --> M["map.js<br>camera, markers, route"]
+  M --> G["WebGL or software renderer"]
+  A --> C["Place cards and passport"]
+  C --> S["Bookmarks, trip and stamps<br>saved in the browser"]
+```
+
+Every place has a stable ID, so a shared link, a bookmark or a change of language all point to the same destination. There is no server: GitHub Pages serves the static files and the browser keeps personal state. The [judges’ guide](JUDGES.md) explains the architecture, testing and user feedback in detail.
+
+## 🚀 Quick start
 
 Serve the repository root with Python 3, then open [the atlas](http://127.0.0.1:8000/). There is no build step or API key.
 
@@ -53,6 +116,20 @@ Run the checks in another terminal with Node.js 22 or newer.
 node --test tests/*.test.mjs
 ```
 
+The 15 automated checks cover data, translations, challenges, geometry, route validation, distance, release versions and offline asset coverage. They also run on every push through the [test workflow](.github/workflows/tests.yml).
+
+## 🗂️ Project structure
+
+| Area | Files |
+| --- | --- |
+| Interface | [index.html](index.html), [watch.html](watch.html), [app.js](app.js), [style.css](style.css), [icons.js](icons.js), [app icons](assets/) |
+| Bilingual content | [places.js](places.js), [arabic.js](arabic.js), [passport.js](passport.js) |
+| Planning and rendering | [trip.js](trip.js), [map.js](map.js), [landmarks.js](landmarks.js), [scenery.js](scenery.js), [world-render.js](world-render.js) |
+| Offline and checks | [sw.js](sw.js), [tests](tests/), [test workflow](.github/workflows/tests.yml) |
+| Documentation | [JUDGES.md](JUDGES.md), [docs](docs/), [screenshots](docs/screenshots/) |
+
+GitHub Pages serves the root of `main`. When changing bundled scripts or styles, update the release number across the HTML, module imports, service worker and offline tests.
+
 <details>
 <summary><strong>🎮 Controls, offline use and privacy</strong></summary>
 
@@ -64,18 +141,17 @@ Models can be enlarged or shifted for visibility. Distances are approximate stra
 
 </details>
 
-<details>
-<summary><strong>🗂️ Project structure and deployment</strong></summary>
-
-| Area | Files |
-| --- | --- |
-| Interface | [index.html](index.html), [watch.html](watch.html), [app.js](app.js), [style.css](style.css), [icons.js](icons.js), [app icons](assets/) |
-| Bilingual content | [places.js](places.js), [arabic.js](arabic.js), [passport.js](passport.js) |
-| Planning and rendering | [trip.js](trip.js), [map.js](map.js), [landmarks.js](landmarks.js), [scenery.js](scenery.js), [world-render.js](world-render.js) |
-| Offline and checks | [sw.js](sw.js), [tests](tests/), [test workflow](.github/workflows/tests.yml) |
-
-GitHub Pages serves the root of `main`. When changing bundled scripts or styles, update the release number across the HTML, module imports, service worker and offline tests.
-
-</details>
+## 🙏 Credits
 
 📍 [Map sources](MAP-CREDITS.md) · 📷 [Photography and licences](CREDITS.md) · 🔤 [Fonts](assets/fonts/)
+
+Liwa Dates is an independent business listed for visitors. No partnership is claimed.
+
+**Development disclosure.** AI tools including Claude and ChatGPT/Codex assisted with implementation, testing and documentation. The app runs without an AI service.
+
+---
+
+<div align="center">
+<img src="assets/icon-192.png" width="40" height="40" alt=""><br>
+<sub>Built for Al Dhafra · Tatweer Hackathon 2026</sub>
+</div>
