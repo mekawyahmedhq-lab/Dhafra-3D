@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = 'al-dhafra-3d:' + scope + ':';
-const cacheName = prefix + 'v1'; // Bump for every release of bundled files.
+const cacheName = prefix + 'v2'; // Bump for every release of bundled files.
 const files = [
   './', 'manifest.webmanifest', 'style.css', 'app.js', 'icons.js', 'places.js', 'arabic.js',
   'trip.js', 'passport.js', 'map.js', 'world-render.js', 'landmarks.js', 'scenery.js',

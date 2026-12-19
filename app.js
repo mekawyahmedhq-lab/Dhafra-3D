@@ -2,7 +2,7 @@ import { places, fromAbuDhabi } from './places.js';
 import { createMap } from './map.js';
 import { icon, fillIcons } from './icons.js';
 import { arabicPlaces, arabicLabels } from './arabic.js';
-import { routes, validIds, parseTrip, matches, distance } from './trip.js';
+import { routes, harvest, validIds, parseTrip, matches, distance } from './trip.js';
 import { challenges } from './passport.js';
 
 const categories = {
@@ -16,6 +16,14 @@ const categories = {
 const $ = id => document.getElementById(id);
 
 const labels = {
+  'Festival trail':'مسار المهرجان', 'Visit Liwa Dates online':'موقع تمور ليوا',
+  'Keep this shop handy':'احتفظ ببيانات المتجر', 'Save shop':'احفظ المتجر', 'Shop saved':'تم حفظ المتجر',
+  'Find it again in Saved, even after the festival.':'ستجد المتجر ضمن المحفوظات حتى بعد انتهاء المهرجان.',
+  'See the festival trail':'استكشف مسار المهرجان',
+  'Explore this route':'استكشف المسار', 'Route demo':'عرض المسار',
+  'Moreeb Dune is the starting point. Where will you go after the race?':'البداية من تل مرعب. إلى أين ستذهب بعد السباق؟',
+  'Follow the palms. Read about the oasis and answer a question to earn a stamp.':'اتبع النخيل. اقرأ عن الواحة وأجب عن سؤال لتحصل على ختم.',
+  'Save the local shop. Its link stays in your guide when you go home.':'احفظ المتجر المحلي ليبقى رابطه في دليلك بعد العودة إلى المنزل.',
   ...arabicLabels, 'My trip':'رحلتي', Passport:'جواز السفر', 'Guided tour':'جولة إرشادية',
   'Search places or areas':'ابحث عن وجهة أو منطقة', Filters:'تصفية', 'Sort places':'ترتيب الوجهات',
   Featured:'مختارات', Name:'الاسم', 'From Abu Dhabi':'من أبوظبي', 'Skip intro':'تخطّي المقدمة',
@@ -99,7 +107,7 @@ function featured() {
   return `<div class="poster">
     <button id="route-preview" data-route="${routeIndex}">
       <img src="assets/${r.art}.svg" alt="">
-      <span class="kicker">${icon('route')} ${t('Featured route')}</span>
+      <span class="kicker">${icon('route')} ${t(r===harvest?'Festival trail':'Featured route')}</span>
       <strong>${r[lang]}</strong><span>${stopCount(r.stops.length)}</span>
       <b>${t('View route')} ${icon('arrow')}</b>
     </button>
@@ -134,12 +142,14 @@ function passport() {
     </button>`).join('')}</div>`;
 }
 
+const isHarvest = () => ids().join()===harvest.stops.join();
 function itinerary() {
   const preview=view==='route';
   if(!visible.length) return `<div class="empty">${icon('route')}<p>${t('Choose places to build your trip, or start with a featured route.')}</p>
     <button class="primary" data-view="explore">${t('Explore the map')}</button></div>${featured()}`;
   const island=visible.some(p=>p.id==='sir-bani-yas'||p.id==='delma-museum');
   return `<div class="itinerary">
+    ${isHarvest()?'<p class="route-intro">'+harvest.intro[lang]+'</p>':''}
     <h2>${stopCount(visible.length)}${visible.length>1?' · '+km(distance(visible)):''}</h2>
     ${visible.length>1?`<p>${t('Straight-line distance between stops.')}</p>`:''}
     <div class="buttons">
@@ -372,6 +382,17 @@ function tourBar(p) {
   </div>`;
 }
 
+function localLink(p) {
+  if(p.id==='liwa-dates') return `<section class="producer">
+    <h3>${t('Keep this shop handy')}</h3><p>${t('Find it again in Saved, even after the festival.')}</p>
+    <button class="secondary" data-save="liwa-dates" aria-pressed="${saved.has(p.id)}">${icon('bookmark')}<span>${t(saved.has(p.id)?'Shop saved':'Save shop')}</span></button>
+    <a class="source-link" ${external} href="${p.shop[lang]}">${t('Visit Liwa Dates online')}${icon('external')}</a>
+  </section>`;
+  if(harvest.stops.includes(p.id) && !(routeView() && isHarvest()))
+    return `<button class="trail-link" data-route="0">${icon('route')}${t('See the festival trail')}${icon('arrow')}</button>`;
+  return '';
+}
+
 function detail(p) {
   const far=fromAbuDhabi(p.lat,p.lon);
   const added=trip.includes(p.id);
@@ -389,7 +410,7 @@ function detail(p) {
       <button class="primary" data-trip="${p.id}" aria-pressed="${added}">${icon(added?'minus':'plus')}${t(added?'Remove from trip':'Add to trip')}</button>
       <a class="secondary" ${external} href="${directions(p)}">${icon('direction')}${t(p.id==='sir-bani-yas'?'Directions to jetty':'Get directions')}</a>
     </div>
-    <p class="lead">${p.summary}</p><p>${p.detail}</p>
+    <p class="lead">${p.summary}</p>${localLink(p)}<p>${p.detail}</p>
     <a class="source-link" ${external} href="${p.source}">${p.sourceName}${icon('external')}</a>
     <section id="quiz">${quiz(p)}</section>
   </div>${tourBar(p)}`;
@@ -508,6 +529,8 @@ function toggleSaved(id) {
     map.fitPlaces(ids());
   } else {
     for(const el of document.querySelectorAll(`[data-save="${id}"]`)) el.ariaPressed=String(saved.has(id));
+    const label=$('details').querySelector('.producer button span');
+    if(label) label.textContent=t(saved.has(id)?'Shop saved':'Save shop');
     updateNav();
   }
 }
@@ -550,7 +573,43 @@ async function share(hash,title) {
   }
 }
 
+// The short showcase runs the same cards, camera and route preview as a visitor.
+// It never imports stops, awards stamps, changes language or writes to storage.
+let demoTimer=0;
+function leaveDemo() {
+  clearTimeout(demoTimer);
+  $('demo').hidden=true;
+  document.body.classList.remove('showcase');
+}
+function playDemo() {
+  leaveDemo();
+  shared=harvest.stops;
+  showView('route');
+  if(reduced.matches) return;
+  const captions=[
+    'Moreeb Dune is the starting point. Where will you go after the race?',
+    'Follow the palms. Read about the oasis and answer a question to earn a stamp.',
+    'Save the local shop. Its link stays in your guide when you go home.'
+  ];
+  document.body.classList.add('showcase');
+  $('demo').hidden=false;
+  function step(i) {
+    if(i===harvest.stops.length) {
+      leaveDemo();
+      showView('route');
+      return;
+    }
+    openPlace(harvest.stops[i]);
+    setHash('#demo');
+    $('demo-count').textContent=t('Route demo')+' · '+(i+1)+' / 3';
+    $('demo-caption').textContent=t(captions[i]);
+    demoTimer=setTimeout(()=>step(i+1),8000);
+  }
+  step(0);
+}
 function followLink() {
+  leaveDemo();
+  if(location.hash==='#demo') return playDemo();
   const hash=location.hash;
   if(hash.startsWith('#trip=')) {
     shared=parseTrip(hash);
@@ -639,7 +698,17 @@ $('filters').onclick=e=>{
   refreshSearch();
 };
 
+function interruptDemo() {
+  if($('demo').hidden) return;
+  leaveDemo();
+  if(selectedId) setHash('#'+selectedId);
+}
+$('demo-exit').onclick=()=>{leaveDemo();showView('route');};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#demo')) interruptDemo();},true);
+document.addEventListener('keydown',e=>{if(!e.target.closest('#demo')||e.key==='Escape') interruptDemo();},true);
+$('details').addEventListener('wheel',interruptDemo,{passive:true});
 document.addEventListener('click',e=>{
+  interruptDemo();
   if(!e.target.closest('#filter,#filters')) setFilters(false);
   const b=e.target.closest('button');
   if(!b) return;
@@ -740,7 +809,7 @@ document.addEventListener('keydown',e=>{
     else if(view==='route') showView('explore');
   }
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden) {stopTour();if(storyTimers.length)showView('explore');}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden) {interruptDemo();stopTour();if(storyTimers.length)showView('explore');}});
 $('details').addEventListener('wheel',stopTour,{passive:true});
 $('details').addEventListener('touchmove',stopTour,{passive:true});
 

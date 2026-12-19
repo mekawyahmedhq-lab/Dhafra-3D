@@ -359,3 +359,21 @@ dialog textarea{width:100%;margin-top:18px;padding:12px;border:1px solid var(--l
 @media(max-width:760px){[dir=rtl] #route-preview strong{font-size:20px}}
 @media(max-height:540px) and (orientation:landscape) and (max-width:930px){main{margin-bottom:45px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Festival trail and saved producer link */
+.itinerary .route-intro{font-size:15px;line-height:1.45;margin:0 0 14px;color:var(--ink)}
+.producer,.trail-link{background:var(--mint);border-radius:14px;margin:14px 0;padding:15px}
+.producer p{font-size:14px;margin:6px 0 11px}
+.producer .source-link{display:flex;width:fit-content;min-height:32px}
+.trail-link{width:100%;justify-content:start;font-weight:700;font-size:14px}
+.trail-link svg:last-child{margin-inline-start:auto}
+[dir=rtl] .trail-link svg:last-child{transform:scaleX(-1)}
+#demo{position:absolute;z-index:6;bottom:var(--edge);inset-inline:var(--edge);margin:auto;max-width:590px;display:flex;align-items:center;gap:16px;background:#103b36f7;border-radius:18px;box-shadow:var(--shadow);padding:16px 20px;color:white}
+#demo strong{color:var(--gold);text-transform:uppercase;font-size:11px;letter-spacing:.09em}
+#demo p{font-size:15px;color:inherit;line-height:1.4;margin-top:4px}
+#demo button{background:var(--gold);color:var(--deep);font-size:13px;font-weight:750;line-height:1.25;padding:10px 14px;border-radius:18px;flex:none;max-width:130px}
+.showcase #map-footer,.showcase .map-tools,.showcase #preview{visibility:hidden}
+@container map (max-width:520px) {
+  #demo{padding:10px 12px;gap:8px;border-radius:12px}
+  #demo p{font-size:12px;margin-top:2px}#demo button{font-size:12px;max-width:88px;padding:9px}
+}
