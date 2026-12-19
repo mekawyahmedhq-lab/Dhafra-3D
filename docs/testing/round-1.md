@@ -20,11 +20,11 @@
 | **What I changed** | Bigger map buttons and pins, a drag that starts on a pin now moves the map, a pinch no longer zooms the whole page, and two-finger turning and double-tap zoom were added. Commit [1a99993](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/1a999931fdc98ec38569e622fa796e4a8230e17a), live at about 20:53 UAE time. |
 | **Retest** | Improved. Same iPad, same evening. |
 
-**Exact words**
+**Recorded statement.** Read aloud by the tester from a prepared script.
 
 > Hi, I'm Mohammed Ragab. I've never been to Al Dhafra, so I tried Al Dhafra 3D as someone planning a first visit. I used it on my iPad. Ahmed asked me to go through everything and tell him how it looks and how easy it is to use. I liked the 3D map, the different times of day, and the trail from the dunes to the date shop. But on the iPad it was hard to use. The buttons were small and moving the map didn't feel smooth. I also told him the map needs more activities at each place. Today I tried the updated version on my iPad, and it's improved. It's easier to move around and tap things now.
 
-**Retest quote:** "Today I tried the updated version on my iPad, and it's improved. It's easier to move around and tap things now."
+**Retest line in the statement:** "Today I tried the updated version on my iPad, and it's improved. It's easier to move around and tap things now."
 
 ## Wagdy Wael
 
@@ -40,7 +40,7 @@
 | **What I changed** | Added a **Things to do** list to eight place cards, in English and Arabic. Each item links to the page that confirms it. Al Meel Fort has none, because nothing could be confirmed. Commit [c997881](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/c997881f8342f55facd89fd28af171ad16f57980). Mohammed asked for the same thing. |
 | **Retest** | PENDING. Planned as task 3 in [round 2](round-2.md). |
 
-**Exact words**
+**Recorded statement.** Read aloud by the tester from a prepared script.
 
 > Hi, I'm Wagdy Wael. I've never visited Al Dhafra, so I looked at Al Dhafra 3D like a tourist would. I tried it on my laptop. Ahmed asked me to check everything, the design and how easy it is to use. Everything looked good and it worked well, and the trail idea is nice. My main feedback is that the map doesn't have many activities yet. If there were more things to do at each place, it would give me more reasons to actually go there.
 
