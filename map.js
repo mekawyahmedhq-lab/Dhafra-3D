@@ -1,7 +1,7 @@
 // Local mosaic coordinates in Web Mercator at zoom 10.
-import { places } from './places.js?v=5';
-import { sceneryItems } from './scenery.js?v=5';
-import { WORLD_WIDTH as W, WORLD_HEIGHT as H, COLS, ROWS, makeRenderer, softwareModel, rasterize } from './world-render.js?v=5';
+import { places } from './places.js?v=6';
+import { sceneryItems } from './scenery.js?v=6';
+import { WORLD_WIDTH as W, WORLD_HEIGHT as H, COLS, ROWS, makeRenderer, softwareModel, rasterize } from './world-render.js?v=6';
 const asset = name => new URL(`./assets/${name}`, import.meta.url).href;
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
 const mix = (a, b, t) => a + (b - a) * t;
