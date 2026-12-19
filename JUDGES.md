@@ -24,7 +24,14 @@ The [44-second film](https://mekawyahmedhq-lab.github.io/Dhafra-3D/demo.mp4?v=2)
 
 ## 👥 Real users and what changed
 
-Two people tried the working atlas for Milestone 3. Neither reported confusion. This was a small qualitative check. No task times, conversion rates or sales were measured.
+Two people tried the working atlas. This was a small qualitative check. No task times, conversion rates or sales were measured.
+
+| Tester | Device | What they told me |
+| --- | --- | --- |
+| **Mohammed Ragab** | iPad | He liked the atlas. Like Wagdy, he felt the map needs more activities, and he found it harder to use on a tablet or phone than on a bigger screen. |
+| **Wagdy Wael** | Laptop | He liked it and said everything looked good. His one point was that the map does not yet have many activities to do. |
+
+**What I am taking from this.** Both testers asked for more to do on the map, so the next step is to add activities to each place, starting with the festival trail. Mohammed’s feedback points to touch use: the next version should make the controls and the place guide easier to use on phones and tablets. These are planned changes, not finished ones.
 
 I kept the map and place cards. The question still open was whether someone could go from a familiar festival landmark to a business they could find again later. I added a festival route, an explicit **Save shop** action and a direct link to the online store. These changes are design decisions. A follow-up test should ask visitors to find the producer again the next day without being given the link.
 
