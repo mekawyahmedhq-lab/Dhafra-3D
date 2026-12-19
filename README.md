@@ -25,7 +25,7 @@
 
 <br><br>
 
-<a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/"><img src="docs/screenshots/atlas.jpg" width="100%" alt="The Al Dhafra 3D atlas with nine landmarks on a 3D map of the region"></a>
+<a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/"><img src="docs/screenshots/atlas.jpg" width="100%" alt="The Al Dhafra 3D atlas listing eleven places on a 3D map of the region"></a>
 
 </div>
 
