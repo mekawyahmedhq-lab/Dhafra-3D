@@ -424,6 +424,7 @@ function setGuide(open) {
   b.innerHTML=icon(open?'expand':'list')+`<span>${t(open?'Full map':'Show places')}</span>`;
   b.ariaLabel=t(open?'Full map':'Show places');
   map?.resize();
+  scheduleLayout();
 }
 
 function setFilters(open) {

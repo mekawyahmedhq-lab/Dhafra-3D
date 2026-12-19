@@ -228,7 +228,7 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
       // Long hops rise and dive back in, like a drone, instead of sliding flat across the map.
       if (animation.dip) state.zoom *= 1 - animation.dip * Math.sin(Math.PI * fraction);
       if (t === 1) animation = null;
-    } else if (spin && !pointers.size) {
+    } else if (spin && !pointers.size && !motion.matches) {
       // Slow orbit: cap at ~60fps, it gains nothing from a 144Hz display.
       if (dt < 15) { requestDraw(); return; }
       state.bearing += spin * dt;
