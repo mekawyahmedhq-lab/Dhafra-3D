@@ -91,7 +91,7 @@ Two friends who have never visited Al Dhafra tried the atlas in person on 19 Dec
 | **Mohammed Ragab** · iPad | Buttons too small, moving the map not smooth | Bigger buttons and pins, smoother drag and pinch, two-finger turn, double-tap zoom | [1a99993](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/1a999931fdc98ec38569e622fa796e4a8230e17a) | “It's improved. It's easier to move around and tap things now.” |
 | **Wagdy Wael** · laptop | Not many activities yet (Mohammed said the same) | **Things to do** on eight place cards, with source links, in both languages | [c997881](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/c997881f8342f55facd89fd28af171ad16f57980) | PENDING |
 
-Full records: [round 1](docs/testing/round-1.md) · planned [round 2](docs/testing/round-2.md) · [judges’ guide](JUDGES.md#-real-users-and-what-changed)
+Quotes come from voice notes the testers read from a prepared script. Full records: [round 1](docs/testing/round-1.md) · planned [round 2](docs/testing/round-2.md) · [judges’ guide](JUDGES.md#-real-users-and-what-changed)
 
 ## 🆕 Changes since Milestone 3
 

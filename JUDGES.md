@@ -35,7 +35,7 @@ The testers’ feedback is recorded separately below.
 
 ## 👥 Real users and what changed
 
-**Who tested.** Two friends who have never visited Al Dhafra. They stand in for first-time visitors. No Al Dhafra residents have tested the app yet. Both tried it in person on 19 December 2026 as a free walkthrough. Full records are in [testing round 1](docs/testing/round-1.md).
+**Who tested.** Two friends who have never visited Al Dhafra. They stand in for first-time visitors. No Al Dhafra residents have tested the app yet. Both tried it in person on 19 December 2026 as a free walkthrough. Their voice notes were read aloud from a prepared script. Full records and recordings are in [testing round 1](docs/testing/round-1.md).
 
 | Tester | Feedback | Change | Commit | Retest |
 | --- | --- | --- | --- | --- |
