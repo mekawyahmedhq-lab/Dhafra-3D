@@ -1,10 +1,10 @@
 const scope = self.registration.scope;
 const prefix = 'al-dhafra-3d:' + scope + ':';
-const cacheName = prefix + 'v5'; // Bump for every release of bundled files.
+const cacheName = prefix + 'v6'; // Bump for every release of bundled files.
 const files = [
   './', 'manifest.webmanifest', 'style.css', 'app.js', 'icons.js', 'places.js', 'arabic.js',
   'trip.js', 'passport.js', 'map.js', 'world-render.js', 'landmarks.js', 'scenery.js',
-  'CREDITS.md', 'MAP-CREDITS.md', 'assets/atlas.svg', 'assets/icon-192.png', 'assets/icon-512.png',
+  'CREDITS.md', 'MAP-CREDITS.md', 'assets/atlas.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/apple-touch-icon.png', 'assets/icon-maskable-512.png',
   'assets/liwa.svg', 'assets/coast.svg', 'assets/flavours.svg',
   'assets/fonts/bricolage-grotesque.woff2', 'assets/fonts/dm-sans.woff2', 'assets/fonts/noto-sans-arabic.woff2',
   'assets/desert-world.webp', 'assets/dunes.bin', 'assets/terrain-preview.webp',
@@ -14,7 +14,7 @@ const files = [
 ].map(path => versioned(new URL(path, scope).href));
 
 function versioned(url) {
-  return /\.(js|css)$/.test(url) ? url + '?v=5' : url;
+  return /\.(js|css)$/.test(url) ? url + '?v=6' : url;
 }
 
 async function install() {
