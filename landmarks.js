@@ -410,7 +410,7 @@ export function buildLandmark(id, items = []) {
   const models={
     scenery:()=>{for(const it of items)props[it.kind](it);},
     'liwa-oasis':oasis,'moreeb-dune':dune,'sir-bani-yas':island,'qasr-al-sarab':resort,
-    'delma-museum':museum,falcon,'mamsha-al-mugheirah':boardwalk,'liwa-dates':souq,'al-meel-fort':fort,'jamr':cafe
+    'delma-museum':museum,falcon,'mamsha-al-mugheirah':boardwalk,'liwa-dates':souq,'al-meel-fort':fort,'dhafeer-fort':fort,'mezairaa-fort':fort,'jamr':cafe
   };
   if(!Object.hasOwn(models,id)) throw new Error('Unknown 3D landmark: '+id);
   models[id]();

@@ -11,3 +11,5 @@ Photographs are resized, compressed as WebP and cropped to fit the layout. Each 
 - **liwa-dates.webp** — [Breaking fast with dates.jpg](https://commons.wikimedia.org/wiki/File:Breaking_fast_with_dates.jpg), دانية دروبي. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).
 - **al-meel-fort.webp** — [Al Attab Fort.jpg](https://commons.wikimedia.org/wiki/File:Al_Attab_Fort.jpg), Mohammed AlHameli. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).
 - **jamr.webp** — [Tilal Liwa Desert Reclamation.jpg](https://commons.wikimedia.org/wiki/File:Tilal_Liwa_Desert_Reclamation.jpg), Clémence Jacqueri. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).
+- **dhafeer-fort.webp** — [Dhafeer Fort, Liwa 03.jpg](https://commons.wikimedia.org/wiki/File:Dhafeer_Fort,_Liwa_03.jpg), Nasser Ali Alkhlaifi. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).
+- **mezairaa-fort.webp** — [Mezairaa Fort.jpg](https://commons.wikimedia.org/wiki/File:Mezairaa_Fort.jpg), Marko (castles.nl). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).

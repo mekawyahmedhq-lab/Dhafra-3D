@@ -1,9 +1,9 @@
-import { places, fromAbuDhabi } from './places.js?v=8';
-import { createMap } from './map.js?v=8';
-import { icon, fillIcons } from './icons.js?v=8';
-import { arabicPlaces, arabicLabels } from './arabic.js?v=8';
-import { routes, harvest, validIds, parseTrip, matches, distance } from './trip.js?v=8';
-import { challenges } from './passport.js?v=8';
+import { places, fromAbuDhabi } from './places.js?v=9';
+import { createMap } from './map.js?v=9';
+import { icon, fillIcons } from './icons.js?v=9';
+import { arabicPlaces, arabicLabels } from './arabic.js?v=9';
+import { routes, harvest, validIds, parseTrip, matches, distance } from './trip.js?v=9';
+import { challenges } from './passport.js?v=9';
 
 const categories = {
   all:        { label: 'All',              singular: 'All',            color: '#525846' },
@@ -38,8 +38,8 @@ const labels = {
   'Island stops need a separate boat or ferry crossing. Check the operator’s page before you travel.':'يتطلّب الوصول إلى الجزر عبوراً بالقارب أو العبّارة. تحقّق من التفاصيل مع المشغّل قبل السفر.',
   'Back':'رجوع', 'Previous':'السابق', 'Pause tour':'إيقاف الجولة مؤقتاً', 'Resume tour':'متابعة الجولة',
   'Earn a stamp':'احصل على ختم', 'Stamp earned':'حصلت على الختم', 'Try again':'حاول مرة أخرى',
-  'Answer a question at each place to collect all nine digital stamps.':'أجب عن سؤال في كل وجهة لتجمع الأختام الرقمية التسعة.',
-  'You collected all nine stamps!':'جمعت الأختام التسعة كلها!', 'View passport':'عرض جواز السفر',
+  'Answer a question at each place to collect every digital stamp.':'أجب عن سؤال في كل وجهة لتجمع كل الأختام الرقمية.',
+  'You collected every stamp!':'جمعت كل الأختام!', 'View passport':'عرض جواز السفر',
   'Trip link is invalid':'رابط الرحلة غير صالح', 'Changes saved for this session only':'ستبقى تغييراتك خلال هذه الجلسة فقط',
   'Atlas available offline. External links need internet.':'الخريطة متاحة دون اتصال. تحتاج الروابط الخارجية إلى الإنترنت.',
   'Explore more':'استكشف المزيد', 'Search results':'نتائج البحث', 'Tour complete':'اكتملت الجولة',
@@ -135,7 +135,7 @@ function passport() {
   const done=stamps.size===places.length;
   return `<div class="progress"><b>${stamps.size} / ${places.length}</b>
     <progress value="${stamps.size}" max="${places.length}" aria-label="${t('Passport')}"></progress>
-    <p>${t(done?'You collected all nine stamps!':'Answer a question at each place to collect all nine digital stamps.')}</p></div>
+    <p>${t(done?'You collected every stamp!':'Answer a question at each place to collect every digital stamp.')}</p></div>
     <div class="stamps">${visible.map(p=>`<button class="stamp ${stamps.has(p.id)?'earned':''}" data-place="${p.id}" data-card="${p.id}" ${categoryStyle(p)}>
       <span>${icon(p.category)}${stamps.has(p.id)?icon('check'):''}</span>${p.name}
       <small>${t(stamps.has(p.id)?'Stamp earned':'Earn a stamp')}</small>
@@ -752,7 +752,7 @@ document.addEventListener('click',e=>{
       stamps.add(selectedId);
       $('quiz').innerHTML=quiz(place(selectedId));
       $('quiz').querySelector('button').focus({preventScroll:true});
-      toast(t(stamps.size===places.length?'You collected all nine stamps!':'Stamp earned'));
+      toast(t(stamps.size===places.length?'You collected every stamp!':'Stamp earned'));
       save('stamps-v1',[...stamps]);
     } else {
       b.disabled=true;

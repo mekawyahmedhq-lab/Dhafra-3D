@@ -20,7 +20,7 @@
 <br><br>
 
 <a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/watch.html"><img src="docs/film.svg" width="176" alt="Watch the 44-second film"></a>
-<a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=8#demo"><img src="docs/tour.svg" width="176" alt="Play the 24-second interactive demo"></a>
+<a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=9#demo"><img src="docs/tour.svg" width="176" alt="Play the 24-second interactive demo"></a>
 <a href="JUDGES.md"><img src="docs/guide.svg" width="176" alt="Read the judges’ guide"></a>
 
 <br><br>
@@ -35,7 +35,7 @@
 
 **What happens after the last race at Moreeb Dune?** A visitor heads home from the festival. They might never hear about the local shop selling dates from Liwa.
 
-Al Dhafra 3D is a bilingual atlas of nine destinations. Its **Dunes to dates** trail connects the hill climb to Liwa Oasis and Liwa Dates, a date business with an online store and official branches, including a shop in Madinat Zayed. Small Liwa farms are the next step. Visitors can save the shop, reopen its online store from home and send a friend the route. No account is required.
+Al Dhafra 3D is a bilingual atlas of eleven destinations. Its **Dunes to dates** trail connects the hill climb to Liwa Oasis and Liwa Dates, a date business with an online store and official branches, including a shop in Madinat Zayed. Small Liwa farms are the next step. Visitors can save the shop, reopen its online store from home and send a friend the route. No account is required.
 
 ## 📸 Screenshots
 
@@ -46,7 +46,7 @@ Al Dhafra 3D is a bilingual atlas of nine destinations. Its **Dunes to dates** t
   </tr>
   <tr>
     <td><img src="docs/screenshots/arabic.jpg" alt="The atlas in Arabic, laid out right to left"><br><sub><b>العربية</b> · the whole atlas switches to right-to-left</sub></td>
-    <td><img src="docs/screenshots/passport.jpg" alt="The passport with two stamps earned"><br><sub><b>Passport</b> · a quiz stamp at each of the nine places</sub></td>
+    <td><img src="docs/screenshots/passport.jpg" alt="The passport with two stamps earned"><br><sub><b>Passport</b> · a quiz stamp at each place</sub></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/sir-bani-yas-sunset.jpg" alt="Sir Bani Yas Island and Delma Museum at golden hour"><br><sub><b>Golden hour</b> · Sir Bani Yas Island and Delma Museum</sub></td>
@@ -60,7 +60,7 @@ Al Dhafra 3D is a bilingual atlas of nine destinations. Its **Dunes to dates** t
 
 | | Feature | What it does |
 | :---: | --- | --- |
-| 🗺️ | **3D atlas** | Nine real destinations as 3D models on a sculpted map of the region. |
+| 🗺️ | **3D atlas** | Eleven real destinations as 3D models on a sculpted map of the region. |
 | 🌴 | **Festival trail** | Dunes to dates links Moreeb Dune, Liwa Oasis and Liwa Dates in one shareable route. |
 | 🔖 | **Save shop** | Bookmarks a local business so a visitor can reopen its online store from home. |
 | 🧳 | **Trip planner** | Add, reorder and share stops. Distances update as the order changes. |
@@ -76,11 +76,11 @@ Al Dhafra 3D is a bilingual atlas of nine destinations. Its **Dunes to dates** t
 
 | Stop | What to try |
 | --- | --- |
-| **01 · Moreeb Dune** | Open [Dunes to dates](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=8#trip=moreeb-dune,liwa-oasis,liwa-dates) and select **Add to trip**. Move a stop in **My trip** and watch the map renumber. |
+| **01 · Moreeb Dune** | Open [Dunes to dates](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=9#trip=moreeb-dune,liwa-oasis,liwa-dates) and select **Add to trip**. Move a stop in **My trip** and watch the map renumber. |
 | **02 · Liwa Oasis** | Switch to **العربية** and search for **واحة ليوا**. Answer the groundwater question and check your **Passport**. |
 | **03 · Liwa Dates** | Select **Save shop**, reload and open **Saved**. Follow the store link or use **Share trip** to send a route preview. |
 
-🗺️ [Explore all nine places](https://mekawyahmedhq-lab.github.io/Dhafra-3D/) · 🎬 [Watch the MP4](https://mekawyahmedhq-lab.github.io/Dhafra-3D/demo.mp4?v=2) · 🧪 [Review testing and architecture](JUDGES.md)
+🗺️ [Explore all eleven places](https://mekawyahmedhq-lab.github.io/Dhafra-3D/) · 🎬 [Watch the MP4](https://mekawyahmedhq-lab.github.io/Dhafra-3D/demo.mp4?v=2) · 🧪 [Review testing and architecture](JUDGES.md)
 
 ## 👥 What testers said
 
@@ -95,7 +95,7 @@ Quotes come from voice notes the testers read from a prepared script. Full recor
 
 ## 🆕 Changes since Milestone 3
 
-The bilingual planner is now live. The festival trail arrived in [496e18c](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/496e18cf7b71171fdd3253899d40706aaa4604f9), the touch fixes in [1a99993](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/1a999931fdc98ec38569e622fa796e4a8230e17a), and the [final release](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/c997881f8342f55facd89fd28af171ad16f57980) on `main` adds sourced things to do and fixes empty route labels in the demo tour (release v8). Together they add the festival trail, links from the dune and oasis, **Save shop**, bilingual store links and a captioned live demo. Browsers without WebGL can display the same 3D landmarks with a software renderer.
+The bilingual planner is now live. The festival trail arrived in [496e18c](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/496e18cf7b71171fdd3253899d40706aaa4604f9), the touch fixes in [1a99993](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/1a999931fdc98ec38569e622fa796e4a8230e17a), and the [final release](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/c997881f8342f55facd89fd28af171ad16f57980) on `main` adds sourced things to do and fixes empty route labels in the demo tour. Release v9 adds two Liwa forts, Dhafeer and Mezaira’a, with a **Liwa forts** route, and more detailed 3D landmarks. Together they add the festival trail, links from the dune and oasis, **Save shop**, bilingual store links and a captioned live demo. Browsers without WebGL can display the same 3D landmarks with a software renderer.
 
 On 19 December I fixed the last two review findings that still applied: the map now stops orbiting when reduced motion is switched on, and labels are laid out again when the place guide opens or closes. The release also adds a home-screen icon, a link preview image, icons on the film page and an automated test run on every push.
 

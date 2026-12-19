@@ -1,4 +1,4 @@
-import { places } from './places.js?v=8';
+import { places } from './places.js?v=9';
 
 const ids = new Set(places.map(place => place.id));
 export const harvest = {
@@ -13,6 +13,7 @@ export const harvest = {
 export const routes = [
   harvest,
   { art: 'liwa', en: 'Oasis to dunes', ar: 'من الواحة إلى الكثبان', stops: ['al-meel-fort', 'liwa-oasis', 'moreeb-dune'] },
+  { art: 'liwa', en: 'Liwa forts', ar: 'حصون ليوا', stops: ['al-meel-fort', 'mezairaa-fort', 'dhafeer-fort'] },
   { art: 'coast', en: 'Coast & islands', ar: 'الساحل والجزر', stops: ['mamsha-al-mugheirah', 'sir-bani-yas', 'delma-museum'] },
   { art: 'flavours', en: 'A taste of Liwa', ar: 'نكهات ليوا', stops: ['liwa-dates', 'jamr', 'qasr-al-sarab'] },
 ];

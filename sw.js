@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = 'al-dhafra-3d:' + scope + ':';
-const cacheName = prefix + 'v8'; // Bump for every release of bundled files.
+const cacheName = prefix + 'v9'; // Bump for every release of bundled files.
 const files = [
   './', 'manifest.webmanifest', 'style.css', 'app.js', 'icons.js', 'places.js', 'arabic.js',
   'trip.js', 'passport.js', 'map.js', 'world-render.js', 'landmarks.js', 'scenery.js',
@@ -10,11 +10,12 @@ const files = [
   'assets/desert-world.webp', 'assets/dunes.bin', 'assets/terrain-preview.webp',
   'assets/liwa-oasis.webp', 'assets/moreeb-dune.webp', 'assets/sir-bani-yas.webp',
   'assets/qasr-al-sarab.webp', 'assets/delma-museum.webp', 'assets/mamsha-al-mugheirah.webp',
-  'assets/liwa-dates.webp', 'assets/al-meel-fort.webp', 'assets/jamr.webp'
+  'assets/liwa-dates.webp', 'assets/al-meel-fort.webp', 'assets/jamr.webp',
+  'assets/dhafeer-fort.webp', 'assets/mezairaa-fort.webp'
 ].map(path => versioned(new URL(path, scope).href));
 
 function versioned(url) {
-  return /\.(js|css)$/.test(url) ? url + '?v=8' : url;
+  return /\.(js|css)$/.test(url) ? url + '?v=9' : url;
 }
 
 async function install() {
