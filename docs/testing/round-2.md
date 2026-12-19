@@ -12,14 +12,20 @@
 
 Success for task 2 means the tester reaches the Liwa Dates store page on their own. Time starts when they open the browser.
 
+## Observation method
+
+Use the same device, browser profile and site address for both sessions. Ask permission before recording. Let each person explore without hints. Begin the second session at the atlas home page. Avoid showing the trail link or naming a button. Note whether the tester uses the return shortcut, Saved, search or another path.
+
+Keep a storage or network failure separate from a visitor who cannot find the shop. A successful return requires the store page to load. Do not ask anyone to place an order. Record any prompt, the elapsed time and the participant’s own words. Store only evidence the participant has agreed to share.
+
 ## Results
 
-Every result stays PENDING until it is observed.
+These tasks have not yet been observed. This table is a plan for collecting results.
 
 | Tester | Device | Time | Task | Success | How long | Exact quote | Proof |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Mohammed Ragab | iPad | PENDING | 1 · Save Liwa Dates | PENDING | PENDING | PENDING | PENDING |
-| Mohammed Ragab | iPad | PENDING | 2 · Find it again an hour later | PENDING | PENDING | PENDING | PENDING |
-| Wagdy Wael | Laptop | PENDING | 1 · Save Liwa Dates | PENDING | PENDING | PENDING | PENDING |
-| Wagdy Wael | Laptop | PENDING | 2 · Find it again an hour later | PENDING | PENDING | PENDING | PENDING |
-| Wagdy Wael | Laptop | PENDING | 3 · Try the new activities | PENDING | PENDING | PENDING | PENDING |
+| Mohammed Ragab | iPad | — | 1 · Save Liwa Dates | Pending | — | — | — |
+| Mohammed Ragab | iPad | — | 2 · Find it again an hour later | Pending | — | — | — |
+| Wagdy Wael | Laptop | — | 1 · Save Liwa Dates | Pending | — | — | — |
+| Wagdy Wael | Laptop | — | 2 · Find it again an hour later | Pending | — | — | — |
+| Wagdy Wael | Laptop | — | 3 · Try the new activities | Pending | — | — | — |

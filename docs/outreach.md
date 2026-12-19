@@ -1,8 +1,8 @@
 # Outreach draft · not sent
 
-A short message asking a business for permission to be listed. Nothing has been sent and no Al Dhafra business or organisation has been contacted. There is no partnership.
+A request to check an independent listing. Nothing has been sent and no Al Dhafra business or organisation has been contacted. There is no partnership.
 
-Send it to Liwa Dates through its [official contact page](https://linktr.ee/liwadates.official), or adapt it for a small Liwa farm.
+[Liwa Dates branch directory](https://linktr.ee/liwadates.official) · [Existing independent listing](https://mekawyahmedhq-lab.github.io/Dhafra-3D/#liwa-dates)
 
 ## English
 
@@ -10,9 +10,9 @@ Hello,
 
 My name is Ahmed. I built Al Dhafra 3D, a free bilingual map of western Abu Dhabi, for the Tatweer Hackathon: https://mekawyahmedhq-lab.github.io/Dhafra-3D/
 
-It has a trail for first-time visitors that goes from Moreeb Dune to Liwa Oasis and ends at [BUSINESS NAME]. Visitors can save your shop and open your online store later from home. It shows your name, your address, a link to your store and a photo with its credit.
+The trail starts at Moreeb Dune, visits Liwa Oasis and ends with an independent listing of Liwa Dates in Madinat Zayed. It links to your online shop so visitors can find you again at home. The photo illustrates dates being shared.
 
-Could I have your permission to list you? If you prefer different text, a photo of your own, or no listing at all, please tell me and I will change it. It costs you nothing, and there is no partnership or payment involved.
+Are the branch details and links correct, and would you be happy for the listing to remain? If you prefer different text, a photo of your own, or no listing at all, please tell me and I will change it. It costs you nothing, and there is no partnership or payment involved.
 
 Thank you,
 Ahmed
@@ -23,9 +23,9 @@ Ahmed
 
 اسمي أحمد. صمّمتُ «الظفرة ثلاثية الأبعاد»، وهي خريطة مجانية باللغتين العربية والإنجليزية لمنطقة الظفرة في غرب أبوظبي، ضمن هاكاثون تطوير: https://mekawyahmedhq-lab.github.io/Dhafra-3D/
 
-تتضمن الخريطة مساراً للزوار الجدد يبدأ من تل مرعب، ويمرّ بواحة ليوا، وينتهي عند [اسم المشروع]. يستطيع الزائر حفظ متجركم وفتح متجركم الإلكتروني لاحقاً من منزله. تعرض الخريطة اسمكم وعنوانكم ورابط متجركم وصورة مع ذكر مصدرها.
+يبدأ المسار من تل مرعب ويمرّ بواحة ليوا وينتهي بصفحة تعريفية مستقلة لتمور ليوا في مدينة زايد. يمكن للزائر حفظ رابط متجركم الإلكتروني والعودة إليه من منزله. وتُظهر الصورة أشخاصاً يتشاركون التمر.
 
-هل تسمحون لي بإدراجكم؟ إن كنتم تفضّلون نصاً مختلفاً أو صورة من عندكم أو عدم الإدراج، فأخبروني وسأعدّل ذلك. الإدراج مجاني، ولا يتضمن أي شراكة أو مقابل مادي.
+هل بيانات الفرع والروابط صحيحة، وهل توافقون على بقاء الصفحة في الدليل؟ إن كنتم تفضّلون نصاً مختلفاً أو صورة من عندكم أو عدم الإدراج، فأخبروني وسأعدّل ذلك. الإدراج مجاني، ولا يتضمن أي شراكة أو مقابل مادي.
 
 مع الشكر،
 أحمد
