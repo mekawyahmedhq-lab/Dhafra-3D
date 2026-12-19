@@ -1,7 +1,17 @@
 import { places } from './places.js';
 
 const ids = new Set(places.map(place => place.id));
+export const harvest = {
+  art: 'liwa', en: 'Dunes to dates', ar: 'من الرمال إلى التمور',
+  stops: ['moreeb-dune', 'liwa-oasis', 'liwa-dates'],
+  intro: {
+    en: 'After the hill climb, follow the palms of Liwa Oasis to a local date shop in Madinat Zayed.',
+    ar: 'بعد سباق صعود التل، اتبع نخيل واحة ليوا وصولاً إلى متجر تمور محلي في مدينة زايد.'
+  }
+};
+
 export const routes = [
+  harvest,
   { art: 'liwa', en: 'Oasis to dunes', ar: 'من الواحة إلى الكثبان', stops: ['al-meel-fort', 'liwa-oasis', 'moreeb-dune'] },
   { art: 'coast', en: 'Coast & islands', ar: 'الساحل والجزر', stops: ['mamsha-al-mugheirah', 'sir-bani-yas', 'delma-museum'] },
   { art: 'flavours', en: 'A taste of Liwa', ar: 'نكهات ليوا', stops: ['liwa-dates', 'jamr', 'qasr-al-sarab'] },

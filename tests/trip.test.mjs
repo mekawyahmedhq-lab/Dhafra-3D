@@ -1,11 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { routes, validIds, parseTrip, matches, distance } from '../trip.js';
+import { routes, harvest, validIds, parseTrip, matches, distance } from '../trip.js';
 import { places } from '../places.js';
 
-test('every featured route can be shared and every destination features once', () => {
-  assert.deepEqual(routes.flatMap(r => r.stops).sort(), places.map(p => p.id).sort());
+test('every featured route can be shared and every destination is covered', () => {
+  assert.deepEqual([...new Set(routes.flatMap(r => r.stops))].sort(), places.map(p => p.id).sort());
   for (const {stops} of routes) assert.deepEqual(parseTrip('#trip=' + stops.join(',')), stops);
+});
+
+test('the festival route takes visitors from the event to a local business', () => {
+  assert.equal(routes[0], harvest);
+  assert.equal(harvest.stops[0], 'moreeb-dune');
+  const shop = places.find(p => p.id === harvest.stops.at(-1));
+  assert.equal(shop.category, 'businesses');
+  assert.equal(new URL(shop.source).protocol, 'https:');
+  for (const lang of ['en', 'ar']) {
+    assert.ok(harvest.intro[lang].trim());
+    assert.equal(new URL(shop.shop[lang]).origin, 'https://liwadates.com');
+  }
 });
 
 test('ignore corrupt storage and reject partial, duplicate or malformed links', () => {

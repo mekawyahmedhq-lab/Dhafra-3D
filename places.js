@@ -116,6 +116,7 @@ export const places = [
     photoSource: "https://commons.wikimedia.org/wiki/File:Breaking_fast_with_dates.jpg",
     photoAlt: "Hands sharing dates, an illustration of the fruit sold by Liwa Dates",
     source: "https://linktr.ee/liwadates.official",
+    shop: {en: "https://liwadates.com/shop/", ar: "https://liwadates.com/ar/shop/"},
     sourceName: "Liwa Dates · official branches",
   },
   {
