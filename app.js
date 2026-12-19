@@ -1,9 +1,9 @@
-import { places, fromAbuDhabi } from './places.js';
-import { createMap } from './map.js';
-import { icon, fillIcons } from './icons.js';
-import { arabicPlaces, arabicLabels } from './arabic.js';
-import { routes, harvest, validIds, parseTrip, matches, distance } from './trip.js';
-import { challenges } from './passport.js';
+import { places, fromAbuDhabi } from './places.js?v=3';
+import { createMap } from './map.js?v=3';
+import { icon, fillIcons } from './icons.js?v=3';
+import { arabicPlaces, arabicLabels } from './arabic.js?v=3';
+import { routes, harvest, validIds, parseTrip, matches, distance } from './trip.js?v=3';
+import { challenges } from './passport.js?v=3';
 
 const categories = {
   all:        { label: 'All',              singular: 'All',            color: '#525846' },

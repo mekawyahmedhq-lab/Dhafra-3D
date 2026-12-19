@@ -1,4 +1,4 @@
-import { buildLandmark } from './landmarks.js';
+import { buildLandmark } from './landmarks.js?v=3';
 
 export const WORLD_WIDTH=4096, WORLD_HEIGHT=3584, COLS=321, ROWS=281;
 // Unit vectors toward the light. DAY matches the hillshade baked into desert-world.webp.
