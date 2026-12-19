@@ -1,4 +1,4 @@
-import { places } from './places.js?v=7';
+import { places } from './places.js?v=8';
 
 const ids = new Set(places.map(place => place.id));
 export const harvest = {
