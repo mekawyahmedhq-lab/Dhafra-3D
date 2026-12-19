@@ -1,7 +1,7 @@
 // Local mosaic coordinates in Web Mercator at zoom 10.
-import { places } from './places.js?v=3';
-import { sceneryItems } from './scenery.js?v=3';
-import { WORLD_WIDTH as W, WORLD_HEIGHT as H, COLS, ROWS, makeRenderer } from './world-render.js?v=3';
+import { places } from './places.js?v=4';
+import { sceneryItems } from './scenery.js?v=4';
+import { WORLD_WIDTH as W, WORLD_HEIGHT as H, COLS, ROWS, makeRenderer, softwareModel, rasterize } from './world-render.js?v=4';
 const asset = name => new URL(`./assets/${name}`, import.meta.url).href;
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -49,7 +49,11 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
   const canvas = document.createElement('canvas');
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
   canvas.hidden = true;
-  surface.append(image, canvas);
+  const models=document.createElement('canvas');
+  models.style.cssText=canvas.style.cssText;
+  const ctx=models.getContext('2d');
+  let software=[];
+  surface.append(image, canvas, models);
   container.prepend(surface);
 
   function metrics() {
@@ -127,7 +131,7 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
     return {x:(left+right)/2,y:bottom,top,left,width:right-left,height:bottom-top};
   }
   function projectLandmark(id){
-    const obj=renderer?.objects.find(o=>o.id===id);
+    const obj=(renderer?.objects||software).find(o=>o.id===id);
     if(obj)return boundsFor(obj);
     const loc=locations.find(o=>o.id===id);
     if(!loc)return null;
@@ -135,9 +139,9 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
     return {...p,top:p.y,left:p.x,width:0,height:0};
   }
   function pick(pos) {
-    if(!renderer)return null;
+
     let best=null,depth=Infinity;
-    for(const obj of renderer.objects){
+    for(const obj of renderer?.objects||software){
       if(!obj.visible)continue;
       const b=boundsFor(obj);
       if(pos.x<b.left-3||pos.x>b.left+b.width+3||pos.y<b.top-3||pos.y>b.y+3)continue;
@@ -180,6 +184,38 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
     const next=motion.matches?target:value+(target-value)*(1-Math.exp(-dt/360));
     return Math.abs(next-target)<.004?target:next;
   };
+  function drawSoftware() {
+    if(!ctx||!software.length) return;
+    const ratio=Math.min(1.5,devicePixelRatio||1);
+    const w=Math.round(width*ratio),h=Math.round(height*ratio);
+    if(models.width!==w||models.height!==h){models.width=w;models.height=h;}
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    ctx.clearRect(0,0,width,height);
+    for (const obj of software) {
+      if(!obj.visible) continue;
+      const box=boundsFor(obj);
+      if(box.left>=width||box.top>=height||box.y<0||box.left+box.width<0||box.width<2)continue;
+      const factor=Math.min(2,512/Math.max(box.width,box.height));
+      const sw=Math.ceil(box.width*factor),sh=Math.ceil(box.height*factor);
+      if(sw<1||sh<1)continue;
+      if(!obj.tile){
+        obj.tile=document.createElement('canvas');
+        obj.ctx=obj.tile.getContext('2d');
+      }
+      if(!obj.ctx) continue;
+      if(obj.tile.width!==sw||obj.tile.height!==sh||!obj.pixels){
+        obj.tile.width=sw;obj.tile.height=sh;
+        obj.pixels=obj.ctx.createImageData(sw,sh);
+        obj.depth=new Float32Array(sw*sh);
+      }
+      rasterize(obj,screen,{left:box.left,top:box.top,width:sw,height:sh,ratio:factor},obj.pixels.data,obj.depth);
+      obj.ctx.putImageData(obj.pixels,0,0);
+      const foot=screen(obj.x,obj.y,0);
+      ctx.fillStyle='#5b382533';
+      ctx.beginPath();ctx.ellipse(foot.x,foot.y,box.width*.37,box.width*.1,0,0,2*Math.PI);ctx.fill();
+      ctx.drawImage(obj.tile,box.left,box.top,sw/factor,sh/factor);
+    }
+  }
   function draw(now) {
     frame = 0;
     if (destroyed) return;
@@ -206,6 +242,7 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
     let movingModel=false;
     if(renderer)movingModel=renderer.draw(state,width,height,scale,distance,now,highlight,motion.matches,dusk,night);
     else image.style.transform=`translate(${width/2}px,${height/2}px) perspective(${distance}px) rotateX(${state.pitch}rad) rotateZ(${-state.bearing}rad) scale(${scale}) translate(${-state.x}px,${-state.y}px)`;
+    if(!renderer) drawSoftware();
     // Labels only need re-layout when the camera or a hovered model moves.
     if(view!==lastView||renderer?.objects.some(o=>o.movement>0&&o.movement<1)||!renderer){lastView=view;onChange({...center(),zoom:state.zoom,tilted,metersPerPixel:metersPerPixel(),bearing:state.bearing/radians});}
     if(animation||movingModel||dusk!==duskTarget||night!==nightTarget||spin)requestDraw();
@@ -286,13 +323,13 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
   }
   function setTimeOfDay(time){
     duskTarget=Number(time==='golden');nightTarget=Number(time==='night');
-    image.style.filter={golden:'sepia(.35) saturate(1.25) hue-rotate(-12deg) brightness(.95)',night:'sepia(.85) hue-rotate(173deg) saturate(1.75) brightness(.55)'}[time]||'';
+    models.style.filter=image.style.filter={golden:'sepia(.35) saturate(1.25) hue-rotate(-12deg) brightness(.95)',night:'sepia(.85) hue-rotate(173deg) saturate(1.75) brightness(.55)'}[time]||'';
     requestDraw();
   }
   function setHighlight(id){if(id!==highlight){highlight=id;requestDraw();}}
   function setVisiblePlaces(ids){
     visibleIds=new Set(ids);
-    for(const obj of renderer?.objects||[])obj.visible=visibleIds.has(obj.id);
+    for(const obj of renderer?.objects||software)obj.visible=visibleIds.has(obj.id);
     if(!visibleIds.has(highlight))setHighlight(null);
     if(hovered&&!visibleIds.has(hovered))hover(null);
     requestDraw();
@@ -361,7 +398,7 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
     requestDraw();
   });
   listen(canvas, 'webglcontextlost', e => {
-    e.preventDefault();renderer=null;container.dataset.renderMode='image';canvas.hidden=true;image.hidden=false;hover(null);requestDraw();
+    e.preventDefault();renderer=null;syncRenderer();hover(null);requestDraw();
   });
   listen(canvas,'webglcontextrestored',buildScene);
   const observer = new ResizeObserver(resize);
@@ -386,7 +423,12 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
       try{renderer=makeRenderer(canvas,grid,image,locations,elevation,props);}catch{renderer=null;}
     }
     lastView='';
-    container.dataset.renderMode=renderer?'models':'image';
+    syncRenderer();
+  }
+  function syncRenderer() {
+    software=!renderer&&ctx?locations.map(softwareModel):[];
+    models.hidden=!software.length;
+    container.dataset.renderMode=renderer?'models':software.length?'software':'image';
     canvas.hidden=!renderer;image.hidden=Boolean(renderer);
     setVisiblePlaces(visibleIds);
   }
