@@ -26,3 +26,13 @@ test('distances from Abu Dhabi city point the right way', () => {
   assert.equal(fromAbuDhabi(24.4539, 54.3773).km, 0);
   assert.equal(fromAbuDhabi(24.333, 52.600).direction, 'west'); // Sir Bani Yas
 });
+
+test('every place lists two or three things to do, each with an https source', () => {
+  for (const p of places) {
+    assert.ok(p.activities?.length >= 2 && p.activities.length <= 3, p.id + ' needs 2-3 activities');
+    for (const a of p.activities) {
+      assert.ok(a.text?.trim(), p.id);
+      assert.equal(new URL(a.source).protocol, 'https:', p.id);
+    }
+  }
+});

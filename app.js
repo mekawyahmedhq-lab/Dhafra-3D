@@ -395,6 +395,14 @@ function localLink(p) {
   return '';
 }
 
+// Arabic text replaces each activity's English text by position; the source link stays from places.js.
+function thingsToDo(p) {
+  const items=byId.get(p.id).activities||[];
+  if(!items.length) return '';
+  return `<section class="activities"><h3>${t('Things to do')}</h3><ul>${items.map((a,i)=>
+    `<li><a ${external} href="${a.source}">${lang==='ar'?arabicPlaces[p.id].activities[i]:a.text}${icon('external')}</a></li>`).join('')}</ul></section>`;
+}
+
 function detail(p) {
   const far=fromAbuDhabi(p.lat,p.lon);
   const added=trip.includes(p.id);
@@ -412,7 +420,7 @@ function detail(p) {
       <button class="primary" data-trip="${p.id}" aria-pressed="${added}">${icon(added?'minus':'plus')}${t(added?'Remove from trip':'Add to trip')}</button>
       <a class="secondary" ${external} href="${directions(p)}">${icon('direction')}${t(p.id==='sir-bani-yas'?'Directions to jetty':'Get directions')}</a>
     </div>
-    <p class="lead">${p.summary}</p>${localLink(p)}<p>${p.detail}</p>
+    <p class="lead">${p.summary}</p>${localLink(p)}<p>${p.detail}</p>${thingsToDo(p)}
     <a class="source-link" ${external} href="${p.source}">${p.sourceName}${icon('external')}</a>
     <section id="quiz">${quiz(p)}</section>
   </div>${tourBar(p)}`;

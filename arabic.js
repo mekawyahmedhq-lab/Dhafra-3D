@@ -194,5 +194,6 @@ export const arabicLabels = {
   'The dunes, palms and buildings are illustrated in 3D. Landmarks are enlarged to make them visible at the scale of the region. Place details include photographs and directions to the actual locations.': 'تظهر الكثبان والنخيل والمباني في مجسّمات ثلاثية الأبعاد. كبّرنا المعالم لتراها بوضوح على خريطة المنطقة. وستجد في تفاصيل كل وجهة صوراً وإرشادات للوصول إلى موقعها الفعلي.',
   'Geographic sources and licenses': 'مصادر البيانات الجغرافية وتراخيصها',
   'Place photography': 'صور الوجهات',
+  'Things to do': 'ماذا تفعل هنا',
   'Photographers, original images and licenses': 'المصوّرون والصور الأصلية وتراخيصها',
 };

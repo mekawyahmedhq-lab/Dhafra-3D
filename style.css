@@ -198,6 +198,11 @@ main{display:flex;flex:1;min-height:0;position:relative}
 .reorder{display:grid}
 .reorder button{height:29px}
 .itinerary>button{width:100%;margin-bottom:9px}
+.activities{margin:16px 0 4px}
+.activities h3{font-size:15px;margin:0 0 6px}
+.activities ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.activities a{display:flex;gap:8px;align-items:center;min-height:40px;padding:6px 12px;border-radius:10px;background:var(--mint);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none}
+.activities a svg{width:14px;height:14px;flex:none;margin-inline-start:auto}
 #quiz{background:#f5eddb;padding:17px;border-radius:17px;margin-top:20px}
 #quiz .kicker{color:#815522}#quiz h3{margin:7px 0 11px;line-height:1.25}
 #quiz>div{display:flex;flex-wrap:wrap;gap:6px}
