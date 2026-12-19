@@ -300,6 +300,21 @@ dialog textarea{width:100%;margin-top:18px;padding:12px;border:1px solid var(--l
   main{margin-bottom:calc(58px + env(safe-area-inset-bottom))}
   #toast{bottom:calc(64px + env(safe-area-inset-bottom))}
 }
+/* Touch screens and phone or iPad-sized windows: finger-sized targets of about 44 px, and pins that never zoom the page. Short screens below keep their compact sizes. */
+@media(pointer:coarse),(max-width:930px){
+  .map-tools button{width:44px;height:44px}
+  .map-tools{top:calc(var(--edge) + 54px)}
+  #compass{width:46px;height:46px}
+  .group button{height:40px;min-width:40px}
+  .marker{touch-action:none}
+  .marker::before{content:"";position:absolute;inset:-7px -3px}
+  #map-footer button{min-height:40px}
+  #guide-toggle{padding-block:9px}
+  .round{width:40px;height:40px}
+  .listing .round{width:44px;height:44px}
+  .poster-controls button{width:40px;height:40px}
+  .reorder button{height:36px;min-width:36px}
+}
 @media(max-width:374px){
   header{padding-inline:9px}.brand{font-size:20px;gap:5px}.brand img{width:24px;height:24px}
   .actions{gap:8px}#flyover{padding-inline:8px}

@@ -1,9 +1,9 @@
-import { places, fromAbuDhabi } from './places.js?v=6';
-import { createMap } from './map.js?v=6';
-import { icon, fillIcons } from './icons.js?v=6';
-import { arabicPlaces, arabicLabels } from './arabic.js?v=6';
-import { routes, harvest, validIds, parseTrip, matches, distance } from './trip.js?v=6';
-import { challenges } from './passport.js?v=6';
+import { places, fromAbuDhabi } from './places.js?v=7';
+import { createMap } from './map.js?v=7';
+import { icon, fillIcons } from './icons.js?v=7';
+import { arabicPlaces, arabicLabels } from './arabic.js?v=7';
+import { routes, harvest, validIds, parseTrip, matches, distance } from './trip.js?v=7';
+import { challenges } from './passport.js?v=7';
 
 const categories = {
   all:        { label: 'All',              singular: 'All',            color: '#525846' },
@@ -234,6 +234,8 @@ function renderPins() {
     node.innerHTML='<span class="marker-body">'+(routeView()?i+1:icon(p.category))+'</span><span class="marker-label">'+p.name+'</span>';
     node.classList.toggle('active',p.id===selectedId);
     node.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch') showPreview(p);});
+    // On touch screens a pin hands its finger to the map, so dragging or pinching from a pin still moves the map; a tap still opens the place.
+    node.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&map?.grab){e.preventDefault();map.grab(e,p.id);}});
     node.addEventListener('pointerleave',scheduleHidePreview);
     node.addEventListener('focus',()=>{if(node.matches(':focus-visible')) showPreview(p);});
     node.addEventListener('blur',scheduleHidePreview);
@@ -818,6 +820,8 @@ fillIcons();
 translate();
 renderResults();
 setGuide(true);
+// Safari zooms the whole page on a pinch over pins or map buttons; the map handles its own pinch instead.
+$('map-pane').addEventListener('gesturestart',e=>e.preventDefault());
 map=createMap($('terrain'),{
   onChange:scheduleLayout,
   onInteract:()=>{hidePreview();endCinematic();stopTour();},

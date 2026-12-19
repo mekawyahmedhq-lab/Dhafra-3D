@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = 'al-dhafra-3d:' + scope + ':';
-const cacheName = prefix + 'v6'; // Bump for every release of bundled files.
+const cacheName = prefix + 'v7'; // Bump for every release of bundled files.
 const files = [
   './', 'manifest.webmanifest', 'style.css', 'app.js', 'icons.js', 'places.js', 'arabic.js',
   'trip.js', 'passport.js', 'map.js', 'world-render.js', 'landmarks.js', 'scenery.js',
@@ -14,7 +14,7 @@ const files = [
 ].map(path => versioned(new URL(path, scope).href));
 
 function versioned(url) {
-  return /\.(js|css)$/.test(url) ? url + '?v=6' : url;
+  return /\.(js|css)$/.test(url) ? url + '?v=7' : url;
 }
 
 async function install() {

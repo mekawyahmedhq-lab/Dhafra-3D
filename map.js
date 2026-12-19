@@ -1,7 +1,7 @@
 // Local mosaic coordinates in Web Mercator at zoom 10.
-import { places } from './places.js?v=6';
-import { sceneryItems } from './scenery.js?v=6';
-import { WORLD_WIDTH as W, WORLD_HEIGHT as H, COLS, ROWS, makeRenderer, softwareModel, rasterize } from './world-render.js?v=6';
+import { places } from './places.js?v=7';
+import { sceneryItems } from './scenery.js?v=7';
+import { WORLD_WIDTH as W, WORLD_HEIGHT as H, COLS, ROWS, makeRenderer, softwareModel, rasterize } from './world-render.js?v=7';
 const asset = name => new URL(`./assets/${name}`, import.meta.url).href;
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -348,30 +348,60 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
   const local = event => { const rect = surface.getBoundingClientRect(); return { x: event.clientX - rect.left, y: event.clientY - rect.top }; };
   function gesture() {
     const [a, b] = pointers.values();
-    return b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, gap: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) } : { ...a, gap: 1 };
+    return b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, gap: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), angle: Math.atan2(b.y - a.y, b.x - a.x) } : { ...a, gap: 1 };
+  }
+  // Turn the map around the point between two fingers, so that point stays under them.
+  function twistAt(turn, at) {
+    const anchor = planeOffset(at.x, at.y);
+    state.bearing -= turn; metrics();
+    const target = planeOffset(at.x, at.y);
+    state.x += anchor.x - target.x; state.y += anchor.y - target.y;
+    constrain(); requestDraw();
+  }
+  let lastTap = null, twist = 0, twisting = false;
+  // Begins a drag, pinch or tap. A pin passes its own place in, so a drag that starts on a pin still moves the map.
+  function begin(e, place) {
+    stop(); onInteract(); container.focus({ preventScroll: true });
+    const at=local(e);
+    // Fingers wobble more than a mouse, so a touch only counts as a drag once it travels further.
+    press=pointers.size?null:{...at,id:e.pointerId,place:place||targetAt(at),orbit:e.button===2||e.shiftKey,slop:e.pointerType==='mouse'?4:10};
+    twist=0;twisting=false;
+    pointers.set(e.pointerId,at);surface.setPointerCapture(e.pointerId);surface.style.cursor='grabbing';
   }
   listen(surface, 'pointerdown', e => {
     if (e.button !== 0 && e.button!==2) return;
-    stop(); onInteract(); container.focus({ preventScroll: true });
-    const at=local(e);
-    press=pointers.size?null:{...at,id:e.pointerId,place:targetAt(at),orbit:e.button===2||e.shiftKey};
-    pointers.set(e.pointerId,at);surface.setPointerCapture(e.pointerId);surface.style.cursor='grabbing';
+    begin(e);
   });
   listen(surface,'contextmenu',e=>e.preventDefault());
   listen(surface,'pointerleave',()=>{if(!pointers.size)hover(null);});
   listen(surface, 'pointermove', e => {
     if(!pointers.has(e.pointerId)){if(e.pointerType!=='touch')hover(targetAt(local(e)));return;}
     const previous = gesture(); pointers.set(e.pointerId, local(e)); const next = gesture();
-    if(press&&Math.hypot(next.x-press.x,next.y-press.y)>4){press.dragged=true;hover(null);surface.style.cursor='grabbing';}
+    if(press&&Math.hypot(next.x-press.x,next.y-press.y)>press.slop){press.dragged=true;hover(null);surface.style.cursor='grabbing';}
     if(press?.orbit){state.bearing-=(next.x-previous.x)*.005;constrain();requestDraw();}
-    else scaleAt(next.gap / previous.gap, previous, next);
+    else {
+      scaleAt(next.gap / previous.gap, previous, next);
+      if(next.angle!==undefined&&previous.angle!==undefined){
+        let turn=next.angle-previous.angle;
+        turn-=Math.round(turn/(2*Math.PI))*2*Math.PI;
+        // Only turn once the fingers clearly twist, so a plain pinch does not tilt the map sideways.
+        if(Math.abs(turn)<.5){twist+=turn;if(twisting||Math.abs(twist)>.2){twistAt(twisting?turn:twist,next);twisting=true;}}
+      }
+    }
   });
   const release=e=>{
     if(!pointers.has(e.pointerId))return;
     if(e.type==='pointerup'&&press?.id===e.pointerId&&!press.dragged&&!press.orbit){
-      const id=press.place || targetAt(local(e));if(id)onPick(id);
+      const at=local(e), id=press.place || targetAt(at);
+      if(id){lastTap=null;onPick(id);}
+      else if(e.pointerType!=='mouse'){
+        // Double tap empty ground to zoom in there, as in other map apps.
+        if(lastTap&&e.timeStamp-lastTap.time<350&&Math.hypot(at.x-lastTap.x,at.y-lastTap.y)<32){lastTap=null;scaleAt(1.8,at);}
+        else lastTap={...at,time:e.timeStamp};
+      }
     }
     press=null;pointers.delete(e.pointerId);
+    twist=0;twisting=false;
     if(!pointers.size)surface.style.cursor='grab';
   };
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) listen(surface, event, release);
@@ -433,7 +463,7 @@ export function createMap(container, { onChange = () => {}, onInteract = () => {
     setVisiblePlaces(visibleIds);
   }
   load().catch(() => { if (!destroyed) requestDraw(); });
-  return { project,projectLandmark,zoomBy,reset,fitPlaces,focus,flyover,resize,setHighlight,setVisiblePlaces,rotateBy,
+  return { project,projectLandmark,zoomBy,grab:(e,id)=>{if(e.button===0)begin(e,id);},reset,fitPlaces,focus,flyover,resize,setHighlight,setVisiblePlaces,rotateBy,
     getBearing:()=>state.bearing/radians,getCenter: center, getZoom: () => state.zoom, getMetersPerPixel: metersPerPixel,
     setTilted, isTilted: () => tilted, setTimeOfDay, setSpin,
     destroy() { destroyed = true; abort.abort(); observer.disconnect(); cancelAnimationFrame(frame); renderer?.dispose(); surface.remove(); },
