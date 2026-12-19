@@ -1,9 +1,9 @@
-import { places, fromAbuDhabi } from './places.js?v=5';
-import { createMap } from './map.js?v=5';
-import { icon, fillIcons } from './icons.js?v=5';
-import { arabicPlaces, arabicLabels } from './arabic.js?v=5';
-import { routes, harvest, validIds, parseTrip, matches, distance } from './trip.js?v=5';
-import { challenges } from './passport.js?v=5';
+import { places, fromAbuDhabi } from './places.js?v=6';
+import { createMap } from './map.js?v=6';
+import { icon, fillIcons } from './icons.js?v=6';
+import { arabicPlaces, arabicLabels } from './arabic.js?v=6';
+import { routes, harvest, validIds, parseTrip, matches, distance } from './trip.js?v=6';
+import { challenges } from './passport.js?v=6';
 
 const categories = {
   all:        { label: 'All',              singular: 'All',            color: '#525846' },
@@ -146,7 +146,7 @@ const isHarvest = () => ids().join()===harvest.stops.join();
 function itinerary() {
   const preview=view==='route';
   if(!visible.length) return `<div class="empty">${icon('route')}<p>${t('Choose places to build your trip, or start with a featured route.')}</p>
-    <button class="primary" data-view="explore">${t('Explore the map')}</button></div>${featured()}`;
+    <button class="primary" data-view="explore">${icon('explore')}${t('Explore the map')}</button></div>${featured()}`;
   const island=visible.some(p=>p.id==='sir-bani-yas'||p.id==='delma-museum');
   return `<div class="itinerary">
     ${isHarvest()?'<p class="route-intro">'+harvest.intro[lang]+'</p>':''}
