@@ -64,6 +64,7 @@ Al Dhafra 3D is a bilingual atlas of nine destinations. Its **Dunes to dates** t
 | 🌴 | **Festival trail** | Dunes to dates links Moreeb Dune, Liwa Oasis and Liwa Dates in one shareable route. |
 | 🔖 | **Save shop** | Bookmarks a local business so a visitor can reopen its online store from home. |
 | 🧳 | **Trip planner** | Add, reorder and share stops. Distances update as the order changes. |
+| 📝 | **Things to do** | Sourced activities on eight place cards, in English and Arabic. |
 | 🛂 | **Passport** | A short question at each place earns a digital stamp. |
 | 🌐 | **English and Arabic** | One tap switches the whole interface, including right-to-left layout and search. |
 | 🌅 | **Day, sunset and night** | Changes the light across the whole region. |
@@ -88,13 +89,13 @@ Two friends who have never visited Al Dhafra tried the atlas in person on 19 Dec
 | Tester | Feedback | Change | Commit | Retest |
 | --- | --- | --- | --- | --- |
 | **Mohammed Ragab** · iPad | Buttons too small, moving the map not smooth | Bigger buttons and pins, smoother drag and pinch, two-finger turn, double-tap zoom | [1a99993](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/1a999931fdc98ec38569e622fa796e4a8230e17a) | “It's improved. It's easier to move around and tap things now.” |
-| **Wagdy Wael** · laptop | Not many activities yet (Mohammed said the same) | Things to do at each place. Planned. | PENDING | PENDING |
+| **Wagdy Wael** · laptop | Not many activities yet (Mohammed said the same) | **Things to do** on eight place cards, with source links, in both languages | [c997881](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/c997881f8342f55facd89fd28af171ad16f57980) | PENDING |
 
 Full records: [round 1](docs/testing/round-1.md) · planned [round 2](docs/testing/round-2.md) · [judges’ guide](JUDGES.md#-real-users-and-what-changed)
 
 ## 🆕 Changes since Milestone 3
 
-The bilingual planner is now live. The festival trail arrived in [496e18c](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/496e18cf7b71171fdd3253899d40706aaa4604f9), and the [final release](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/1a999931fdc98ec38569e622fa796e4a8230e17a) on `main` adds the touch fixes. Together they add the festival trail, links from the dune and oasis, **Save shop**, bilingual store links and a captioned live demo. Browsers without WebGL can display the same 3D landmarks with a software renderer.
+The bilingual planner is now live. The festival trail arrived in [496e18c](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/496e18cf7b71171fdd3253899d40706aaa4604f9), the touch fixes in [1a99993](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/1a999931fdc98ec38569e622fa796e4a8230e17a), and the [final release](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/c997881f8342f55facd89fd28af171ad16f57980) on `main` adds sourced things to do and fixes empty route labels in the demo tour (release v8). Together they add the festival trail, links from the dune and oasis, **Save shop**, bilingual store links and a captioned live demo. Browsers without WebGL can display the same 3D landmarks with a software renderer.
 
 On 19 December I fixed the last two review findings that still applied: the map now stops orbiting when reduced motion is switched on, and labels are laid out again when the place guide opens or closes. The release also adds a home-screen icon, a link preview image, icons on the film page and an automated test run on every push.
 
@@ -127,7 +128,7 @@ Run the checks in another terminal with Node.js 22 or newer.
 node --test tests/*.test.mjs
 ```
 
-The 15 automated checks cover data, translations, challenges, geometry, route validation, distance, release versions and offline asset coverage. They also run on every push through the [test workflow](.github/workflows/tests.yml).
+The 16 automated checks cover data, translations, challenges, geometry, route validation, distance, release versions and offline asset coverage. They also run on every push through the [test workflow](.github/workflows/tests.yml).
 
 ## 🗂️ Project structure
 

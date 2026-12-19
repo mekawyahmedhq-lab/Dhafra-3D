@@ -40,7 +40,7 @@ The testers’ feedback is recorded separately below.
 | Tester | Feedback | Change | Commit | Retest |
 | --- | --- | --- | --- | --- |
 | **Mohammed Ragab** · iPad | “The buttons were small and moving the map didn't feel smooth.” | Bigger map buttons and pins. A drag that starts on a pin moves the map. A pinch no longer zooms the page. Two-finger turning and double-tap zoom. | [1a99993](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/1a999931fdc98ec38569e622fa796e4a8230e17a) | “Today I tried the updated version on my iPad, and it's improved. It's easier to move around and tap things now.” |
-| **Wagdy Wael** · laptop | “The map doesn't have many activities yet.” Mohammed said the same. | Things to do at each place, with a source link. Planned. | PENDING | PENDING |
+| **Wagdy Wael** · laptop | “The map doesn't have many activities yet.” Mohammed said the same. | A **Things to do** list on eight place cards, in English and Arabic, each linked to its source | [c997881](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/c997881f8342f55facd89fd28af171ad16f57980) | PENDING |
 
 **Next test.** [Round 2](docs/testing/round-2.md) asks both testers to save Liwa Dates and find it again an hour later without the link. Results are PENDING.
 
@@ -69,7 +69,7 @@ The route is the link between the landscape, a learning activity and a business.
 
 ## ✅ What is real
 
-- **Working now.** Nine real destinations with curated information, bilingual search, route planning, sharing, bookmarks, quiz stamps, offline atlas assets and external links to [Liwa Dates](https://liwadates.com/shop/) and directions. The business is independently listed. No partnership is claimed.
+- **Working now.** Nine real destinations with curated information, 18 sourced things to do, bilingual search, route planning, sharing, bookmarks, quiz stamps, offline atlas assets and external links to [Liwa Dates](https://liwadates.com/shop/) and directions. The business is independently listed. No partnership is claimed.
 - **Illustrated.** Terrain, lighting, wildlife and buildings are a simulation. Some models are offset for readability. Coordinates for directions are separate. Photos may illustrate a product or setting. See [map sources](MAP-CREDITS.md) and [photo credits](CREDITS.md).
 - **Outside the atlas.** Road navigation, ferry arrangements, purchases and availability are handled externally. The app does not verify visits, stock, income or sales.
 
@@ -108,7 +108,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 node --test tests/*.test.mjs
 ```
 
-The 15 automated checks cover data, translations, challenges, geometry, route validation, distance, release versions and offline asset coverage. They are separate from the Milestone 3 user feedback. They run automatically on every push through the [test workflow](.github/workflows/tests.yml).
+The 16 automated checks cover data, translations, challenges, geometry, route validation, distance, release versions and offline asset coverage. They are separate from the Milestone 3 user feedback. They run automatically on every push through the [test workflow](.github/workflows/tests.yml).
 
 **Final update, 19 December.** Two automated review findings still applied after the release and are fixed: the map now stops orbiting when reduced motion is switched on, and map labels are laid out again when the place guide opens or closes. The release number moved to v7 so returning visitors get the new files, and the site gained a home-screen icon and a link preview image.
 

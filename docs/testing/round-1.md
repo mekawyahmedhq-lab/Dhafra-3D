@@ -37,8 +37,8 @@
 | **Task** | Free walkthrough |
 | **What went wrong** | Nothing broke. The map does not have many activities yet, so it gives few reasons to actually go. |
 | **Proof** | PENDING |
-| **What I changed** | Planned for the next release: two or three things to do at each place, in English and Arabic, each with a source link. Commit PENDING. |
-| **Retest** | PENDING |
+| **What I changed** | Added a **Things to do** list to eight place cards, in English and Arabic. Each item links to the page that confirms it. Al Meel Fort has none, because nothing could be confirmed. Commit [c997881](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/c997881f8342f55facd89fd28af171ad16f57980). Mohammed asked for the same thing. |
+| **Retest** | PENDING. Planned as task 3 in [round 2](round-2.md). |
 
 **Exact words**
 
