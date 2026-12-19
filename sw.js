@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = 'al-dhafra-3d:' + scope + ':';
-const cacheName = prefix + 'v2'; // Bump for every release of bundled files.
+const cacheName = prefix + 'v3'; // Bump for every release of bundled files.
 const files = [
   './', 'manifest.webmanifest', 'style.css', 'app.js', 'icons.js', 'places.js', 'arabic.js',
   'trip.js', 'passport.js', 'map.js', 'world-render.js', 'landmarks.js', 'scenery.js',
@@ -11,7 +11,11 @@ const files = [
   'assets/liwa-oasis.webp', 'assets/moreeb-dune.webp', 'assets/sir-bani-yas.webp',
   'assets/qasr-al-sarab.webp', 'assets/delma-museum.webp', 'assets/mamsha-al-mugheirah.webp',
   'assets/liwa-dates.webp', 'assets/al-meel-fort.webp', 'assets/jamr.webp'
-].map(path => new URL(path, scope).href);
+].map(path => versioned(new URL(path, scope).href));
+
+function versioned(url) {
+  return /\.(js|css)$/.test(url) ? url + '?v=3' : url;
+}
 
 async function install() {
   const cache = await caches.open(cacheName);
@@ -33,7 +37,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   url.search = url.hash = '';
-  const key = url.href === scope + 'index.html' ? scope : url.href;
+  const key = url.href === scope + 'index.html' ? scope : versioned(url.href);
   if (!files.includes(key)) return;
   event.respondWith(caches.match(key, {cacheName}).then(hit => hit || fetch(request)));
 });
