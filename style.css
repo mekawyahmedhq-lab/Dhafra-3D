@@ -384,8 +384,104 @@ dialog textarea{width:100%;margin-top:18px;padding:12px;border:1px solid var(--l
 /* Festival trail and saved producer link */
 .itinerary .route-intro{font-size:15px;line-height:1.45;margin:0 0 14px;color:var(--ink)}
 .producer,.trail-link{background:var(--mint);border-radius:14px;margin:14px 0;padding:15px}
-.producer p{font-size:14px;margin:6px 0 11px}
-.producer .source-link{display:flex;width:fit-content;min-height:32px}
+.producer{padding:12px 14px 6px;border:1px solid #cbded3}
+.shop-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.producer .primary{flex:1;white-space:nowrap}
+.producer [aria-pressed=true] svg{fill:var(--gold);color:var(--gold)}
+.producer p{font-size:13px;margin:10px 0 0;color:#365b50}
+.producer a,.film-link,.saved-store{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-size:14px;font-weight:700;text-underline-offset:3px}
+.producer a{margin:0}
+.producer a svg,.film-link svg,.saved-store svg{height:16px;width:16px}
+.producer .contact{font-size:13px}
+.saved-store{margin:-6px 0 10px;color:#145747;grid-column:1/-1;justify-content:center;background:var(--mint);border-radius:10px;text-decoration:none}
+.listing:has(.saved-store){display:grid;grid-template-columns:1fr auto}
+.saved-store:hover{background:#d1e7d8}
+#details{scroll-padding-bottom:76px}
+#details:has(.producer) .detail-photo{height:clamp(120px,20vh,205px)}
+#details:has(.producer) .buttons{margin-top:10px}
+#details:has(.producer) .detail-body{padding-top:13px}
+#details:has(.producer) .distance{font-size:12px}
+#details:has(.producer) .lead{font-size:16px}
+.film-link{width:100%;justify-content:center;margin:0 0 10px}
+.itinerary #import{margin:14px 0 0}
+.itinerary #import+.buttons{margin-top:8px}
+.itinerary .buttons{margin-bottom:8px}
+.itinerary li>svg{margin-inline:8px;color:var(--muted)}
+[dir=rtl] .itinerary li>svg{transform:scaleX(-1)}
+.itinerary ol{margin:5px 0 10px}
+.itinerary li{position:relative}
+.itinerary li:not(:last-child) b::after{content:"";position:absolute;top:calc(50% + 16px);height:calc(100% - 30px);border-inline-start:2px dotted #a4b3aa}
+.itinerary li b{background:#145548}
+#guide-size,.connection,.offline-copy,.offline .online-copy{display:none}
+.offline .offline-copy{display:block}
+.offline:not(.showcase,.cinematic) .connection{display:block;position:absolute;bottom:calc(var(--edge) + 52px);inset-inline-start:var(--edge);max-width:calc(100% - 110px);background:#fff3ce;color:#442d13;padding:5px 10px;border-radius:12px;font-weight:650;font-size:12px;pointer-events:none}
+.play-demo{position:absolute;bottom:13px;inset-inline-start:122px;min-height:34px;gap:3px;padding:0 10px 0 6px;background:#ffda96;color:#38210d;border-radius:25px;font-size:13px}
+.play-demo:hover{background:#ffeac4}
+.play-demo svg{width:16px;height:16px}
+.festival #route-preview{background:linear-gradient(90deg,#280f02a3,transparent 93%)}
+[dir=rtl] .festival #route-preview{background:linear-gradient(270deg,#280f02a3,transparent 93%)}
+.festival #route-preview b{height:34px;padding-top:0;margin-bottom:-6px}
+.festival #route-preview strong{text-shadow:0 1px 6px #452011a0}
+@media(max-width:1080px){
+  .play-demo{inset-inline-start:124px;font-size:12px;padding-inline:6px 9px}
+}
+@media(max-width:930px),(pointer:coarse){
+  .play-demo{inset-inline-start:92px;min-height:40px;bottom:10px}
+  .festival .poster-controls{bottom:10px;inset-inline-end:10px}
+  .festival #route-preview b svg{display:none}
+  .festival #route-preview b{font-size:12px}
+  .festival #route-preview{padding-inline:12px}
+  .festival #route-preview b{margin-bottom:-12px;padding-bottom:3px}
+}
+@media(max-width:760px) and (orientation:portrait){
+  #guide{position:relative}
+  #guide.preview-route{height:54%}
+  #guide.expanded{height:calc(100% - 48px)}
+  #guide.expanded+#map-pane>*{visibility:hidden}
+  #guide.expanded+#map-pane #terrain{visibility:visible;pointer-events:none}
+  #guide-size{display:flex;position:absolute;top:-15px;inset-inline-start:calc(50% - 29px);width:58px;height:30px;background:var(--paper);border:1px solid #d8d9cd;border-radius:18px;box-shadow:0 1px 4px #24322817;z-index:4}
+  #guide-size::after{content:"";position:absolute;inset:-6px 0}
+  #guide-size svg{height:20px;width:20px}
+  #finder{padding-top:19px}
+  #finder[hidden]+#guide-scroll #guide-heading{padding-top:19px}
+  #guide.expanded #filters{max-height:calc(100dvh - 280px)}
+  .detail-photo{height:118px}
+  #details:has(.producer) .detail-photo{height:94px}
+  #details:has(.producer) .distance{display:none}
+  #details:has(.producer) .producer{margin:10px 0}
+  .producer p{margin-top:6px}
+  #route-preview{min-height:120px;justify-content:start}
+  #route-preview b,.festival #route-preview b{height:40px;bottom:6px;inset-inline-start:15px;margin:0;padding:0}
+  .play-demo{inset-inline-start:106px;bottom:6px;min-height:36px}
+  .poster-controls,.festival .poster-controls{bottom:6px}
+  .itinerary .route-intro{font-size:14px;margin-bottom:8px}
+  .showcase #guide-size{display:none}
+}
+@media(max-width:374px),(max-width:930px) and (orientation:landscape){
+  .play-demo{inset-inline-start:91px;font-size:11px;padding-inline:5px 7px}
+  .festival .poster-controls{inset-inline-end:6px;gap:4px}
+  .festival #route-preview b{font-size:12px}
+}
+@media(max-width:700px) and (orientation:landscape){
+  .festival #route-preview{min-height:158px;padding-bottom:61px}
+  .festival #route-preview b{height:auto;margin-bottom:0;padding:8px 0 0}
+  .festival .play-demo{inset-inline-start:10px}
+  .festival .poster-controls{bottom:10px}
+}
+@media(max-width:360px){
+  .festival .poster-controls button{width:35px;height:37px}
+  .festival .play-demo{inset-inline-start:102px}
+}
+@media(max-width:760px) and (orientation:portrait) and (max-height:690px){
+  #guide:not(.expanded,.detail,.preview-route){height:46%}
+  #guide.detail:not(.expanded){height:59%}
+  .showcase #guide.detail:not(.expanded){height:54%}
+  #details:has(.producer) .detail-photo{height:78px}
+  .photo-by{max-width:80%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;bottom:2px}
+}
+@media(max-height:540px) and (orientation:landscape){
+  #details:has(.producer) .detail-photo{height:80px}
+}
 .trail-link{width:100%;justify-content:start;font-weight:700;font-size:14px}
 .trail-link svg:last-child{margin-inline-start:auto}
 [dir=rtl] .trail-link svg:last-child{transform:scaleX(-1)}
@@ -397,4 +493,32 @@ dialog textarea{width:100%;margin-top:18px;padding:12px;border:1px solid var(--l
 @container map (max-width:520px) {
   #demo{padding:10px 12px;gap:8px;border-radius:12px}
   #demo p{font-size:12px;margin-top:2px}#demo button{font-size:12px;max-width:88px;padding:9px}
+}
+/* Return visits and dense landmark labels */
+.return-shop{display:flex;align-items:center;justify-content:space-between;background:#e4f0e8;margin:0 var(--pad) 12px;padding:8px 12px 8px 8px;border-radius:14px;gap:4px}
+.return-shop button{justify-content:start;text-align:start;font-size:16px;gap:10px;line-height:1.35}
+.return-shop img{width:46px;height:46px;object-fit:cover;border-radius:9px}
+.return-shop small{display:block;font-size:12px;color:#34594a;font-weight:550}
+.return-shop a{display:flex;align-items:center;gap:6px;font-size:13px;min-height:42px;font-weight:700;text-underline-offset:3px}
+.return-shop a svg{width:15px;height:15px}
+.marker.offset:after{content:"";position:absolute;top:50%;left:var(--leader-x);width:var(--leader-length);height:2px;background:var(--deep);box-shadow:0 0 2px #fffcf6;transform-origin:0 50%;transform:rotate(var(--leader-angle));clip-path:inset(0 0 0 13px);pointer-events:none}
+[dir=rtl] .return-shop{padding-inline:8px 12px}
+@media(max-width:760px) and (orientation:portrait){
+  .festival #route-preview b{bottom:4px}
+  .festival #route-preview b svg{display:block}
+  .return-shop{margin-bottom:8px;padding-block:5px}
+  .return-shop img{width:40px;height:40px}
+}
+@container map (max-width:345px){
+  .group button{min-width:33px;padding-inline:6px}
+  .time{left:50%}
+}
+@media (max-width:360px){
+  .festival #route-preview b svg{display:none}
+  .festival .play-demo{inset-inline-start:92px}
+}
+@container map (max-height:250px){
+  .showcase .group,.showcase #compass{visibility:hidden}
+  #demo{bottom:4px;inset-inline:4px;padding-block:6px}
+  #demo p{font-size:11px}
 }

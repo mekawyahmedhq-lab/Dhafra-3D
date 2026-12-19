@@ -17,10 +17,10 @@
   <link rel="preload" href="./assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/desert-world.webp" as="image" fetchpriority="high">
   <link rel="preload" href="./assets/dunes.bin" as="fetch" crossorigin>
-  <link rel="modulepreload" href="./map.js?v=9"><link rel="modulepreload" href="./world-render.js?v=9"><link rel="modulepreload" href="./landmarks.js?v=9">
-  <link rel="modulepreload" href="./scenery.js?v=9"><link rel="modulepreload" href="./places.js?v=9"><link rel="modulepreload" href="./icons.js?v=9">
-  <link rel="stylesheet" href="./style.css?v=9">
-  <script type="module" src="./app.js?v=9"></script>
+  <link rel="modulepreload" href="./map.js?v=10"><link rel="modulepreload" href="./world-render.js?v=10"><link rel="modulepreload" href="./landmarks.js?v=10">
+  <link rel="modulepreload" href="./scenery.js?v=10"><link rel="modulepreload" href="./places.js?v=10"><link rel="modulepreload" href="./icons.js?v=10">
+  <link rel="stylesheet" href="./style.css?v=10">
+  <script type="module" src="./app.js?v=10"></script>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 </head>
@@ -40,8 +40,9 @@
   </header>
   <main>
     <aside id="guide" aria-label="Explore the place guide">
+      <button id="guide-size" aria-controls="guide-scroll details" aria-expanded="false" aria-label="Full guide"></button>
       <div id="finder" role="search">
-        <label><i data-icon="search"></i><input type="search" id="search" autocomplete="off" aria-label="Find a place" placeholder="Search places or areas"></label>
+        <label><i data-icon="search"></i><input type="search" id="search" autocomplete="off" aria-label="Find a place" placeholder="Places or activities"></label>
         <button id="filter" aria-expanded="false" aria-controls="filters"><i data-icon="filter"></i><span data-text="Filters"></span></button>
         <div id="filters" role="group" aria-label="Filter by category" hidden></div>
       </div>
@@ -87,6 +88,7 @@
         <div class="scale"><span id="scale-number"></span><div id="scale-line"></div></div>
         <button id="credits-button"><i data-icon="info"></i><span data-text="Credits"></span></button>
       </div>
+      <span class="connection" role="status" data-text="Offline · External links need internet"></span>
       <div id="preview" hidden></div>
       <section id="demo" hidden>
         <div role="status"><strong id="demo-count"></strong><p id="demo-caption"></p></div>
@@ -104,6 +106,7 @@
     <p data-text="The dunes, palms and buildings are illustrated in 3D. Landmarks are enlarged to make them visible at the scale of the region. Place details include photographs and directions to the actual locations."></p>
     <a href="./MAP-CREDITS.md" target="_blank" rel="noopener" data-text="Geographic sources and licenses"></a>
     <a href="./CREDITS.md" target="_blank" rel="noopener" data-text="Photographers, original images and licenses"></a>
+    <a href="./watch.html" data-text="Watch the film · 44 seconds"></a>
     <p id="offline" role="status"></p>
   </dialog>
   <dialog id="share-dialog" aria-labelledby="copy-label">

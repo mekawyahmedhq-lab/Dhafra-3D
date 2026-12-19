@@ -1,9 +1,9 @@
-import { places, fromAbuDhabi } from './places.js?v=9';
-import { createMap } from './map.js?v=9';
-import { icon, fillIcons } from './icons.js?v=9';
-import { arabicPlaces, arabicLabels } from './arabic.js?v=9';
-import { routes, harvest, validIds, parseTrip, matches, distance } from './trip.js?v=9';
-import { challenges } from './passport.js?v=9';
+import { places, fromAbuDhabi } from './places.js?v=10';
+import { createMap } from './map.js?v=10';
+import { icon, fillIcons } from './icons.js?v=10';
+import { arabicPlaces, arabicLabels } from './arabic.js?v=10';
+import { routes, harvest, validIds, parseTrip, matches, distance, shopContact } from './trip.js?v=10';
+import { challenges } from './passport.js?v=10';
 
 const categories = {
   all:        { label: 'All',              singular: 'All',            color: '#525846' },
@@ -16,16 +16,28 @@ const categories = {
 const $ = id => document.getElementById(id);
 
 const labels = {
+  'Your saved shop':'متجرك المحفوظ',
+  'Places or activities':'ابحث عن وجهة أو نشاط',
   'Festival trail':'مسار المهرجان', 'Visit Liwa Dates online':'موقع تمور ليوا',
-  'Keep this shop handy':'احتفظ ببيانات المتجر', 'Save shop':'احفظ المتجر', 'Shop saved':'تم حفظ المتجر',
-  'Find it again in Saved, even after the festival.':'ستجد المتجر ضمن المحفوظات حتى بعد انتهاء المهرجان.',
+  'Save shop':'احفظ المتجر', 'Shop saved':'تم حفظ المتجر',
+  'Save here or keep the store link in your contacts.':'احفظ المتجر هنا أو احتفظ برابطه في جهات الاتصال.',
+  'Download contact':'تنزيل جهة الاتصال', 'Open store':'افتح المتجر',
+  '24s tour':'جولة ٢٤ ث', 'Festival tour · 24 seconds':'جولة المهرجان · ٢٤ ثانية',
+  'Watch the film · 44 seconds':'شاهد الفيلم · ٤٤ ثانية',
+  'See the hill climb':'شاهد سباق صعود التل', 'Earn an oasis stamp':'احصل على ختم الواحة',
+  'Keep the store link':'احتفظ برابط المتجر',
+  'You’re offline. Save the shop now and visit its site when you reconnect.':'أنت غير متصل بالإنترنت. احفظ المتجر الآن وافتح موقعه عند عودة الاتصال.',
+  'Offline · External links need internet':'دون اتصال · الروابط الخارجية تحتاج إلى الإنترنت',
+  'Preparing the offline atlas…':'جارٍ تجهيز الخريطة للاستخدام دون اتصال…',
+  'Offline copy unavailable. Keep this tab open.':'النسخة بلا اتصال غير متاحة. أبقِ هذه الصفحة مفتوحة.',
+  'Full guide':'الدليل الكامل', 'Show map':'عرض الخريطة',
   'See the festival trail':'استكشف مسار المهرجان',
   'Explore this route':'استكشف المسار', 'Route demo':'عرض المسار',
   'Moreeb Dune is the starting point. Where will you go after the race?':'البداية من تل مرعب. إلى أين ستذهب بعد السباق؟',
-  'Follow the palms. Read about the oasis and answer a question to earn a stamp.':'اتبع النخيل. اقرأ عن الواحة وأجب عن سؤال لتحصل على ختم.',
-  'Save the local shop. Its link stays in your guide when you go home.':'احفظ المتجر المحلي ليبقى رابطه في دليلك بعد العودة إلى المنزل.',
+  'Groundwater keeps Liwa’s palms green. Try the question to earn an oasis stamp.':'تروي المياه الجوفية نخيل ليوا. أجب عن السؤال لتحصل على ختم الواحة.',
+  'Palm fronds become gift boxes at Liwa Dates. Save the shop to find it again from home.':'في تمور ليوا تُصنع علب الهدايا من خوص النخيل. احفظ المتجر لتعود إليه من منزلك.',
   ...arabicLabels, 'My trip':'رحلتي', Passport:'جواز السفر', 'Guided tour':'جولة إرشادية',
-  'Search places or areas':'ابحث عن وجهة أو منطقة', Filters:'تصفية', 'Sort places':'ترتيب الوجهات',
+  Filters:'تصفية', 'Sort places':'ترتيب الوجهات',
   Featured:'مختارات', Name:'الاسم', 'From Abu Dhabi':'من أبوظبي', 'Skip intro':'تخطّي المقدمة',
   Close:'إغلاق', 'Copy link':'نسخ الرابط', 'All places':'كل الوجهات', 'Featured route':'مسار مختار',
   'Previous route':'المسار السابق','Next route':'المسار التالي', 'View route':'عرض المسار',
@@ -66,16 +78,18 @@ const mobile = matchMedia('(max-width:760px) and (orientation:portrait)');
 const portable = location.protocol==='file:';
 const reduced = matchMedia('(prefers-reduced-motion:reduce)');
 let view='explore', category='all', routeIndex=0, shared=[], visible=[], selectedId=null, previewId=null;
-let map, frame=0, previewTimer, pins=[], lastPositions=new Map(), toastTimer, wind, offline=false;
+let map, frame=0, previewTimer, pins=[], lastPositions=new Map(), toastTimer, wind;
+let offlineStatus='Preparing the offline atlas…';
 let touring=false, tourTimer, storyTimers=[], timeOfDay='day';
 const routeView = () => view==='route' || view==='trip';
-const stopCount = n => lang==='ar' ? (n===1?'محطة واحدة':n===2?'محطتان':`${n} محطات`) : `${n} ${n===1?'stop':'stops'}`;
+const stopCount = n => lang==='ar' ? (n===1?'محطة واحدة':n===2?'محطتان':n>10?`${n} محطة`:`${n} محطات`) : `${n} ${n===1?'stop':'stops'}`;
 const km = n => `${n} ${t('km')}`;
 const ids = () => visible.map(p=>p.id);
 const image = p => `<img decoding="async" src="${p.photo}" alt="${p.photoAlt}">`;
 const external = 'target="_blank" rel="noopener noreferrer"';
 const categoryStyle = p => `style="--category:${categories[p.category].color}"`;
 const area = p => `<span class="area">${icon('pin')}${p.area}</span>`;
+const sourceUrl = item => lang==='ar' && item.sourceAr ? item.sourceAr : item.source;
 const directions = p => p.directions || 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.lat+','+p.lon);
 const round = (name,label,attrs) => `<button class="round" aria-label="${label}" title="${label}" ${attrs}>${icon(name)}</button>`;
 const bookmark = p => round('bookmark',`${t('Save')} ${p.name}`,`data-save="${p.id}" aria-pressed="${saved.has(p.id)}"`);
@@ -95,26 +109,38 @@ function translate() {
     el.ariaLabel=t(el.dataset.label);
     if(el.closest('#map-pane') && el.matches('button')) el.title=el.ariaLabel;
   }
-  $('search').placeholder=t('Search places or areas');
+  $('search').placeholder=t('Places or activities');
   $('filters').innerHTML=Object.entries(categories).map(([key,c])=>
     `<button data-category="${key}" style="--category:${c.color}">${icon(key)}${t(c.label)}${icon('check')}</button>`).join('');
   for (const {el,name} of geos) el.textContent=t(name);
-  $('offline').textContent=offline?t('Atlas available offline. External links need internet.'):'';
+  $('offline').textContent=t(offlineStatus);
 }
 
 function featured() {
   const r=routes[routeIndex];
-  return `<div class="poster">
+  const demo=r===harvest && !reduced.matches;
+  return `<div class="poster${demo?' festival':''}">
     <button id="route-preview" data-route="${routeIndex}">
       <img src="assets/${r.art}.svg" alt="">
       <span class="kicker">${icon('route')} ${t(r===harvest?'Festival trail':'Featured route')}</span>
-      <strong>${r[lang]}</strong><span>${stopCount(r.stops.length)}</span>
+      <strong>${r[lang]}</strong><span>${stopCount(r.stops.length)}${r===harvest?' · '+place('liwa-dates').name:''}</span>
       <b>${t('View route')} ${icon('arrow')}</b>
     </button>
+    ${demo?`<button class="play-demo" aria-label="${t('Festival tour · 24 seconds')}">${icon('play')}${t('24s tour')}</button>`:''}
     <div class="poster-controls">
       ${round('chevronLeft',t('Previous route'),'data-step="-1"')}
       ${round('chevronRight',t('Next route'),'data-step="1"')}
     </div>
+  </div>`;
+}
+
+// A returning visitor can go straight from a fresh atlas to the saved store.
+function returnLink() {
+  if(view!=='explore' || $('featured').hidden || !saved.has('liwa-dates')) return '';
+  const shop=place('liwa-dates');
+  return `<div class="return-shop">
+    <button data-place="${shop.id}">${image(shop)}<span><small>${t('Your saved shop')}</small>${shop.name}</span></button>
+    <a ${external} href="${shop.shop[lang]}">${t('Open store')}${icon('external')}</a>
   </div>`;
 }
 
@@ -128,6 +154,7 @@ function listing(p) {
         ${$('sort').value==='near'?`<small>≈ ${km(far.km)} ${t(far.direction)} ${t('of Abu Dhabi city')}</small>`:''}
       </span>
     </button>${bookmark(p)}
+    ${view==='saved' && p.shop ? `<a class="saved-store" ${external} href="${p.shop[lang]}">${t('Visit Liwa Dates online')}${icon('external')}</a>` : ''}
   </article>`;
 }
 
@@ -143,28 +170,34 @@ function passport() {
 }
 
 const isHarvest = () => ids().join()===harvest.stops.join();
+function playLabel() {
+  return icon('play')+t(isHarvest()&&!reduced.matches?'24s tour':'Play route');
+}
 function itinerary() {
   const preview=view==='route';
+  const trail=isHarvest();
+  const prompts=['See the hill climb',stamps.has('liwa-oasis')?'Stamp earned':'Earn an oasis stamp','Keep the store link'];
   if(!visible.length) return `<div class="empty">${icon('route')}<p>${t('Choose places to build your trip, or start with a featured route.')}</p>
     <button class="primary" data-view="explore">${icon('explore')}${t('Explore the map')}</button></div>${featured()}`;
   const island=visible.some(p=>p.id==='sir-bani-yas'||p.id==='delma-museum');
   return `<div class="itinerary">
-    ${isHarvest()?'<p class="route-intro">'+harvest.intro[lang]+'</p>':''}
+    ${trail?'<p class="route-intro">'+harvest.intro[lang]+'</p>':''}
     <h2>${stopCount(visible.length)}${visible.length>1?' · '+km(distance(visible)):''}</h2>
     ${visible.length>1?`<p>${t('Straight-line distance between stops.')}</p>`:''}
+    ${preview?`<button id="import" class="primary">${icon(newTripStops().length?'plus':'route')}${t(newTripStops().length?(trip.length?'Add new stops':'Add to trip'):'View my trip')}</button>`:''}
     <div class="buttons">
-      <button class="primary" id="play-route">${icon('play')}${t('Play route')}</button>
+      <button class="${preview?'secondary':'primary'}" id="play-route">${playLabel()}</button>
       <button id="share-trip" class="secondary">${icon('share')}${t('Share trip')}</button>
     </div>
     ${island?`<p class="note">${t('Island stops need a separate boat or ferry crossing. Check the operator’s page before you travel.')}</p>`:''}
     <ol>${visible.map((p,i)=>`<li data-card="${p.id}">
-      <button data-place="${p.id}"><b>${i+1}</b>${image(p)}<span>${p.name}${area(p)}</span></button>
-      ${preview?'':`<div class="reorder">
+      <button data-place="${p.id}"><b>${i+1}</b>${image(p)}<span>${p.name}${trail?`<span class="area">${t(prompts[i])}</span>`:area(p)}</span></button>
+      ${preview?(p.shop?bookmark(p):icon('chevronRight')):`<div class="reorder">
         ${round('up',`${t('Move up')} · ${p.name}`,`data-move="-1" ${i===0?'disabled':''}`)}
         ${round('chevronDown',`${t('Move down')} · ${p.name}`,`data-move="1" ${i===visible.length-1?'disabled':''}`)}
       </div>${round('close',`${t('Remove from trip')} · ${p.name}`,`data-trip="${p.id}"`)}`}
     </li>`).join('')}</ol>
-    ${preview?`<button id="import" class="primary">${icon(newTripStops().length?'plus':'route')}${t(newTripStops().length?(trip.length?'Add new stops':'Add to trip'):'View my trip')}</button>`:''}
+    ${trail?`<a href="./watch.html" class="film-link">${icon('play')}${t('Watch the film · 44 seconds')}</a>`:''}
     <button data-view="explore" class="secondary">${icon('plus')}${t(preview?'Explore more':'Add a stop')}</button>
   </div>`;
 }
@@ -186,8 +219,14 @@ function renderResults() {
       if(!browse) return true;
       if(view==='saved'&&!saved.has(p.id) || category!=='all'&&p.category!==category) return false;
       const ar=arabicPlaces[p.id], label=categories[p.category].label;
-      return matches([p.name,p.area,p.summary,p.detail,label,ar.name,ar.area,ar.summary,ar.detail,labels[label]].join(' '),query);
+      return matches([p.name,p.area,p.summary,p.detail,label,ar.name,ar.area,ar.summary,ar.detail,labels[label],
+        ...(p.activities || []).map(item=>item.text),...(ar.activities || [])].join(' '),query);
     }).map(p=>place(p.id));
+    // A shop name should outrank a mention of the similarly named summer festival.
+    if(browse && query && $('sort').value==='default') {
+      const nameMatch=p=>matches(byId.get(p.id).name,query)||matches(arabicPlaces[p.id].name,query);
+      visible.sort((a,b)=>Number(nameMatch(b))-Number(nameMatch(a)));
+    }
     if(browse && $('sort').value==='az') visible.sort((a,b)=>a.name.localeCompare(b.name,lang));
     if(browse && $('sort').value==='near') visible.sort((a,b)=>fromAbuDhabi(a.lat,a.lon).km-fromAbuDhabi(b.lat,b.lon).km);
   }
@@ -196,7 +235,8 @@ function renderResults() {
   $('filter').classList.toggle('active',category!=='all');
   for (const b of $('filters').children) b.ariaPressed=String(b.dataset.category===category);
   $('featured').hidden=view!=='explore'||filtered;
-  $('featured').innerHTML=$('featured').hidden?'':featured();
+  $('featured').innerHTML=$('featured').hidden?'':returnLink()+featured();
+  $('guide').classList.toggle('preview-route',view==='route');
   const route=routes.find(r=>r.stops.join()===shared.join());
   const titles={explore:t(query?'Search results':category==='all'?'All places':categories[category].label),
     saved:t('Saved places'),trip:t('My trip'),route:route?.[lang]||t('Shared trip'),passport:t('Passport')};
@@ -254,7 +294,8 @@ function layoutMap() {
   const small=mobile.matches;
   const reserved=[];
   const parent=pane.getBoundingClientRect();
-  for (const control of pane.querySelectorAll('#view-control,.time,#compass,.map-tools,#map-footer')) {
+  for (const control of pane.querySelectorAll('#view-control,.time,#compass,.map-tools,#map-footer,#demo:not([hidden]),.offline .connection')) {
+    if(!control.offsetWidth || getComputedStyle(control).visibility==='hidden') continue;
     const rect=control.getBoundingClientRect();
     reserved.push({x:rect.left-parent.left-3,y:rect.top-parent.top-3,w:rect.width+6,h:rect.height+6});
   }
@@ -296,11 +337,30 @@ function layoutMap() {
       [Math.max(10,x-lw*.85),y+5], [Math.min(w-lw-10,x-lw*.15),y+5],
       [x+width*.43+4,top+3], [x-width*.43-lw-4,top+3]
     ];
+    // At regional scale the three Liwa forts compete for label space. Look
+    // just beyond the adjacent models and attach displaced labels to the fort.
+    const fort=p.id.endsWith('-fort') && width<100 && views.length>3;
+    const direct=candidates.length;
+    if(fort) {
+      for(const gap of [8,19,32,45]) {
+        for(const cy of [top-lh-gap,y+gap]) {
+          for(const cx of [x-lw*.15,x-lw*.85,x-lw/2,x+width*.45,x-width*.45-lw,x+width*.8,x-width*.8-lw]) candidates.push([cx,cy]);
+        }
+      }
+    }
     const crowded=w<400 && h<340 && views.length>5;
-    let box=(!crowded || selectedId===p.id) && candidates.map(([cx,cy])=>({x:cx,y:cy,w:lw,h:lh})).find(b=>
+    let box=(!crowded || selectedId===p.id) && candidates.map(([cx,cy],i)=>({x:cx,y:cy,w:lw,h:lh,offset:i>=direct})).find(b=>
       b.x>=3 && b.x+b.w<w-3 && b.y>=3 && b.y+b.h<h-3 &&
       !reserved.some(other=>overlap(b,other,2)));
-    node.classList.toggle("compact",!box);
+    node.classList.toggle('compact',!box);
+    node.classList.toggle('offset',!!box?.offset);
+    if(box?.offset) {
+      const anchor=Math.min(lw-12,Math.max(12,x-box.x));
+      const dy=(box.y<top?top:y)-box.y-lh/2, dx=x-box.x-anchor;
+      node.style.setProperty('--leader-x',anchor+'px');
+      node.style.setProperty('--leader-angle',Math.atan2(dy,dx)+'rad');
+      node.style.setProperty('--leader-length',Math.hypot(dx,dy)+'px');
+    }
     if(!box){
       const size=lh, half=size/2;
       const smallCandidates=[[x-half,y+3],[x-half,top-size-3],[x+width/2+3,y-size],[x-width/2-size-3,y-size],[x+7,y+8],[x-size-7,y+8],[x+width/2+2,top],[x-width/2-size-2,top]];
@@ -385,22 +445,26 @@ function tourBar(p) {
 }
 
 function localLink(p) {
-  if(p.id==='liwa-dates') return `<section class="producer">
-    <h3>${t('Keep this shop handy')}</h3><p>${t('Find it again in Saved, even after the festival.')}</p>
-    <button class="secondary" data-save="liwa-dates" aria-pressed="${saved.has(p.id)}">${icon('bookmark')}<span>${t(saved.has(p.id)?'Shop saved':'Save shop')}</span></button>
-    <a class="source-link" ${external} href="${p.shop[lang]}">${t('Visit Liwa Dates online')}${icon('external')}</a>
+  if(p.shop) return `<section class="producer">
+    <div class="shop-actions">
+      <button class="primary" data-save="${p.id}" aria-pressed="${saved.has(p.id)}">${icon('bookmark')}<span>${t(saved.has(p.id)?'Shop saved':'Save shop')}</span></button>
+      <a class="source-link" ${external} href="${p.shop[lang]}" aria-label="${t('Visit Liwa Dates online')}">${t('Open store')}${icon('external')}</a>
+    </div>
+    <p class="online-copy">${t('Save here or keep the store link in your contacts.')}</p>
+    <p class="offline-copy">${t('You’re offline. Save the shop now and visit its site when you reconnect.')}</p>
+    <a class="contact" download="${p.id}.vcf" href="data:text/vcard;charset=utf-8,${encodeURIComponent(shopContact(p,lang))}">${icon('download')}${t('Download contact')}</a>
   </section>`;
   if(harvest.stops.includes(p.id) && !(routeView() && isHarvest()))
     return `<button class="trail-link" data-route="0">${icon('route')}${t('See the festival trail')}${icon('arrow')}</button>`;
   return '';
 }
 
-// Arabic text replaces each activity's English text by position; the source link stays from places.js.
+// Match translated activities by position and prefer the publisher’s Arabic page where available.
 function thingsToDo(p) {
   const items=byId.get(p.id).activities||[];
   if(!items.length) return '';
   return `<section class="activities"><h3>${t('Things to do')}</h3><ul>${items.map((a,i)=>
-    `<li><a ${external} href="${a.source}">${lang==='ar'?arabicPlaces[p.id].activities[i]:a.text}${icon('external')}</a></li>`).join('')}</ul></section>`;
+    `<li><a ${external} href="${sourceUrl(a)}">${lang==='ar'?arabicPlaces[p.id].activities[i]:a.text}${icon('external')}</a></li>`).join('')}</ul></section>`;
 }
 
 function detail(p) {
@@ -416,12 +480,13 @@ function detail(p) {
     <span class="kicker">${icon(p.category)}${catName(p)}</span>
     <h1 id="detail-title">${p.name}</h1>
     ${area(p)}<p class="distance">≈ ${km(far.km)} ${t(far.direction)} ${t('of Abu Dhabi city')} · ${t('Straight line')}</p>
+    ${p.shop?localLink(p):''}
     <div class="buttons">
-      <button class="primary" data-trip="${p.id}" aria-pressed="${added}">${icon(added?'minus':'plus')}${t(added?'Remove from trip':'Add to trip')}</button>
+      <button class="${p.shop?'secondary':'primary'}" data-trip="${p.id}" aria-pressed="${added}">${icon(added?'minus':'plus')}${t(added?'Remove from trip':'Add to trip')}</button>
       <a class="secondary" ${external} href="${directions(p)}">${icon('direction')}${t(p.id==='sir-bani-yas'?'Directions to jetty':'Get directions')}</a>
     </div>
-    <p class="lead">${p.summary}</p>${localLink(p)}<p>${p.detail}</p>${thingsToDo(p)}
-    <a class="source-link" ${external} href="${p.source}">${p.sourceName}${icon('external')}</a>
+    <p class="lead">${p.summary}</p>${p.shop?'':localLink(p)}<p>${p.detail}</p>${thingsToDo(p)}
+    <a class="source-link" ${external} href="${sourceUrl(p)}">${p.sourceName}${icon('external')}</a>
     <section id="quiz">${quiz(p)}</section>
   </div>${tourBar(p)}`;
 }
@@ -429,11 +494,27 @@ function detail(p) {
 function setGuide(open) {
   if(!open) stopTour();
   $('guide').hidden=!open;
+  if(!open && $('guide').classList.contains('expanded')) setExpanded(false);
   const b=$('guide-toggle');
   b.ariaExpanded=String(open);
   b.innerHTML=icon(open?'expand':'list')+`<span>${t(open?'Full map':'Show places')}</span>`;
   b.ariaLabel=t(open?'Full map':'Show places');
   map?.resize();
+  scheduleLayout();
+}
+
+function setExpanded(expanded) {
+  $('guide').classList.toggle('expanded',expanded);
+  $('map-pane').inert=expanded;
+  const button=$('guide-size');
+  button.ariaExpanded=String(expanded);
+  button.ariaLabel=t(expanded?'Show map':'Full guide');
+  button.innerHTML=icon(expanded?'chevronDown':'up');
+  map?.resize();
+  if(selectedId && map && !expanded) {
+    const p=place(selectedId);
+    map.focus(p.lon,p.lat);
+  }
   scheduleLayout();
 }
 
@@ -540,6 +621,10 @@ function toggleSaved(id) {
     map.fitPlaces(ids());
   } else {
     for(const el of document.querySelectorAll(`[data-save="${id}"]`)) el.ariaPressed=String(saved.has(id));
+    if(id==='liwa-dates' && !$('featured').hidden) {
+      $('featured').querySelector('.return-shop')?.remove();
+      $('featured').insertAdjacentHTML('afterbegin',returnLink());
+    }
     const label=$('details').querySelector('.producer button span');
     if(label) label.textContent=t(saved.has(id)?'Shop saved':'Save shop');
     updateNav();
@@ -565,9 +650,9 @@ function editTrip(id) {
 
 async function share(hash,title) {
   stopTour();
-  const url=location.href.split('#')[0]+hash;
+  const url=location.origin+location.pathname+hash;
   const stops=selectedId?[place(selectedId)]:visible;
-  const text=portable?stops.map((p,i)=>`${i+1}. ${p.name} · ${p.area}\n${p.source}\n${directions(p)}`).join('\n\n'):url;
+  const text=portable?stops.map((p,i)=>`${i+1}. ${p.name} · ${p.area}\n${sourceUrl(p)}\n${directions(p)}`).join('\n\n'):url;
   try {
     if(navigator.share) await navigator.share(portable?{title,text}:{title,url});
     else {
@@ -586,34 +671,50 @@ async function share(hash,title) {
 
 // The short showcase runs the same cards, camera and route preview as a visitor.
 // It never imports stops, awards stamps, changes language or writes to storage.
-let demoTimer=0;
+let demoTimer=0, demoScroll=0, demoOrigin='route';
 function leaveDemo() {
   clearTimeout(demoTimer);
+  clearTimeout(demoScroll);
   $('demo').hidden=true;
   document.body.classList.remove('showcase');
+  scheduleLayout();
 }
-function playDemo() {
+function finishDemo() {
   leaveDemo();
+  showView(demoOrigin);
+  $('play-route')?.focus({preventScroll:true});
+}
+function playDemo(origin='route') {
+  leaveDemo();
+  if($('guide').classList.contains('expanded')) setExpanded(false);
+  demoOrigin=origin;
   shared=harvest.stops;
-  showView('route');
+  showView(origin);
   if(reduced.matches) return;
   const captions=[
     'Moreeb Dune is the starting point. Where will you go after the race?',
-    'Follow the palms. Read about the oasis and answer a question to earn a stamp.',
-    'Save the local shop. Its link stays in your guide when you go home.'
+    'Groundwater keeps Liwa’s palms green. Try the question to earn an oasis stamp.',
+    'Palm fronds become gift boxes at Liwa Dates. Save the shop to find it again from home.'
   ];
   document.body.classList.add('showcase');
   $('demo').hidden=false;
   function step(i) {
     if(i===harvest.stops.length) {
-      leaveDemo();
-      showView('route');
+      finishDemo();
       return;
     }
     openPlace(harvest.stops[i]);
     setHash('#demo');
     $('demo-count').textContent=t('Route demo')+' · '+(i+1)+' / 3';
     $('demo-caption').textContent=t(captions[i]);
+    // Reveal the live quiz and contact actions without taking any action for the visitor.
+    const target=$('details').querySelector(i===1?'#quiz':'.producer');
+    if(target) demoScroll=setTimeout(()=>{
+      const details=$('details');
+      const offset=target.getBoundingClientRect().top-details.getBoundingClientRect().top;
+      const space=details.clientHeight-($('details').querySelector('.tour-row')?.offsetHeight || 0);
+      if(offset+target.offsetHeight>space) details.scrollBy({top:offset-Math.max(12,(space-target.offsetHeight)/2),behavior:'smooth'});
+    },2500);
     demoTimer=setTimeout(()=>step(i+1),8000);
   }
   step(0);
@@ -646,6 +747,7 @@ function setTimeOfDay(time) {
 }
 
 function playFlyover() {
+  setExpanded(false);
   showView('explore');
   if(reduced.matches) { openPlace(visible[0].id,true); return; }
   document.body.classList.add('cinematic');
@@ -698,6 +800,12 @@ function refreshSearch() {
   map.fitPlaces(ids());
 }
 $('search').oninput=refreshSearch;
+$('search').onkeydown=e=>{
+  if(e.key==='Enter' && !e.isComposing && visible.length) {
+    e.preventDefault();
+    openPlace(visible[0].id);
+  }
+};
 $('sort').onchange=renderResults;
 $('filter').onclick=()=>setFilters($('filters').hidden);
 $('filters').onclick=e=>{
@@ -714,13 +822,18 @@ function interruptDemo() {
   leaveDemo();
   if(selectedId) setHash('#'+selectedId);
 }
-$('demo-exit').onclick=()=>{leaveDemo();showView('route');};
+$('demo-exit').onclick=finishDemo;
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#demo')) interruptDemo();},true);
 document.addEventListener('keydown',e=>{if(!e.target.closest('#demo')||e.key==='Escape') interruptDemo();},true);
 $('details').addEventListener('wheel',interruptDemo,{passive:true});
 document.addEventListener('click',e=>{
   interruptDemo();
   if(!e.target.closest('#filter,#filters')) setFilters(false);
+  if(!navigator.onLine && e.target.closest('a[href^="https:"],a[href$="watch.html"]')) {
+    e.preventDefault();
+    toast(t('Offline · External links need internet'));
+    return;
+  }
   const b=e.target.closest('button');
   if(!b) return;
   const d=b.dataset;
@@ -759,7 +872,11 @@ document.addEventListener('click',e=>{
       $('feedback').textContent=t('Try again');
     }
   } else if(b.id==='back') back();
-  else if(b.id==='play-route') openPlace(visible[0].id,true);
+  else if(b.classList.contains('play-demo')) playDemo();
+  else if(b.id==='play-route') {
+    if(isHarvest()&&!reduced.matches) playDemo(view);
+    else openPlace(visible[0].id,true);
+  }
   else if(b.id==='share-trip') share('#trip='+ids().join(','),t('My trip')+' · '+t('Al Dhafra'));
   else if(b.id==='share-place') share('#'+selectedId,place(selectedId).name);
   else if(b.id==='tour-toggle') touring?stopTour():openPlace(selectedId,true);
@@ -776,7 +893,15 @@ for(const event of ['pointerover','focusin']) $('results').addEventListener(even
 });
 for(const event of ['pointerleave','focusout']) $('results').addEventListener(event,scheduleHidePreview);
 
+$('guide-size').onclick=()=>setExpanded(!$('guide').classList.contains('expanded'));
 $('guide-toggle').onclick=()=>setGuide($('guide').hidden);
+mobile.addEventListener('change',()=>setExpanded(false));
+reduced.addEventListener('change',()=>{
+  if(reduced.matches && !$('demo').hidden) finishDemo();
+  if(reduced.matches && storyTimers.length) showView('explore');
+  if($('play-route')) $('play-route').innerHTML=playLabel();
+  if(!$('featured').hidden) $('featured').innerHTML=returnLink()+featured();
+});
 $('flyover').onclick=playFlyover;
 $('skip').onclick=()=>showView('explore');
 $('sound').onclick=toggleSound;
@@ -798,6 +923,7 @@ $('language').onclick=()=>{
   lang=lang==='en'?'ar':'en';
   save('language',lang);
   translate();
+  setExpanded($('guide').classList.contains('expanded'));
   setGuide(true);
   renderResults();
   if(selectedId) detail(place(selectedId));
@@ -816,6 +942,7 @@ document.addEventListener('keydown',e=>{
     if(storyTimers.length) showView('explore');
     else if(!$('filters').hidden) {setFilters(false);$('filter').focus();}
     else if($('guide').hidden) setGuide(true);
+    else if($('guide').classList.contains('expanded')) setExpanded(false);
     else if(selectedId) back();
     else if(view==='route') showView('explore');
   }
@@ -824,8 +951,16 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden) {interrupt
 $('details').addEventListener('wheel',stopTour,{passive:true});
 $('details').addEventListener('touchmove',stopTour,{passive:true});
 
+function connectionChanged() {
+  document.body.classList.toggle('offline', !navigator.onLine);
+  scheduleLayout();
+}
+window.addEventListener('offline',connectionChanged);
+window.addEventListener('online',connectionChanged);
+connectionChanged();
 fillIcons();
 translate();
+setExpanded(false);
 renderResults();
 setGuide(true);
 // Safari zooms the whole page on a pinch over pins or map buttons; the map handles its own pinch instead.
@@ -848,9 +983,17 @@ if(location.hash) followLink();
 window.addEventListener('hashchange',followLink);
 window.addEventListener('resize',measureLabels);
 measureLabels();
-if(!portable && 'serviceWorker' in navigator && window.isSecureContext) {
-  navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
-    offline=true;
-    $('offline').textContent=t('Atlas available offline. External links need internet.');
-  }).catch(()=>{ /* The online atlas still works in browsers with storage disabled. */ });
+function setOfflineStatus(status) {
+  offlineStatus=status;
+  $('offline').textContent=t(status);
 }
+const unavailable=()=>setOfflineStatus('Offline copy unavailable. Keep this tab open.');
+if(!portable && 'serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('./sw.js').then(registration=>{
+    const worker=registration.installing;
+    worker?.addEventListener('statechange',()=>{
+      if(worker.state==='redundant'&&!registration.active) unavailable();
+    });
+    return navigator.serviceWorker.ready;
+  }).then(()=>setOfflineStatus('Atlas available offline. External links need internet.')).catch(unavailable);
+} else unavailable();

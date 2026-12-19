@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = 'al-dhafra-3d:' + scope + ':';
-const cacheName = prefix + 'v9'; // Bump for every release of bundled files.
+const cacheName = prefix + 'v10'; // Bump for every release of bundled files.
 const files = [
   './', 'manifest.webmanifest', 'style.css', 'app.js', 'icons.js', 'places.js', 'arabic.js',
   'trip.js', 'passport.js', 'map.js', 'world-render.js', 'landmarks.js', 'scenery.js',
@@ -15,13 +15,16 @@ const files = [
 ].map(path => versioned(new URL(path, scope).href));
 
 function versioned(url) {
-  return /\.(js|css)$/.test(url) ? url + '?v=9' : url;
+  return /\.(js|css)$/.test(url) ? url + '?v=10' : url;
 }
 
 async function install() {
   const cache = await caches.open(cacheName);
   // addAll commits the whole atlas together, preserving the last complete copy if the connection drops.
   await cache.addAll(files.map(url => new Request(url, {cache: 'no-cache', redirect: 'error'})));
+  // The loaded page keeps running. Its next navigation can use the complete
+  // release even if the visitor has left another atlas tab open.
+  await self.skipWaiting();
 }
 
 async function activate() {

@@ -1,4 +1,4 @@
-import { places } from './places.js?v=9';
+import { places } from './places.js?v=10';
 
 const ids = new Set(places.map(place => place.id));
 export const harvest = {
@@ -29,7 +29,7 @@ export function parseTrip(hash) {
 }
 
 export function matches(text, query) {
-  const fold = value => value.normalize('NFD').replace(/[\p{M}ـ]/gu, '').replace(/ى/g, 'ي').toLowerCase();
+  const fold = value => value.normalize('NFD').replace(/[\p{M}ـ’‘'ʼ]/gu, '').replace(/ى/g, 'ي').toLowerCase();
   const haystack = fold(text);
   return fold(query.trim()).split(/\s+/).every(word => haystack.includes(word));
 }
@@ -44,4 +44,31 @@ export function distance(stops) {
     km += 12742 * Math.asin(Math.sqrt(h));
   }
   return Math.round(km);
+}
+
+// A portable shop contact works even after the visitor clears site data.
+// Use vCard 3.0 with CRLF, escaped text and a 75-octet line limit, including
+// the leading space on continuations. Split only between Unicode characters.
+export function shopContact(shop, lang) {
+  const escape = text => text.replace(/[\\,;]/g, '\\$&').replace(/\r\n?|\n/g, '\\n');
+  const fold = line => {
+    const encoder = new TextEncoder();
+    let output = '', length = 0;
+    for (const char of line) {
+      const bytes = encoder.encode(char).length;
+      if (length + bytes > 75) {
+        output += '\r\n ';
+        length = 1;
+      }
+      output += char;
+      length += bytes;
+    }
+    return output;
+  };
+  const name = escape(shop.name);
+  return [
+    'BEGIN:VCARD', 'VERSION:3.0', 'FN:' + name, 'N:' + name + ';;;;',
+    'ORG:' + name, 'ADR;TYPE=WORK:;;;' + escape(shop.area) + ';;;AE',
+    'URL:' + shop.shop[lang], 'END:VCARD', ''
+  ].map(fold).join('\r\n');
 }

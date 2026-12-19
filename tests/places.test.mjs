@@ -13,8 +13,19 @@ test('all map listings have distinct IDs, a regional position, a source and a bu
     for (const field of ['name', 'area', 'detail', 'summary', 'photoAlt', 'photoCredit', 'sourceName']) {
       assert.ok(p[field]?.trim(), p.id + ' needs ' + field);
     }
-    for (const url of [p.source, p.photoSource, p.directions].filter(Boolean)) {
-      assert.equal(new URL(url).protocol, 'https:');
+    const urls = [p.source, p.photoSource];
+    if (p.directions) urls.push(p.directions);
+    if (p.id === 'liwa-dates') {
+      // The official branch directory is bilingual on one page.
+      assert.equal(p.source, 'https://linktr.ee/liwadates.official');
+      assert.equal(p.shop.en, 'https://liwadates.com/shop/');
+      assert.equal(p.shop.ar, 'https://liwadates.com/ar/shop/');
+    } else {
+      urls.push(p.sourceAr);
+      assert.notEqual(p.sourceAr, p.source, p.id);
+    }
+    for (const url of urls) {
+      assert.equal(new URL(url).protocol, 'https:', p.id);
     }
     const photo = await readFile(new URL('../' + p.photo, import.meta.url));
     assert.equal(photo.toString('ascii', 8, 12), 'WEBP', p.photo);
@@ -27,15 +38,20 @@ test('distances from Abu Dhabi city point the right way', () => {
   assert.equal(fromAbuDhabi(24.333, 52.600).direction, 'west'); // Sir Bani Yas
 });
 
-test('places list up to three things to do, each with an https source', () => {
+test('every destination has one to three activities with English and Arabic sources', () => {
   for (const p of places) {
-    // Only activities confirmed on an opened source are listed; Al Meel Fort and Jamr had too few.
-    const min = {'al-meel-fort': 0, jamr: 1, 'dhafeer-fort': 0, 'mezairaa-fort': 0}[p.id] ?? 2;
-    const list = p.activities ?? [];
-    assert.ok(list.length >= min && list.length <= 3, p.id + ' activities');
+    const list = p.activities;
+    assert.ok(list?.length >= 1 && list.length <= 3, p.id + ' activities');
+    assert.equal(new Set(list.map(a => a.text)).size, list.length, p.id);
     for (const a of list) {
       assert.ok(a.text?.trim(), p.id);
-      assert.equal(new URL(a.source).protocol, 'https:', p.id);
+      assert.notEqual(a.source, a.sourceAr, p.id);
+      for (const link of [a.source, a.sourceAr]) {
+        const url = new URL(link);
+        assert.equal(url.protocol, 'https:', p.id);
+        if (p.shop) assert.equal(url.origin, new URL(p.shop.en).origin, p.id);
+      }
+      assert.match(new URL(a.sourceAr).pathname, /^\/(ar|ae)\//, p.id);
     }
   }
 });

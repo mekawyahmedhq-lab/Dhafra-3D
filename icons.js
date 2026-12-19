@@ -1,4 +1,5 @@
 const paths = {
+  download:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>',
   explore:'<circle cx="12" cy="12" r="9.5"/><path d="m16.7 7.3-3 6.4-6.4 3 3-6.4z"/>',
   route:'<circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M8 6h9a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h9"/>',
   passport:'<rect x="4" y="2.5" width="16" height="19" rx="2"/><circle cx="12" cy="10" r="4"/><path d="M8 10h8M12 6a6 6 0 0 0 0 8 6 6 0 0 0 0-8M9 18h6"/>',
