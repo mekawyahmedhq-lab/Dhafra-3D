@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="194" height="52" viewBox="0 0 194 52" role="img">
+<title>Live demo</title>
+<rect width="194" height="52" rx="14" fill="#125146"/>
+<g fill="none" stroke="#fff8e8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M14 16L22 13L30 17L38 14V36L30 39L22 35L14 38ZM22 13V35M30 17V39"/></g>
+<text x="116" y="32" font-family="DejaVu Sans, sans-serif" font-weight="bold" text-anchor="middle" font-size="17" fill="#fff8e8">Live demo</text>
+</svg>
