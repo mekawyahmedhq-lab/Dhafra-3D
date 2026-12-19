@@ -29,3 +29,17 @@ test('the falcon flaps: its wing tips move and its body stays put', () => {
   assert.ok(motion.some((n,i)=>i%3===2 && n===0),'body vertices stay still');
   assert.ok(Math.max(...motion)>8);
 });
+
+import {softwareModel, rasterize} from '../world-render.js';
+
+test('all nine meshes render in software with opaque surfaces and a transparent background',()=>{
+  for(const {id} of places){
+    const obj=softwareModel({x:0,y:0,size:1,id});
+    const data=new Uint8ClampedArray(200*200*4),depth=new Float32Array(200*200);
+    rasterize(obj,(x,y,z)=>({x:x+100,y:118+.6*y-.8*z,w:1-(.8*y+.6*z)/1000}),
+      {left:0,top:0,width:200,height:200,ratio:1},data,depth);
+    assert.equal(data[3],0);
+    assert.ok(data.filter((v,i)=>i%4===3 && v===255).length>100,id);
+    assert.ok(depth.some(v=>Number.isFinite(v)&&v<1),id);
+  }
+});

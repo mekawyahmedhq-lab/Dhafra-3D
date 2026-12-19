@@ -1,4 +1,4 @@
-import { buildLandmark } from './landmarks.js?v=3';
+import { buildLandmark } from './landmarks.js?v=4';
 
 export const WORLD_WIDTH=4096, WORLD_HEIGHT=3584, COLS=321, ROWS=281;
 // Unit vectors toward the light. DAY matches the hillshade baked into desert-world.webp.
@@ -280,4 +280,53 @@ export function makeRenderer(canvas, heights, textureImage, locations, elevation
     },
     dispose(){for(const b of buffers)gl.deleteBuffer(b);gl.deleteTexture(texture);gl.deleteProgram(program);}
   };
+}
+
+// A small depth buffer per landmark keeps the same 3D meshes usable without WebGL.
+// The terrain underneath stays on the browser's CSS-transformed illustration.
+export function softwareModel(loc) {
+  const {positions,colors}=buildLandmark(loc.id);
+  const bounds=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
+  const shades=new Float32Array(positions.length/9);
+  for(let i=0;i<positions.length;i+=9) {
+    for(let j=0;j<9;j++) {
+      const axis=j%3, v=positions[i+j];
+      bounds[axis]=Math.min(bounds[axis],v);
+      bounds[axis+3]=Math.max(bounds[axis+3],v);
+    }
+    const x=positions[i+3]-positions[i], y=positions[i+4]-positions[i+1], z=positions[i+5]-positions[i+2];
+    const a=positions[i+6]-positions[i], b=positions[i+7]-positions[i+1], c=positions[i+8]-positions[i+2];
+    const u=y*c-z*b, v=z*a-x*c, w=x*b-y*a;
+    shades[i/9]=.69+.48*Math.abs((u*DAY[0]+v*DAY[1]+w*DAY[2])/(Math.hypot(u,v,w)||1));
+  }
+  return {...loc,positions,colors,bounds,shades,base:[loc.x,loc.y,0],movement:0,breathe:0,visible:true};
+}
+
+export function rasterize(obj, project, box, pixels, depth) {
+  const {positions:p,colors,shades,size}=obj;
+  const {left,top,width,height,ratio}=box;
+  depth.fill(Infinity);
+  pixels.fill(0);
+  const vertex=i=>{
+    const pt=project(obj.x+size*p[i],obj.y+size*p[i+1],size*p[i+2]);
+    return [(pt.x-left)*ratio,(pt.y-top)*ratio,pt.w];
+  };
+  for(let i=0;i<p.length;i+=9) {
+    const [x,y,z]=vertex(i),[x1,y1,z1]=vertex(i+3),[x2,y2,z2]=vertex(i+6);
+    const ax=x1-x,ay=y1-y,bx=x2-x,by=y2-y;
+    const det=ax*by-ay*bx;
+    if(Math.abs(det)<.001) continue;
+    const x0=Math.max(0,Math.floor(Math.min(x,x1,x2))), xmax=Math.min(width,Math.ceil(Math.max(x,x1,x2)));
+    const y0=Math.max(0,Math.floor(Math.min(y,y1,y2))), ymax=Math.min(height,Math.ceil(Math.max(y,y1,y2)));
+    const light=255*shades[i/9],r=colors[i]*light,g=colors[i+1]*light,b=colors[i+2]*light;
+    for(let j=y0;j<ymax;j++) for(let k=x0;k<xmax;k++){
+      const dx=k+.5-x, dy=j+.5-y, u=(dx*by-dy*bx)/det, v=(ax*dy-ay*dx)/det;
+      if(u<0||v<0||u+v>1)continue;
+      const at=j*width+k, d=z+(z1-z)*u+(z2-z)*v;
+      if(d>=depth[at]) continue;
+      depth[at]=d;
+      const offset=4*at;
+      pixels[offset]=r;pixels[offset+1]=g;pixels[offset+2]=b;pixels[offset+3]=255;
+    }
+  }
 }
