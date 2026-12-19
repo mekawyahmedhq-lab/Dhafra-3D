@@ -20,7 +20,7 @@
 <br><br>
 
 <a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/watch.html"><img src="docs/film.svg" width="176" alt="Watch the 44-second film"></a>
-<a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=7#demo"><img src="docs/tour.svg" width="176" alt="Play the 24-second interactive demo"></a>
+<a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=8#demo"><img src="docs/tour.svg" width="176" alt="Play the 24-second interactive demo"></a>
 <a href="JUDGES.md"><img src="docs/guide.svg" width="176" alt="Read the judges’ guide"></a>
 
 <br><br>
@@ -75,7 +75,7 @@ Al Dhafra 3D is a bilingual atlas of nine destinations. Its **Dunes to dates** t
 
 | Stop | What to try |
 | --- | --- |
-| **01 · Moreeb Dune** | Open [Dunes to dates](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=7#trip=moreeb-dune,liwa-oasis,liwa-dates) and select **Add to trip**. Move a stop in **My trip** and watch the map renumber. |
+| **01 · Moreeb Dune** | Open [Dunes to dates](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=8#trip=moreeb-dune,liwa-oasis,liwa-dates) and select **Add to trip**. Move a stop in **My trip** and watch the map renumber. |
 | **02 · Liwa Oasis** | Switch to **العربية** and search for **واحة ليوا**. Answer the groundwater question and check your **Passport**. |
 | **03 · Liwa Dates** | Select **Save shop**, reload and open **Saved**. Follow the store link or use **Share trip** to send a route preview. |
 
