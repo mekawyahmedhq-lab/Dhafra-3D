@@ -1,46 +1,67 @@
-# Al Dhafra 3D
+<p align="center">
+  <img src="docs/cover.svg" width="100%" alt="Al Dhafra 3D • Dunes to dates • Tatweer Hackathon, Track 2, Community">
+</p>
+<p align="center">
+  <a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/watch.html"><img src="docs/film.svg" width="176" alt="Watch the 44-second film"></a>
+  <a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=4#demo"><img src="docs/tour.svg" width="176" alt="Play the 24-second interactive demo"></a>
+  <a href="JUDGES.md"><img src="docs/guide.svg" width="176" alt="Read the judges’ guide"></a>
+</p>
 
-**Tatweer Hackathon · Track 2 · Community**
+**What happens after the last race at Moreeb Dune?** A visitor heads home from the festival. They might never hear about the local shop selling dates from Liwa.
 
-[Play the 24-second live demo](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=4#demo) · [Watch the 44-second video](https://mekawyahmedhq-lab.github.io/Dhafra-3D/demo.mp4) · [Explore the atlas](https://mekawyahmedhq-lab.github.io/Dhafra-3D/) · [Judges’ guide and evidence](JUDGES.md)
+Al Dhafra 3D is a bilingual atlas of nine destinations. Its **Dunes to dates** trail connects the hill climb to Liwa Oasis and a local producer in Madinat Zayed. Visitors can save the shop, reopen its online store from home and send a friend the route. No account is required.
 
-A visitor can name Moreeb Dune but may never learn which shop sells the dates grown around Liwa. How can a local producer stay within reach once the visitor goes home?
+## Try the trail
 
-Al Dhafra 3D turns the journey out of the festival into a three-stop story. Start where the hill climb takes place, see the oasis that supports the palms, then save a local producer. Visitors can reopen the shop’s own online store or send the route to a friend without creating an account.
+| Stop | What to try |
+| --- | --- |
+| **01 · Moreeb Dune** | Open [Dunes to dates](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=4#trip=moreeb-dune,liwa-oasis,liwa-dates) and select **Add to trip**. Move a stop in **My trip** and watch the map renumber. |
+| **02 · Liwa Oasis** | Switch to **العربية** and search for **واحة ليوا**. Answer the groundwater question and check your **Passport**. |
+| **03 · Liwa Dates** | Select **Save shop**, reload and open **Saved**. Follow the producer’s store link or use **Share trip** to send a route preview. |
 
-## Try it in a minute
-
-1. Open [Dunes to dates](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=4#trip=moreeb-dune,liwa-oasis,liwa-dates). Preview three stops, then select **Add to trip**. Reorder a stop in **My trip** to see the numbered map update.
-2. Open **Liwa Dates** and select **Save shop**. Refresh, open **Saved** and choose the shop again. **Visit Liwa Dates online** opens the producer’s own website.
-3. Select **العربية**. Search for **واحة ليوا** in Explore. Read the story, answer the question and check **Passport**. Switch back with **English**.
-4. Use **Share trip** to send a preview. Recipients choose whether to add stops. The link carries place IDs only.
+[Explore all nine places](https://mekawyahmedhq-lab.github.io/Dhafra-3D/) · [Watch the MP4](https://mekawyahmedhq-lab.github.io/Dhafra-3D/demo.mp4?v=2) · [Review testing and architecture](JUDGES.md)
 
 ## Changes since Milestone 3
 
-The bilingual planner was built on the Tatweer branch before 15 December. The final release brings it to the public site and adds **Dunes to dates**, links from the dune and oasis to that route, a dedicated save button and bilingual online shop links. A captioned demo plays the route in the atlas. A software renderer preserves the 3D models on browsers without WebGL. [See the release changes](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/10c94bc318cbc0c84030d2e4ec36b7dc72f11503).
+The bilingual planner is now live. The [final release](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/10c94bc318cbc0c84030d2e4ec36b7dc72f11503) adds the festival trail, links from the dune and oasis, **Save shop**, bilingual store links and a captioned live demo. Browsers without WebGL can display the same 3D landmarks with a software renderer.
 
-## Run and verify
+## Run locally
 
-No build step, API key, account or package installation is required. From the repository root, run the following with Python 3 and open [localhost](http://127.0.0.1:8000/).
+Serve the repository root with Python 3, then open [the atlas](http://127.0.0.1:8000/). There is no build step or API key.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Run the automated checks with Node.js 22 or newer.
+Run the checks in another terminal with Node.js 22 or newer.
 
 ```sh
 node --test tests/*.test.mjs
 ```
 
-## Explore and use offline
+<details>
+<summary><strong>Controls, offline use and privacy</strong></summary>
 
-Drag to pan, scroll or pinch to zoom and Shift-drag to rotate. On a focused map, use the arrow keys, +, − and Home. Escape goes back. The atlas supports reduced motion and can render the same 3D landmarks over an illustrated map without WebGL.
+Drag to pan, pinch or scroll to zoom and Shift-drag to rotate. On a focused map, use the arrow keys, +, − and Home. Escape goes back. The atlas respects reduced motion.
 
-On HTTPS or localhost, open **Credits** and wait for the offline status before disconnecting. Directions and external sites need internet. The browser stores bookmarks, trip order, language and stamps locally. Clearing site data clears them.
+On HTTPS or localhost, open **Credits** and wait for the offline status before disconnecting. Directions, the film and external sites need internet. Bookmarks, trips, language and stamps stay in this browser until site data is cleared. Shared links contain ordered place IDs.
 
-Miniatures are enlarged or shifted for visibility. Distances are approximate straight lines between stops. Check operators and directions before travelling, especially for island crossings. Quiz stamps indicate answers, not visits.
+Models can be enlarged or shifted for visibility. Distances are approximate straight lines. Check directions and ferry availability before travelling. Stamps record quiz answers only.
+
+</details>
+
+<details>
+<summary><strong>Project structure and deployment</strong></summary>
+
+| Area | Files |
+| --- | --- |
+| Interface | [index.html](index.html), [app.js](app.js), [style.css](style.css), [icons.js](icons.js) |
+| Bilingual content | [places.js](places.js), [arabic.js](arabic.js), [passport.js](passport.js) |
+| Planning and rendering | [trip.js](trip.js), [map.js](map.js), [landmarks.js](landmarks.js), [scenery.js](scenery.js), [world-render.js](world-render.js) |
+| Offline and checks | [sw.js](sw.js), [tests](tests/) |
 
 GitHub Pages serves the root of `main`. When changing bundled scripts or styles, update the release number across the HTML, module imports, service worker and offline tests.
 
-[Map credits](MAP-CREDITS.md) · [Photography and licences](CREDITS.md) · [Fonts](assets/fonts/)
+</details>
+
+[Map sources](MAP-CREDITS.md) · [Photography and licences](CREDITS.md) · [Fonts](assets/fonts/)

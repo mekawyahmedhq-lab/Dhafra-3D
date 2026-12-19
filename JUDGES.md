@@ -1,6 +1,6 @@
 # Al Dhafra 3D · Track 2 evidence
 
-[Play the live demo](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=4#demo) · [Watch the 44-second video](https://mekawyahmedhq-lab.github.io/Dhafra-3D/demo.mp4) · [Start with the interactive route](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=4#trip=moreeb-dune,liwa-oasis,liwa-dates) · [Open the shop card](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=4#liwa-dates)
+[Play the live demo](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=4#demo) · [Watch the 44-second video](https://mekawyahmedhq-lab.github.io/Dhafra-3D/watch.html) · [Start with the interactive route](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=4#trip=moreeb-dune,liwa-oasis,liwa-dates) · [Open the shop card](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=4#liwa-dates)
 
 **What happens after the hill climb?** A first-time visitor knows Moreeb Dune. A date producer in Madinat Zayed needs a way for that visitor to find the business again from home. Dunes to dates connects those two moments via the palms of Liwa Oasis.
 
@@ -16,7 +16,9 @@ The demo drives the live atlas for 24 seconds. Interact to take over at any poin
 | Open Liwa Dates. Select **Save shop** and reload. | Open **Saved**, then Liwa Dates. **Visit Liwa Dates online** takes you to the producer’s own store. |
 | Switch to Arabic and search for **Liwa Dates** in Explore. | The interface changes to right-to-left. The same destination and bookmark work across languages. |
 
-**Release check, 19 December.** On the published site in Chrome, I checked all three demo stops, the 73 km to 90 km change, the groundwater stamp, a saved shop after reload and both language-specific store links. Credits reported that the offline bundle was ready. This browser used the software renderer. The [captioned video](./demo.mp4) uses stills from that session. It shows the product walkthrough separately from the user feedback below.
+**Release check, 19 December.** On the published site in Chrome, I checked all three demo stops, the 73 km to 90 km change, the groundwater stamp, a saved shop after reload and both language-specific store links. Credits reported that the offline bundle was ready. This browser used the software renderer.
+
+The [44-second film](https://mekawyahmedhq-lab.github.io/Dhafra-3D/demo.mp4?v=2) combines screen captures from the working app with animation of its 3D models, AI narration, an original score and [timed captions](docs/demo.vtt). The return visit a week later illustrates the intended use. The two testers’ feedback is recorded separately below.
 
 ## Real users and what changed
 
@@ -41,7 +43,7 @@ flowchart TD
 
 Each place has a stable ID, category, coordinates, text, photo credit and source. The [route code](trip.js) uses the ordered IDs to compute great-circle distances, rounded once after summing the legs. Unknown or repeated stops invalidate a shared link. [Arabic text](arabic.js) and [questions](passport.js) use the same keys, so changing language preserves the plan.
 
-[Map code](map.js) projects coordinates and positions the miniatures. [Landmarks](landmarks.js) generates animated mesh data. The [renderer](world-render.js) draws terrain and models with WebGL. Without WebGL, a software depth buffer draws the same landmark meshes over an illustrated map using a 2D canvas. [The service worker](sw.js) caches the bundled atlas on HTTPS or localhost. The browser keeps personal state locally. There is no visitor database.
+[Map code](map.js) projects coordinates and positions the miniatures. [Landmarks](landmarks.js) generate animated mesh data. The [renderer](world-render.js) draws terrain and models with WebGL. Without WebGL, a software depth buffer draws the same landmark meshes over an illustrated map using a 2D canvas. [The service worker](sw.js) caches the bundled atlas on HTTPS or localhost. The browser keeps personal state locally. There is no visitor database.
 
 ## What is distinctive
 
