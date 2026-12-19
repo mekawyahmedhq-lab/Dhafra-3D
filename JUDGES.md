@@ -14,6 +14,10 @@ The [Edition 2 Community brief](https://tatweerhackathon.com/hackathon) asks tea
 | What can visitors do for the business? | Keep the store address, reopen the English or Arabic catalogue at home, or share the route with someone else. The shop gets a direct path for future enquiries or orders without having to join a new marketplace. |
 | What has been demonstrated? | Two visitor proxies tried the atlas. Their feedback led to concrete changes. Browser tests independently reproduce the route, shop save, offline reload and direct store link. No human return-rate or sales result is available. |
 
+## Local business outreach
+
+On 19 December 2026, the solo developer reports sending English and Arabic emails to Liwa Dates, Ghanayem Farm and Kharayf: **three businesses, six messages**. Each offered a free, independent listing without payment or partnership requirements and offered edits, photo replacement or removal on request. All three are **Sent / Awaiting reply**. No acceptance, reply, endorsement or partnership is claimed. The [outreach table and contact sources](docs/outreach.md) and [redacted screenshots with evidence limits](docs/evidence/README.md) distinguish sender-provided evidence from independent verification.
+
 **Why this trail?** The winter hill climb brings visitors to the dunes. The summer date harvest gives them a reason to return. In July 2026, the separate Liwa Dates Festival had 97 Rutab Market outlets and 68 Heritage Souq stalls, according to the [Abu Dhabi Media Office](https://www.mediaoffice.abudhabi/en/arts-culture/22nd-liwa-dates-festival-attracts-record-breaking-participation-and-visitor-numbers/). Those are festival figures. None are attributed to this app.
 
 A visitor could already [build a list in Google Maps](https://support.google.com/maps/answer/7280933?hl=en), read about [Tel Moreeb](https://visitabudhabi.ae/en/things-to-do/nature-and-wildlife/natural-wonders/tel-moreeb/) or look up [Liwa Oasis](https://abudhabiculture.ae/en/Cultural-Heritage/Tangible/Cultural-Landscapes-And-Oases/Liwa-Oasis). This trail puts the event, a groundwater question and a local product in one ordered link. Visitors see a date palm in the oasis, then learn how palm fronds become a [woven gift box](https://liwadates.com/product/mezaira-box/).
@@ -46,7 +50,7 @@ No residents or producers have tested the app. The records above are dated 19 De
 
 ## Pilot proposal
 
-1. **Verify the listing.** Use the [unsent outreach draft](docs/outreach.md) to ask the shop to check its name, photo, pickup details and store URL. Seek a second listing with a small grower who chooses how to receive enquiries. Offer correction and removal.
+1. **Follow up on outreach.** Await replies to the [three business contacts](docs/outreach.md). Ask each business to verify its details before describing a listing as approved. Offer correction and removal. Seek further listings only with the business's agreement.
 2. **Try the printed trail.** With organiser approval, invite ten first-time visitors to scan the [festival card](docs/festival-trail.pdf). Let them explore unprompted. Record how many reach the shop and save it, and whether language or connectivity gets in the way.
 3. **Check recall the next day.** Ask the same volunteers to reach the store without sending the link again. Record independent completions out of all ten and report nonresponses separately. A proposed target is seven successful returns. Ask those who got stuck where they looked first.
 4. **Check the benefit with the seller.** If the business opts in, ask it to count enquiries mentioning the trail for one week. Keep enquiries separate from purchases. Review wording with the seller before expanding. Collect aggregate counts only and no customer contact or order details.

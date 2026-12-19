@@ -55,6 +55,10 @@ The recordings are prepared statements read by the testers. These walkthroughs p
 
 [Testing records](docs/testing/round-1.md) · [Follow-up protocol](docs/testing/round-2.md) · [Evidence and limits](JUDGES.md)
 
+## Community engagement
+
+On 19 December 2026, the solo developer reports sending six emails in English and Arabic to three local businesses, offering free independent listings with no payment or partnership requirement. All three are **Sent / Awaiting reply**; no acceptance or endorsement is claimed. See the [outreach record](docs/outreach.md) and [redacted screenshots and evidence limits](docs/evidence/README.md).
+
 ## Run locally
 
 From the repository root with Python 3, run the following command. Open [the atlas](http://127.0.0.1:8000/), [the tour](http://127.0.0.1:8000/#demo) or [the film](http://127.0.0.1:8000/watch.html). The source uses ES modules, so serve it over HTTP. There is no build step.
@@ -92,7 +96,7 @@ GitHub Pages serves the root of main. The public links show the deployed release
 
 ## Credits and scope
 
-[Map sources](MAP-CREDITS.md) · [Photo licences](CREDITS.md) · [Font licences](assets/fonts/) · [Film captions](docs/demo.vtt) · [Unsent outreach draft](docs/outreach.md)
+[Map sources](MAP-CREDITS.md) · [Photo licences](CREDITS.md) · [Font licences](assets/fonts/) · [Film captions](docs/demo.vtt) · [Community outreach](docs/outreach.md)
 
 The geography is illustrative. Landmarks may be enlarged or moved to separate nearby models. Directions use separate coordinates or destinations. Straight-line totals exclude road detours and crossings. The producer controls stock and fulfilment. Passport stamps record quiz answers only.
 
