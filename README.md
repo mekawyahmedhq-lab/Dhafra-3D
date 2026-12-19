@@ -20,7 +20,7 @@
 <br><br>
 
 <a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/watch.html"><img src="docs/film.svg" width="176" alt="Watch the 44-second film"></a>
-<a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=4#demo"><img src="docs/tour.svg" width="176" alt="Play the 24-second interactive demo"></a>
+<a href="https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=7#demo"><img src="docs/tour.svg" width="176" alt="Play the 24-second interactive demo"></a>
 <a href="JUDGES.md"><img src="docs/guide.svg" width="176" alt="Read the judges’ guide"></a>
 
 <br><br>
@@ -35,14 +35,14 @@
 
 **What happens after the last race at Moreeb Dune?** A visitor heads home from the festival. They might never hear about the local shop selling dates from Liwa.
 
-Al Dhafra 3D is a bilingual atlas of nine destinations. Its **Dunes to dates** trail connects the hill climb to Liwa Oasis and a local producer in Madinat Zayed. Visitors can save the shop, reopen its online store from home and send a friend the route. No account is required.
+Al Dhafra 3D is a bilingual atlas of nine destinations. Its **Dunes to dates** trail connects the hill climb to Liwa Oasis and Liwa Dates, a date business with an online store and official branches, including a shop in Madinat Zayed. Small Liwa farms are the next step. Visitors can save the shop, reopen its online store from home and send a friend the route. No account is required.
 
 ## 📸 Screenshots
 
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/festival-trail.jpg" alt="The Dunes to dates trail with three numbered stops"><br><sub><b>Dunes to dates</b> · three stops, 73 km</sub></td>
-    <td width="50%"><img src="docs/screenshots/save-shop.jpg" alt="The Liwa Dates card with the shop saved"><br><sub><b>Save shop</b> · find the producer again after the festival</sub></td>
+    <td width="50%"><img src="docs/screenshots/save-shop.jpg" alt="The Liwa Dates card with the shop saved"><br><sub><b>Save shop</b> · find the shop again after the festival</sub></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/arabic.jpg" alt="The atlas in Arabic, laid out right to left"><br><sub><b>العربية</b> · the whole atlas switches to right-to-left</sub></td>
@@ -75,24 +75,26 @@ Al Dhafra 3D is a bilingual atlas of nine destinations. Its **Dunes to dates** t
 
 | Stop | What to try |
 | --- | --- |
-| **01 · Moreeb Dune** | Open [Dunes to dates](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=4#trip=moreeb-dune,liwa-oasis,liwa-dates) and select **Add to trip**. Move a stop in **My trip** and watch the map renumber. |
+| **01 · Moreeb Dune** | Open [Dunes to dates](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=7#trip=moreeb-dune,liwa-oasis,liwa-dates) and select **Add to trip**. Move a stop in **My trip** and watch the map renumber. |
 | **02 · Liwa Oasis** | Switch to **العربية** and search for **واحة ليوا**. Answer the groundwater question and check your **Passport**. |
-| **03 · Liwa Dates** | Select **Save shop**, reload and open **Saved**. Follow the producer’s store link or use **Share trip** to send a route preview. |
+| **03 · Liwa Dates** | Select **Save shop**, reload and open **Saved**. Follow the store link or use **Share trip** to send a route preview. |
 
 🗺️ [Explore all nine places](https://mekawyahmedhq-lab.github.io/Dhafra-3D/) · 🎬 [Watch the MP4](https://mekawyahmedhq-lab.github.io/Dhafra-3D/demo.mp4?v=2) · 🧪 [Review testing and architecture](JUDGES.md)
 
 ## 👥 What testers said
 
-Two people tried the working atlas and gave honest feedback.
+Two friends who have never visited Al Dhafra tried the atlas in person on 19 December 2026. They stand in for first-time visitors. No Al Dhafra residents have tested it yet.
 
-- **Mohammed Ragab** tried it on an iPad. He liked it, wanted more activities on the map, and found it harder to use on a tablet or phone.
-- **Wagdy Wael** tried it on a laptop. He said everything was nice, and that the map does not yet have many activities.
+| Tester | Feedback | Change | Commit | Retest |
+| --- | --- | --- | --- | --- |
+| **Mohammed Ragab** · iPad | Buttons too small, moving the map not smooth | Bigger buttons and pins, smoother drag and pinch, two-finger turn, double-tap zoom | [1a99993](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/1a999931fdc98ec38569e622fa796e4a8230e17a) | “It's improved. It's easier to move around and tap things now.” |
+| **Wagdy Wael** · laptop | Not many activities yet (Mohammed said the same) | Things to do at each place. Planned. | PENDING | PENDING |
 
-After Mohammed found the map hard to use on his iPad, I made the map buttons and pins bigger, let a drag that starts on a pin move the map, stopped a pinch from zooming the whole page, and added two-finger turning and double-tap zoom. Next, I plan to add activities to each place, as both testers asked. The [judges’ guide](JUDGES.md#-real-users-and-what-changed) has the details.
+Full records: [round 1](docs/testing/round-1.md) · planned [round 2](docs/testing/round-2.md) · [judges’ guide](JUDGES.md#-real-users-and-what-changed)
 
 ## 🆕 Changes since Milestone 3
 
-The bilingual planner is now live. The [final release](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/496e18cf7b71171fdd3253899d40706aaa4604f9) adds the festival trail, links from the dune and oasis, **Save shop**, bilingual store links and a captioned live demo. Browsers without WebGL can display the same 3D landmarks with a software renderer.
+The bilingual planner is now live. The festival trail arrived in [496e18c](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/496e18cf7b71171fdd3253899d40706aaa4604f9), and the [final release](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/1a999931fdc98ec38569e622fa796e4a8230e17a) on `main` adds the touch fixes. Together they add the festival trail, links from the dune and oasis, **Save shop**, bilingual store links and a captioned live demo. Browsers without WebGL can display the same 3D landmarks with a software renderer.
 
 On 19 December I fixed the last two review findings that still applied: the map now stops orbiting when reduced motion is switched on, and labels are laid out again when the place guide opens or closes. The release also adds a home-screen icon, a link preview image, icons on the film page and an automated test run on every push.
 
@@ -154,9 +156,10 @@ Models can be enlarged or shifted for visibility. Distances are approximate stra
 
 📍 [Map sources](MAP-CREDITS.md) · 📷 [Photography and licences](CREDITS.md) · 🔤 [Fonts](assets/fonts/)
 
-Liwa Dates is an independent business listed for visitors. No partnership is claimed.
+Liwa Dates is an independent business listed for visitors. It has not been contacted, and no partnership is claimed. A [permission request](docs/outreach.md) is drafted but not sent.
 
 **Development disclosure.** AI tools including Claude and ChatGPT/Codex assisted with implementation, testing and documentation. The app runs without an AI service.
+Older branches (`backup/main-before-rewrite`, `fix/coderabbit-review`) hold AI-assisted commits with `Co-Authored-By` trailers. `main` was tidied before submission, and every commit is authored by me, the solo entrant.
 
 ---
 

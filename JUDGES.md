@@ -2,9 +2,9 @@
 
 # Al Dhafra 3D · Track 2 evidence
 
-[Play the live demo](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=4#demo) · [Watch the 44-second video](https://mekawyahmedhq-lab.github.io/Dhafra-3D/watch.html) · [Start with the interactive route](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=4#trip=moreeb-dune,liwa-oasis,liwa-dates) · [Open the shop card](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=4#liwa-dates)
+[Play the live demo](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=7#demo) · [Watch the 44-second video](https://mekawyahmedhq-lab.github.io/Dhafra-3D/watch.html) · [Start with the interactive route](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=7#trip=moreeb-dune,liwa-oasis,liwa-dates) · [Open the shop card](https://mekawyahmedhq-lab.github.io/Dhafra-3D/?v=7#liwa-dates)
 
-**What happens after the hill climb?** A first-time visitor knows Moreeb Dune. A date producer in Madinat Zayed needs a way for that visitor to find the business again from home. Dunes to dates connects those two moments via the palms of Liwa Oasis.
+**What happens after the hill climb?** A first-time visitor knows Moreeb Dune but not the businesses around it. Dunes to dates takes that visitor via the palms of Liwa Oasis to Liwa Dates, a date business with an online store and official branches, and lets them find it again from home. Small Liwa farms with no online shop are the next step, and they have the most to gain.
 
 ## 🧭 Reproduce the experience
 
@@ -20,22 +20,29 @@ The demo drives the live atlas for 24 seconds. Interact to take over at any poin
 
 **Release check, 19 December.** On the published site in Chrome, I checked all three demo stops, the 73 km to 90 km change, the groundwater stamp, a saved shop after reload and both language-specific store links. Credits reported that the offline bundle was ready. This browser used the software renderer.
 
-The [44-second film](https://mekawyahmedhq-lab.github.io/Dhafra-3D/demo.mp4?v=2) combines screen captures from the working app with animation of its 3D models, AI narration, an original score and [timed captions](docs/demo.vtt). The return visit a week later illustrates the intended use. The two testers’ feedback is recorded separately below.
+The [44-second film](https://mekawyahmedhq-lab.github.io/Dhafra-3D/watch.html) has AI narration, an original score and [timed captions](docs/demo.vtt). Its scenes are of two kinds:
+
+| Time | Scene | Kind |
+| --- | --- | --- |
+| 0:00–0:09 | “After the last race” and “Take a little detour” | Illustration and animated 3D models |
+| 0:09–0:15 | The Dunes to dates route in the atlas | Screen capture of the working app |
+| 0:15–0:24 | “What keeps it green?” and the Liwa Dates title | Illustration with the app’s 3D models |
+| 0:24–0:29 | **Save shop** on the Liwa Dates card | Screen capture of the working app |
+| 0:29–0:38 | “One week later”, in English and then Arabic | Screen capture of the working app. The week-later return is acted out to show the intended use. |
+| 0:38–0:44 | End card with the link | Illustration |
+
+The testers’ feedback is recorded separately below.
 
 ## 👥 Real users and what changed
 
-Two people tried the working atlas. This was a small qualitative check. No task times, conversion rates or sales were measured.
+**Who tested.** Two friends who have never visited Al Dhafra. They stand in for first-time visitors. No Al Dhafra residents have tested the app yet. Both tried it in person on 19 December 2026 as a free walkthrough. Full records are in [testing round 1](docs/testing/round-1.md).
 
-| Tester | Device | What they told me |
-| --- | --- | --- |
-| **Mohammed Ragab** | iPad | He liked the atlas. Like Wagdy, he felt the map needs more activities, and he found it harder to use on a tablet or phone than on a bigger screen. |
-| **Wagdy Wael** | Laptop | He liked it and said everything looked good. His one point was that the map does not yet have many activities to do. |
+| Tester | Feedback | Change | Commit | Retest |
+| --- | --- | --- | --- | --- |
+| **Mohammed Ragab** · iPad | “The buttons were small and moving the map didn't feel smooth.” | Bigger map buttons and pins. A drag that starts on a pin moves the map. A pinch no longer zooms the page. Two-finger turning and double-tap zoom. | [1a99993](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/1a999931fdc98ec38569e622fa796e4a8230e17a) | “Today I tried the updated version on my iPad, and it's improved. It's easier to move around and tap things now.” |
+| **Wagdy Wael** · laptop | “The map doesn't have many activities yet.” Mohammed said the same. | Things to do at each place, with a source link. Planned. | PENDING | PENDING |
 
-**What changed after testing.** After Mohammed found the map hard to use on his iPad, I made the map buttons and pins bigger, let a drag that starts on a pin move the map, stopped a pinch from zooming the whole page, and added two-finger turning and double-tap zoom.
-
-**Next step.** Both testers asked for more to do on the map, so the next step is to add activities to each place, starting with the festival trail. This is planned, not finished.
-
-I kept the map and place cards. The question still open was whether someone could go from a familiar festival landmark to a business they could find again later. I added a festival route, an explicit **Save shop** action and a direct link to the online store. These changes are design decisions. A follow-up test should ask visitors to find the producer again the next day without being given the link.
+**Next test.** [Round 2](docs/testing/round-2.md) asks both testers to save Liwa Dates and find it again an hour later without the link. Results are PENDING.
 
 ## ⚙️ How it works
 
@@ -58,7 +65,7 @@ Each place has a stable ID, category, coordinates, text, photo credit and source
 
 ## ✨ What is distinctive
 
-The route is the link between the landscape, a learning activity and a business. A visitor can arrive via a shared three-stop link, find out what keeps the oasis green, and take the producer’s shop home as a bookmark. See `harvest` in [trip.js](trip.js) and `localLink`, `playDemo` and `followLink` in [app.js](app.js). The same map supports self-guided exploration and the demonstration.
+The route is the link between the landscape, a learning activity and a business. A visitor can arrive via a shared three-stop link, find out what keeps the oasis green, and take the shop home as a bookmark. See `harvest` in [trip.js](trip.js) and `localLink`, `playDemo` and `followLink` in [app.js](app.js). The same map supports self-guided exploration and the demonstration.
 
 ## ✅ What is real
 
@@ -66,11 +73,30 @@ The route is the link between the landscape, a learning activity and a business.
 - **Illustrated.** Terrain, lighting, wildlife and buildings are a simulation. Some models are offset for readability. Coordinates for directions are separate. Photos may illustrate a product or setting. See [map sources](MAP-CREDITS.md) and [photo credits](CREDITS.md).
 - **Outside the atlas.** Road navigation, ferry arrangements, purchases and availability are handled externally. The app does not verify visits, stock, income or sales.
 
-## 🏪 Operating a pilot
+## 🔍 Compared with what visitors use today
 
-I can maintain the site by checking business links before each festival, updating the bilingual records and publishing the static files. The current build needs no paid API, server database or app-store account. The pilot budget assumes AED 0 in new hosting fees on the existing GitHub Pages site. Content checks, translations and image permissions take staff time.
+Checked on 19 December 2026 against [Google Maps lists](https://support.google.com/maps/answer/7280933?hl=en), the [Experience Abu Dhabi page for Tel Moreeb](https://visitabudhabi.ae/en/things-to-do/nature-and-wildlife/natural-wonders/tel-moreeb/) and the [Abu Dhabi Culture page for Liwa Oasis](https://abudhabiculture.ae/en/Cultural-Heritage/Tangible/Cultural-Landscapes-And-Oases/Liwa-Oasis).
 
-A next pilot would give visitors the same link on a QR card and ask how many can retrieve the store unaided the next day. A willing business could separately compare aggregate referrals. The pilot has yet to measure either outcome.
+| | Google Maps lists | Experience Abu Dhabi | Abu Dhabi Culture | Al Dhafra 3D |
+| --- | --- | --- | --- | --- |
+| Save a place | Yes | Yes, **Save** | Not seen | Yes, **Save shop** |
+| Share a set of places | Yes, a list link | **Add to itinerary** | Not seen | Yes, an ordered route link |
+| Ready-made route from a festival landmark to a local business | Not seen | Not seen | Not seen | Yes, Dunes to dates |
+| Something to learn at each stop | Not seen | Visitor tips | History and heritage | A quiz stamp at each place |
+| Arabic | Not checked | Yes | Yes | Yes, right to left |
+| Works offline after one visit | Not checked | Not checked | Not checked | Yes, on HTTPS |
+
+What only this app does is join the three: a festival landmark, something to learn, and a business to find again, in one link that needs no account.
+
+## 🏪 Pilot plan
+
+**Aim, not a claim.** The aim is for a future operator, such as a festival organiser or a local tourism team, to run the trail. Nobody has been contacted and there is no partnership.
+
+1. **Now.** Run [round 2](docs/testing/round-2.md) with the same two testers.
+2. **Next.** Ask Liwa Dates, then a small Liwa farm, for permission to be listed, using the [draft message](docs/outreach.md). It has not been sent.
+3. **Then.** Test with Al Dhafra residents and first-time visitors, giving them the trail on a QR card and asking the next day how many can reach the store without help.
+
+**Cost.** AED 0 in hosting: GitHub Pages serves the static files, with no paid API, server database or app-store account. Content checks, translations and image permissions take my time. No visits, referrals or sales have been measured.
 
 ## 🧪 Run and verify
 
@@ -87,3 +113,4 @@ The 15 automated checks cover data, translations, challenges, geometry, route va
 **Final update, 19 December.** Two automated review findings still applied after the release and are fixed: the map now stops orbiting when reduced motion is switched on, and map labels are laid out again when the place guide opens or closes. The release number moved to v7 so returning visitors get the new files, and the site gained a home-screen icon and a link preview image.
 
 **Development disclosure.** AI tools including Claude and ChatGPT/Codex assisted with implementation, testing and documentation. The app runs without an AI service.
+Older branches (`backup/main-before-rewrite`, `fix/coderabbit-review`) hold AI-assisted commits with `Co-Authored-By` trailers. `main` was tidied before submission, and every commit is authored by me, the solo entrant.
