@@ -108,6 +108,15 @@ export function buildLandmark(id, items = []) {
       for(const k of [-1,1]) oval(crown[0]+k*h*.05,crown[1],crown[2]-h*.07,h*.043,h*.037,h*.075,C.date,6);
     });
   }
+  // A wind tower: a slotted shaft under a small cap, the Gulf's classic roofline.
+  function windTower(x,y,z,w,h) {
+    box(x,y,z,w,w,h,C.plaster);
+    for(const s of [-1,1]) for(const o of [-.25,.25]) {
+      box(x+s*(w/2),y+o*w,z+h*.55,.5,w*.14,h*.32,C.lamp);
+      box(x+o*w,y+s*(w/2),z+h*.55,w*.14,.5,h*.32,C.lamp);
+    }
+    box(x,y,z+h,w+1.2,w+1.2,1,C.limestone);box(x,y,z+h+1,w*.5,w*.5,1.2,C.ochre);
+  }
   function flag(x,y,z,h,width) {
     round(x,y,z,h,.8,.58,C.dark,6);
     const bottom=z+h-width*.52;
@@ -158,6 +167,10 @@ export function buildLandmark(id, items = []) {
     box(0,21,0,71,7.5,22,C.ochre);crenels(0,21,22,62);
     box(0,23,0,23,8,26,C.plaster);
     arch(0,27.3,0,11,18);
+    box(0,27.8,0,7.4,.5,13,C.timber);
+    for(const x of [-26,-13,13,26]) box(x,25.3,12,1,.6,4.4,C.lamp);
+    for(const x of [-25,0,25]) box(x,-24.2,10,1,.6,5,C.lamp);
+    box(0,-21,21,14,7,8,C.plaster);crenels(0,-21,29,12);box(0,-24.6,24,2.2,.5,3.5,C.lamp);
     for(const x of [-23,23]) arch(x,25.1,7,4.4,6.3,C.plaster);
     flag(-3,20,26,15,11);
   }
@@ -177,6 +190,10 @@ export function buildLandmark(id, items = []) {
     for (const x of [26,37]) arch(x,-5.1,26,4.8,9,C.ochre);
     box(1,18,2.2,43,18,.7,C.limestone);
     box(1,18,3,39,14,.8,C.aqua);
+    windTower(-40,-9,21,6,9);windTower(14,-17,21,6,8);
+    for(let i=0;i<11;i++) box(-19+(i-5)*4.6,-30,34,3,1,1.8,C.limestone);
+    for(const x of [-43,42]) oval(x,7,18,4,4,3,C.copper,8);
+    for(const x of [-2,13,21]) box(x,-27.8,24,2,.5,5,C.lamp);
     palm(28,21,27,.6,2);palm(-27,17,23,1.9,2);
   }
   function museum() {
@@ -194,11 +211,17 @@ export function buildLandmark(id, items = []) {
     for(let i=0;i<10;i++) box(-6-i*2.8,21.8,0,2.9,9,2+(9-i)*1.95,C.plaster);
     tube([-32,26.3,6],[-5.4,26.3,24],.7,.7,C.dark,5);
     for(let i=0;i<6;i++) box(-32+i*5.2,26.2,2+i*3.5,.7,.7,4.7,C.dark);
+    windTower(-33,-18,21,6,10);windTower(33,-18,21,6,8);
+    for(let i=0;i<14;i++) box(-37+i*6.2,-26.3,21,3,.8,1.6,C.limestone);
+    for(const x of [-20,-10]) box(x,16.9,6,3.4,.5,6,C.lamp);
     palm(38,20,23,-.7);
   }
   function oasis() {
     oval(-2,2,1.6,40,22,3.6,'#8b9d60',14);
-    oval(10,12,4,20,7,1.3,C.aqua,12);
+    oval(10,12,4,20,7,1.3,C.aqua,12);oval(8,11,5.2,12,3.6,.5,'#8fd3c8',10);
+    for(const [x,y,h] of [[-6,9,9],[-1,8,11],[26,14,8],[28,11,10],[17,5,8],[3,18,9],[13,19,8]])
+      tube([x,y,3.5],[x+.8,y,3.5+h],.35,.15,C.sage,4);
+    for(const [x,y,c] of [[-24,-8,C.sage],[10,-14,C.green],[-8,-14,C.leaf],[17,-2,C.deep],[-34,13,C.green]]) oval(x,y,4,4.2,3.6,2.2,c,7);
     for(const [x,y,h,a] of [[-31,3,30,2.3],[-18,-9,44,1.2],[1,-6,54,-.8],[23,-12,35,2.4],[31,4,39,.4],[-17,11,32,-2.6]]) palm(x,y,h,a,2);
   }
   function souq() {
@@ -218,6 +241,8 @@ export function buildLandmark(id, items = []) {
       box(x,17,2,12,8,6,C.timber);box(x,17,8,11,7,.8,C.reed);
       for(const dx of [-3,0,3]) oval(x+dx,17,9.2,2.1,2.5,1.7,x<0?C.date:C.ochre,5);
     }
+    box(-5,23.4,12.4,66,.5,.8,C.rust);
+    box(-5,5.3,22,18,.6,3,C.white);box(-5,5.65,22.6,14,.3,1.8,C.date);
     palm(34,-7,33,1.1);
   }
   function cafe(){
@@ -238,6 +263,9 @@ export function buildLandmark(id, items = []) {
         }
       });
     }
+    for(const x of [7,29]) {const y=x===7?9:17;round(x,y,20,3.5,.3,.3,C.dark,4);oval(x,y,24,1,1,1,C.ochre,5);}
+    for(const x of [-30,-6,18]) box(x,-24.6,8,3.2,.5,5,C.lamp);
+    box(-6,-12,20.4,70,1,1.6,C.ochre);
     palm(37,-15,35,.4);
   }
   function island() {
@@ -265,6 +293,10 @@ export function buildLandmark(id, items = []) {
         }
       });
     }
+    for(const [x,y,s,c] of [[-33,10,1,C.sage],[-26,15,.8,C.green],[28,-14,1.1,C.green],[34,6,.8,C.sage],[0,-17,.9,C.leaf]]) {
+      tube([x,y,2.5],[x,y,2.5+4*s],.55*s,.4*s,C.timber,5);oval(x,y,8*s,5*s,4.4*s,2.6*s,c,8);
+    }
+    oval(-8,14,3.5,5,3,2,C.stone,6);oval(15,-9,3.4,3.4,2.6,1.6,C.stone,6);
     oryx(11,9,1.05);oryx(22,-5,.70);
   }
   function boardwalk() {
@@ -287,6 +319,10 @@ export function buildLandmark(id, items = []) {
         for(const t of [0,.5,1]) tube(at(t,side,1.5),at(t,side,16),.65,.65,C.timber,5);
       }
     }
+    for(const [x,y,s] of [[-44,12,5],[14,-18,6],[-12,-22,5],[44,-1,5]]) {
+      round(x,y,1,s,1.2,.9,C.timber,5);oval(x,y,s+.8,s*.7,s*.65,s*.5,C.green,7);
+    }
+    for(const [x,y] of [[-24,-2],[1,-6],[21,12]]) {tube([x,y+3.7,16],[x,y+3.7,21],.35,.3,C.dark,4);oval(x,y+3.7,21.8,1,1,1.3,'#f0c36a',5);}
     box(39,16,11,13,13,1.2,C.timber);portico(39,16,12,15,15,12);
   }
   function dune() {
@@ -302,7 +338,7 @@ export function buildLandmark(id, items = []) {
     }
     for(let i=0;i<cols;i++) for(let j=0;j<steps;j++) for(const front of [false,true]) {
       const a=surface(i,j,front),b=surface(i+1,j,front),c=surface(i+1,j+1,front),d=surface(i,j+1,front);
-      const shade=front?'#e3a15e':'#edbd7f';
+      const shade=front?(j>5?'#dd9857':'#e3a15e'):(j>5?'#e6b273':'#edbd7f'); // smooth bands, no per-cell checkering
       if(front) quad(a,b,c,d,shade);else quad(d,c,b,a,shade);
     }
     for(const offset of [-.11,.11]) {
@@ -374,7 +410,7 @@ export function buildLandmark(id, items = []) {
   const models={
     scenery:()=>{for(const it of items)props[it.kind](it);},
     'liwa-oasis':oasis,'moreeb-dune':dune,'sir-bani-yas':island,'qasr-al-sarab':resort,
-    'delma-museum':museum,falcon,'mamsha-al-mugheirah':boardwalk,'liwa-dates':souq,'al-meel-fort':fort,'jamr':cafe
+    'delma-museum':museum,falcon,'mamsha-al-mugheirah':boardwalk,'liwa-dates':souq,'al-meel-fort':fort,'dhafeer-fort':fort,'mezairaa-fort':fort,'jamr':cafe
   };
   if(!Object.hasOwn(models,id)) throw new Error('Unknown 3D landmark: '+id);
   models[id]();

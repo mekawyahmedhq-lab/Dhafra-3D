@@ -32,7 +32,7 @@ test('the falcon flaps: its wing tips move and its body stays put', () => {
 
 import {softwareModel, rasterize} from '../world-render.js';
 
-test('all nine meshes render in software with opaque surfaces and a transparent background',()=>{
+test('every mesh renders in software with opaque surfaces and a transparent background',()=>{
   for(const {id} of places){
     const obj=softwareModel({x:0,y:0,size:1,id});
     const data=new Uint8ClampedArray(200*200*4),depth=new Float32Array(200*200);

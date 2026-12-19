@@ -1,7 +1,7 @@
 // Local mosaic coordinates in Web Mercator at zoom 10.
-import { places } from './places.js?v=7';
-import { sceneryItems } from './scenery.js?v=7';
-import { WORLD_WIDTH as W, WORLD_HEIGHT as H, COLS, ROWS, makeRenderer, softwareModel, rasterize } from './world-render.js?v=7';
+import { places } from './places.js?v=9';
+import { sceneryItems } from './scenery.js?v=9';
+import { WORLD_WIDTH as W, WORLD_HEIGHT as H, COLS, ROWS, makeRenderer, softwareModel, rasterize } from './world-render.js?v=9';
 const asset = name => new URL(`./assets/${name}`, import.meta.url).href;
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -24,7 +24,8 @@ const locations=places.map(({id,lon,lat})=>{
   const {x,y}=mercator(lon,lat);
   const [dx,dy,size]=({
     'liwa-oasis':[-46,-8,1.28], 'al-meel-fort':[18,0,1.25], 'moreeb-dune':[0,8,1.20],
-    'liwa-dates':[-24,-19,1.36], jamr:[20,15,1.36], 'qasr-al-sarab':[0,0,1.52]
+    'liwa-dates':[-24,-19,1.36], jamr:[20,15,1.36], 'qasr-al-sarab':[0,0,1.52],
+    'dhafeer-fort':[-71,51,.8], 'mezairaa-fort':[30,-69,.8]
   })[id] || [0,0,1.86];
   return {id,x:x+dx,y:y+dy,size};
 });

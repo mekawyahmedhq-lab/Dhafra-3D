@@ -111,7 +111,8 @@ main{display:flex;flex:1;min-height:0;position:relative}
 .sea,.desert{font:italic clamp(18px,1.6vw,26px)/1.25 Georgia,serif;letter-spacing:.055em}
 .sea{color:#145764;text-shadow:0 1px 3px #d5fff0}
 .town:before{content:"";display:inline-block;width:5px;height:5px;margin-inline-end:5px;border-radius:50%;background:currentColor;box-shadow:0 0 0 1px #fff1c8;vertical-align:2px}
-.marker{pointer-events:auto;background:#fffef8;border-radius:30px;padding:4px;padding-inline-end:11px;gap:6px;max-width:215px;box-shadow:0 2px 7px #2318003d,0 0 0 1px #3e2c1314;font-size:13px;font-weight:720;line-height:1.15}
+/* Pins swap light and dark colours in one step: fading both at once passes through grey text on a grey pill, which reads as an empty label. */
+.marker{pointer-events:auto;background:#fffef8;border-radius:30px;padding:4px;padding-inline-end:11px;gap:6px;max-width:215px;transition:box-shadow .18s;box-shadow:0 2px 7px #2318003d,0 0 0 1px #3e2c1314;font-size:13px;font-weight:720;line-height:1.15}
 .marker-label{overflow:hidden;text-overflow:ellipsis}
 .marker-body{background:var(--category);color:white;display:grid;place-items:center;border-radius:50%;width:23px;height:23px;flex:none}
 .marker-body svg{width:14px;height:14px;stroke-width:2}
@@ -198,6 +199,11 @@ main{display:flex;flex:1;min-height:0;position:relative}
 .reorder{display:grid}
 .reorder button{height:29px}
 .itinerary>button{width:100%;margin-bottom:9px}
+.activities{margin:16px 0 4px}
+.activities h3{font-size:15px;margin:0 0 6px}
+.activities ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.activities a{display:flex;gap:8px;align-items:center;min-height:40px;padding:6px 12px;border-radius:10px;background:var(--mint);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none}
+.activities a svg{width:14px;height:14px;flex:none;margin-inline-start:auto}
 #quiz{background:#f5eddb;padding:17px;border-radius:17px;margin-top:20px}
 #quiz .kicker{color:#815522}#quiz h3{margin:7px 0 11px;line-height:1.25}
 #quiz>div{display:flex;flex-wrap:wrap;gap:6px}

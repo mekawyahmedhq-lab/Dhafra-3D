@@ -23,6 +23,10 @@ export const places = [
     photoAlt: "Dark rows of date palms growing between sand dunes in Liwa Oasis",
     source: "https://abudhabiculture.ae/en/Cultural-Heritage/Tangible/Cultural-Landscapes-And-Oases/Liwa-Oasis",
     sourceName: "Abu Dhabi Culture",
+    activities: [
+      { text: "Take a morning desert safari out of Liwa", source: "https://visitabudhabi.ae/en/things-to-do/itineraries/desert-traditions" },
+      { text: "Ride camels and watch falconry on a safari", source: "https://visitabudhabi.ae/en/things-to-do/itineraries/desert-traditions" },
+    ],
   },
   {
     id: "moreeb-dune",
@@ -39,6 +43,11 @@ export const places = [
     source: "https://visitabudhabi.ae/en/things-to-do/nature-and-wildlife/natural-wonders/tel-moreeb/",
     sourceName: "Experience Abu Dhabi",
     directions: "https://www.google.com/maps/dir/?api=1&destination=Moreeb+Dune%2C+Liwa%2C+Abu+Dhabi",
+    activities: [
+      { text: "Book a guided 4x4 ride up the dune", source: "https://visitabudhabi.ae/en/things-to-do/nature-and-wildlife/natural-wonders/tel-moreeb/" },
+      { text: "Photograph the dune at sunrise or sunset", source: "https://visitabudhabi.ae/en/things-to-do/nature-and-wildlife/natural-wonders/tel-moreeb/" },
+      { text: "Watch the Moreeb Hill Climb in December and January", source: "https://visitabudhabi.ae/en/things-to-do/nature-and-wildlife/natural-wonders/tel-moreeb/" },
+    ],
   },
   {
     id: "sir-bani-yas",
@@ -55,6 +64,11 @@ export const places = [
     source: "https://visitabudhabi.ae/en/plan-your-trip/article-hub/guide-to-sir-bani-yas-island",
     sourceName: "Experience Abu Dhabi",
     directions: "https://www.google.com/maps/dir/?api=1&destination=Sir+Bani+Yas+Ferry+Terminal%2C+Jebel+Dhanna%2C+Abu+Dhabi",
+    activities: [
+      { text: "Kayak through the island’s mangroves", source: "https://visitabudhabi.ae/en/where-to-go/islands/sir-bani-yas-island" },
+      { text: "Spot giraffes and cheetahs on a 4x4 safari", source: "https://visitabudhabi.ae/en/where-to-go/islands/sir-bani-yas-island" },
+      { text: "See the ruins of a 1,400-year-old monastery", source: "https://visitabudhabi.ae/en/where-to-go/islands/sir-bani-yas-island" },
+    ],
   },
   {
     id: "qasr-al-sarab",
@@ -70,6 +84,11 @@ export const places = [
     photoAlt: "Palm trees and sand-coloured balconies at Qasr Al Sarab",
     source: "https://www.anantara.com/en/qasr-al-sarab-abu-dhabi",
     sourceName: "Anantara",
+    activities: [
+      { text: "Sandboard down the golden dunes", source: "https://visitabudhabi.ae/en/what-to-see/iconic-landmarks/qasr-al-sarab" },
+      { text: "Explore the desert by camel or fat-tyre bike", source: "https://visitabudhabi.ae/en/what-to-see/iconic-landmarks/qasr-al-sarab" },
+      { text: "Watch the falcon and Saluki show", source: "https://visitabudhabi.ae/en/what-to-see/iconic-landmarks/qasr-al-sarab" },
+    ],
   },
   {
     id: "delma-museum",
@@ -85,6 +104,10 @@ export const places = [
     photoAlt: "The pale walls and exterior staircase of Delma Museum at dusk",
     source: "https://visitabudhabi.ae/en/things-to-do/culture/museums-and-art/delma-museum",
     sourceName: "Experience Abu Dhabi",
+    activities: [
+      { text: "See the majlis, wind tower and date presses", source: "https://visitabudhabi.ae/en/things-to-do/culture/museums-and-art/delma-museum" },
+      { text: "Walk the historic town around the museum", source: "https://visitabudhabi.ae/en/things-to-do/culture/museums-and-art/delma-museum" },
+    ],
   },
   {
     id: "mamsha-al-mugheirah",
@@ -101,6 +124,10 @@ export const places = [
     source: "https://visitabudhabi.ae/en/where-to-go/marinas-waterfronts/mamsha-al-mugheirah",
     sourceName: "Experience Abu Dhabi",
     directions: "https://www.google.com/maps/dir/?api=1&destination=Mamsha+Al+Mugheirah%2C+Al+Mirfa%2C+Abu+Dhabi",
+    activities: [
+      { text: "Climb the observation towers", source: "https://visitabudhabi.ae/en/where-to-go/marinas-waterfronts/mamsha-al-mugheirah" },
+      { text: "Spot wildlife across the coastal habitats", source: "https://visitabudhabi.ae/en/where-to-go/marinas-waterfronts/mamsha-al-mugheirah" },
+    ],
   },
   {
     id: "liwa-dates",
@@ -118,6 +145,10 @@ export const places = [
     source: "https://linktr.ee/liwadates.official",
     shop: {en: "https://liwadates.com/shop/", ar: "https://liwadates.com/ar/shop/"},
     sourceName: "Liwa Dates · official branches",
+    activities: [
+      { text: "Shop Khalas, Mabroom and Sukkari dates online", source: "https://linktr.ee/liwadates.official" },
+      { text: "Pick up a date gift box", source: "https://linktr.ee/liwadates.official" },
+    ],
   },
   {
     id: "al-meel-fort",
@@ -149,5 +180,38 @@ export const places = [
     photoAlt: "A road between Liwa’s dunes, illustrating Jamr’s desert setting",
     source: "https://www.ihg.com/vignettecollection/hotels/us/en/abu-dhabi/auhtl/hoteldetail/dining",
     sourceName: "IHG · Aldhafra Resort",
+    activities: [
+      { text: "Taste wood-fired dishes with regional ingredients", source: "https://aldhafraresort.com/eat-drink" },
+    ],
+  },
+  {
+    id: "dhafeer-fort",
+    name: "Dhafeer Fort",
+    category: "landmarks",
+    area: "Liwa",
+    lat: 23.12676, lon: 53.75447,
+    summary: "A crenellated mudbrick tower stands among the palm gardens of Dhafeer.",
+    detail: "Dhafeer is one of the Liwa forts built beside a water source and now surrounded by palm plantations. It is also known as Al Hamily Tower. Check access locally before you visit.",
+    photo: "assets/dhafeer-fort.webp",
+    photoCredit: "Nasser Ali Alkhlaifi · CC BY-SA 4.0",
+    photoSource: "https://commons.wikimedia.org/wiki/File:Dhafeer_Fort,_Liwa_03.jpg",
+    photoAlt: "A square crenellated tower behind a low wall at Dhafeer Fort, with palm trees and the UAE flag",
+    source: "https://abudhabiculture.ae/en/Cultural-Heritage/Tangible/Cultural-Landscapes-And-Oases/Liwa-Oasis",
+    sourceName: "Abu Dhabi Culture",
+  },
+  {
+    id: "mezairaa-fort",
+    name: "Mezaira’a Fort",
+    category: "landmarks",
+    area: "Liwa",
+    lat: 23.13891, lon: 53.78048,
+    summary: "Round towers guard a historic fort in Mezaira’a, the town at the heart of the oasis.",
+    detail: "Like Dhafeer, it was built beside a water source among Liwa’s palm plantations. In December 2025 a project began to restore it as a cultural and tourist landmark and community event venue, so check whether it is open before you visit.",
+    photo: "assets/mezairaa-fort.webp",
+    photoCredit: "Marko (castles.nl) · CC BY-SA 4.0",
+    photoSource: "https://commons.wikimedia.org/wiki/File:Mezairaa_Fort.jpg",
+    photoAlt: "Round crenellated towers and the UAE flag at Mezaira’a Fort",
+    source: "https://www.mediaoffice.abudhabi/en/tourism/sultan-bin-hamdan-bin-zayed-visits-project-02-at-mzeerah-fort-in-al-dhafra-region",
+    sourceName: "Abu Dhabi Media Office",
   },
 ];

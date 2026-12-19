@@ -44,4 +44,14 @@ export const challenges = {
     ar: ['على ماذا تُطهى الأطباق في مطعم جمر؟', 'الحطب والفحم', 'مواقد الغاز', 'الحجارة الساخنة'],
     answer: 1,
   },
+  'dhafeer-fort': {
+    en: ['What was Dhafeer Fort built beside?', 'A water source', 'A sand dune peak', 'A salt flat'],
+    ar: ['بجوار ماذا بُني حصن ظفير؟', 'مصدر مياه', 'قمة كثيب رملي', 'سبخة ملحية'],
+    answer: 1,
+  },
+  'mezairaa-fort': {
+    en: ['What is Mezaira’a Fort being restored as?', 'A hotel', 'A cultural and tourist landmark', 'A date farm'],
+    ar: ['ماذا ستصبح قلعة مزيرعة بعد ترميمها؟', 'فندقاً', 'معلماً ثقافياً وسياحياً', 'مزرعة تمور'],
+    answer: 2,
+  },
 };
