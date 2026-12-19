@@ -88,7 +88,7 @@ Two people tried the working atlas and gave honest feedback.
 - **Mohammed Ragab** tried it on an iPad. He liked it, wanted more activities on the map, and found it harder to use on a tablet or phone.
 - **Wagdy Wael** tried it on a laptop. He said everything was nice, and that the map does not yet have many activities.
 
-Next, I plan to add activities to each place and make the controls easier to use by touch. The [judges’ guide](JUDGES.md#-real-users-and-what-changed) has the details.
+After Mohammed found the map hard to use on his iPad, I made the map buttons and pins bigger, let a drag that starts on a pin move the map, stopped a pinch from zooming the whole page, and added two-finger turning and double-tap zoom. Next, I plan to add activities to each place, as both testers asked. The [judges’ guide](JUDGES.md#-real-users-and-what-changed) has the details.
 
 ## 🆕 Changes since Milestone 3
 

@@ -31,7 +31,9 @@ Two people tried the working atlas. This was a small qualitative check. No task 
 | **Mohammed Ragab** | iPad | He liked the atlas. Like Wagdy, he felt the map needs more activities, and he found it harder to use on a tablet or phone than on a bigger screen. |
 | **Wagdy Wael** | Laptop | He liked it and said everything looked good. His one point was that the map does not yet have many activities to do. |
 
-**What I am taking from this.** Both testers asked for more to do on the map, so the next step is to add activities to each place, starting with the festival trail. Mohammed’s feedback points to touch use: the next version should make the controls and the place guide easier to use on phones and tablets. These are planned changes, not finished ones.
+**What changed after testing.** After Mohammed found the map hard to use on his iPad, I made the map buttons and pins bigger, let a drag that starts on a pin move the map, stopped a pinch from zooming the whole page, and added two-finger turning and double-tap zoom.
+
+**Next step.** Both testers asked for more to do on the map, so the next step is to add activities to each place, starting with the festival trail. This is planned, not finished.
 
 I kept the map and place cards. The question still open was whether someone could go from a familiar festival landmark to a business they could find again later. I added a festival route, an explicit **Save shop** action and a direct link to the online store. These changes are design decisions. A follow-up test should ask visitors to find the producer again the next day without being given the link.
 
@@ -82,6 +84,6 @@ node --test tests/*.test.mjs
 
 The 15 automated checks cover data, translations, challenges, geometry, route validation, distance, release versions and offline asset coverage. They are separate from the Milestone 3 user feedback. They run automatically on every push through the [test workflow](.github/workflows/tests.yml).
 
-**Final update, 19 December.** Two automated review findings still applied after the release and are fixed: the map now stops orbiting when reduced motion is switched on, and map labels are laid out again when the place guide opens or closes. The release number moved to v6 so returning visitors get the new files, and the site gained a home-screen icon and a link preview image.
+**Final update, 19 December.** Two automated review findings still applied after the release and are fixed: the map now stops orbiting when reduced motion is switched on, and map labels are laid out again when the place guide opens or closes. The release number moved to v7 so returning visitors get the new files, and the site gained a home-screen icon and a link preview image.
 
 **Development disclosure.** AI tools including Claude and ChatGPT/Codex assisted with implementation, testing and documentation. The app runs without an AI service.
