@@ -1,9 +1,9 @@
-import { places, fromAbuDhabi } from './places.js?v=4';
-import { createMap } from './map.js?v=4';
-import { icon, fillIcons } from './icons.js?v=4';
-import { arabicPlaces, arabicLabels } from './arabic.js?v=4';
-import { routes, harvest, validIds, parseTrip, matches, distance } from './trip.js?v=4';
-import { challenges } from './passport.js?v=4';
+import { places, fromAbuDhabi } from './places.js?v=5';
+import { createMap } from './map.js?v=5';
+import { icon, fillIcons } from './icons.js?v=5';
+import { arabicPlaces, arabicLabels } from './arabic.js?v=5';
+import { routes, harvest, validIds, parseTrip, matches, distance } from './trip.js?v=5';
+import { challenges } from './passport.js?v=5';
 
 const categories = {
   all:        { label: 'All',              singular: 'All',            color: '#525846' },
@@ -424,6 +424,7 @@ function setGuide(open) {
   b.innerHTML=icon(open?'expand':'list')+`<span>${t(open?'Full map':'Show places')}</span>`;
   b.ariaLabel=t(open?'Full map':'Show places');
   map?.resize();
+  scheduleLayout();
 }
 
 function setFilters(open) {
