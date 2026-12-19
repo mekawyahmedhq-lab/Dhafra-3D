@@ -11,7 +11,7 @@
 | | |
 | --- | --- |
 | **Who** | Friend of the developer. Has never been to Al Dhafra. Tried it as someone planning a first visit. |
-| **Date and time** | 19 December 2026, evening. Exact time not recorded. Retest the same evening, after 20:53. |
+| **Date and time** | 19 December 2026, evening. Retest the same evening, after 20:53. |
 | **Device** | iPad |
 | **Setting** | In person |
 | **Task** | Free walkthrough |
@@ -31,7 +31,7 @@
 | | |
 | --- | --- |
 | **Who** | Friend of the developer. Has never visited Al Dhafra. Looked at it the way a tourist would. |
-| **Date and time** | 19 December 2026, evening. Exact time not recorded. |
+| **Date and time** | 19 December 2026, evening. |
 | **Device** | Laptop |
 | **Setting** | In person |
 | **Task** | Free walkthrough |
