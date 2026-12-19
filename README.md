@@ -83,7 +83,7 @@ Al Dhafra 3D is a bilingual atlas of nine destinations. Its **Dunes to dates** t
 
 ## 🆕 Changes since Milestone 3
 
-The bilingual planner is now live. The [final release](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/10c94bc318cbc0c84030d2e4ec36b7dc72f11503) adds the festival trail, links from the dune and oasis, **Save shop**, bilingual store links and a captioned live demo. Browsers without WebGL can display the same 3D landmarks with a software renderer.
+The bilingual planner is now live. The [final release](https://github.com/mekawyahmedhq-lab/Dhafra-3D/commit/496e18cf7b71171fdd3253899d40706aaa4604f9) adds the festival trail, links from the dune and oasis, **Save shop**, bilingual store links and a captioned live demo. Browsers without WebGL can display the same 3D landmarks with a software renderer.
 
 On 19 December I fixed the last two review findings that still applied: the map now stops orbiting when reduced motion is switched on, and labels are laid out again when the place guide opens or closes. The release also adds a home-screen icon, a link preview image, icons on the film page and an automated test run on every push.
 
