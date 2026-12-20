@@ -101,3 +101,7 @@ GitHub Pages serves the root of main. The public links show the deployed release
 The geography is illustrative. Landmarks may be enlarged or moved to separate nearby models. Directions use separate coordinates or destinations. Straight-line totals exclude road detours and crossings. The producer controls stock and fulfilment. Passport stamps record quiz answers only.
 
 **Development disclosure.** This is a solo project. Claude and ChatGPT/Codex assisted with code, testing and documentation. The film uses AI narration. The atlas runs without an AI service. Earlier history was reorganised. Backup branches preserve earlier AI-assisted work, as described in the [judges’ guide](JUDGES.md#development-record).
+
+## Creator
+
+Created by [Ahmed Ragab Mekawy (AHM3D)](https://ahm3d.app/). See the [official portfolio](https://ahm3d.app/projects) for more projects.
